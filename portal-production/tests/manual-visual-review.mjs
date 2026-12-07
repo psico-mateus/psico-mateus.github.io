@@ -415,16 +415,12 @@ async function reviewGuest(browserType, label, viewport) {
   await reviewScreen(page, `${label}-acesso`, `${label}-acesso.png`);
 
   if (viewport.width <= 850) {
-    const shortcut = page.getByRole("link", { name: /Entrar ou criar conta/ });
-    await shortcut.click();
-    await page.waitForFunction(() => document.activeElement?.id === "acesso");
+    // The form follows the short welcome, so it starts within the first screen.
     const authBox = await page.locator("#acesso").boundingBox();
-    const headerBox = await page.locator(".site-header").boundingBox();
-    const visibleTop = headerBox && headerBox.y >= 0 ? headerBox.y + headerBox.height : 0;
-    if (!authBox || authBox.y < visibleTop - 1 || authBox.y >= viewport.height) {
+    if (!authBox || authBox.y >= viewport.height) {
       throw new Error(
-        `${label}: o atalho não levou o acesso para a área visível ` +
-        `(acesso=${authBox?.y ?? "ausente"}, topo útil=${visibleTop}, altura=${viewport.height})`,
+        `${label}: o formulário de acesso não aparece na primeira tela ` +
+        `(acesso=${authBox?.y ?? "ausente"}, altura=${viewport.height})`,
       );
     }
   }

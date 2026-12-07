@@ -1707,7 +1707,6 @@ input[type="range"]{accent-color:#9a6d27}
   font-size:.88rem;
 }
 .portal-audience-note strong{color:var(--ink)}
-.guest-access-shortcut{display:none}
 .auth-audience-note{
   margin:-.35rem 0 1.15rem;
   color:var(--muted);
@@ -1894,22 +1893,6 @@ input[type="range"]{accent-color:#9a6d27}
     width:100%;
     min-width:0;
   }
-  .guest-access-shortcut{
-    width:fit-content;
-    min-height:48px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:.65rem;
-    margin-top:1rem;
-    border-radius:999px;
-    background:var(--ink);
-    padding:.7rem 1rem;
-    color:#fffdfa;
-    font-weight:780;
-    text-decoration:none;
-  }
-  .guest-access-shortcut:hover{background:#3b3b36}
   .auth-card{scroll-margin-top:9rem}
 }
 

@@ -19,6 +19,7 @@ import { PatientRecordAction } from "./PatientHomeActions";
 import "./patient-home.css";
 import "./patient-record-editor.css";
 import "./patient-account.css";
+import "./patient-entry.css";
 import { copyText } from "./copy-text";
 import { InstallAppButton } from "./InstallAppButton";
 import {
@@ -1291,34 +1292,11 @@ function Guest({
   return (
     <>
       <Header config={config} />
-      <main className="guest-layout" id="conteudo" tabIndex={-1}>
+      <main className="guest-layout guest-entry" id="conteudo" tabIndex={-1}>
         <section className="guest-intro">
           <p className="eyebrow">ÁREA DO PACIENTE</p>
           <h1>Acompanhe seu processo. <em>Use este espaço no seu tempo.</em></h1>
           <p className="lead">Aqui você pode anotar situações, pensamentos e emoções, consultar materiais e levar para a sessão o que fizer sentido.</p>
-          <p className="portal-audience-note"><strong>Para pacientes atuais.</strong> Esta área é para quem está em acompanhamento com Mateus. Para criar a conta, use o convite enviado por ele.</p>
-          <a
-            className="guest-access-shortcut"
-            href="#acesso"
-            onClick={() => {
-              window.requestAnimationFrame(() => {
-                document.getElementById("acesso")?.focus({ preventScroll: true });
-              });
-            }}
-          >
-            Entrar ou criar conta <span aria-hidden="true">↓</span>
-          </a>
-          <div className="principles">
-            <article><span>1</span><div><strong>Você escreve com privacidade</strong><p>Cada registro fica só para você até que decida compartilhá-lo.</p></div></article>
-            <article><span>2</span><div><strong>Você escolhe o que compartilhar</strong><p>Compartilhe apenas o que fizer sentido e retire o acesso quando quiser.</p></div></article>
-            <article><span>3</span><div><strong>Não há acompanhamento em tempo real</strong><p>Mateus não recebe alertas quando você escreve ou compartilha um registro.</p></div></article>
-          </div>
-          <p className="education-public-note">
-            Os materiais da área “Leitura complementar” são informativos. Abrir ou
-            pesquisar um conteúdo não confirma diagnóstico e não é informado a
-            Mateus.
-          </p>
-          <a className="guide-callout" href={config.guide_url} target="_blank" rel="noopener noreferrer"><span>Aberto a qualquer pessoa, sem conta</span><strong>Usar o Guia de Emoções → <span className="sr-status">(abre em nova aba)</span></strong></a>
         </section>
 
         <section className="auth-card" id="acesso" tabIndex={-1} aria-labelledby="auth-title">
@@ -1444,6 +1422,22 @@ function Guest({
           {mode === "login" ? <button className="text-action" type="button" disabled={busy} onClick={() => { setMode("recover"); setMessage(""); setInvalidField(null); }}>Esqueci minha senha</button> : <button className="text-action" type="button" disabled={busy} onClick={() => { setMode("login"); setMessage(""); setInvalidField(null); }}>Voltar para o login</button>}
           {!config.configured ? <details className="setup-details"><summary>Primeiro acesso profissional</summary><SetupPanel onAuthenticated={onAuthenticated} /></details> : null}
         </section>
+
+        <section className="guest-details" aria-label="Como esta área funciona">
+          <p className="portal-audience-note"><strong>Para pacientes atuais.</strong> Esta área é para quem está em acompanhamento com Mateus.</p>
+          <div className="principles">
+            <article><span>1</span><div><strong>Você escreve com privacidade</strong><p>Cada registro fica só para você até que decida compartilhá-lo.</p></div></article>
+            <article><span>2</span><div><strong>Você escolhe o que compartilhar</strong><p>Compartilhe apenas o que fizer sentido e retire o acesso quando quiser.</p></div></article>
+            <article><span>3</span><div><strong>Não há acompanhamento em tempo real</strong><p>Mateus não recebe alertas quando você escreve ou compartilha um registro.</p></div></article>
+          </div>
+          <p className="education-public-note">
+            Os materiais da área “Leitura complementar” são informativos. Abrir ou
+            pesquisar um conteúdo não confirma diagnóstico e não é informado a
+            Mateus.
+          </p>
+          <a className="guide-callout" href={config.guide_url} target="_blank" rel="noopener noreferrer"><span>Aberto a qualquer pessoa, sem conta</span><strong>Usar o Guia de Emoções → <span className="sr-status">(abre em nova aba)</span></strong></a>
+        </section>
+
       </main>
       <EmergencyFooter config={config} />
       {professionalMfaRecoveryOpen ? (

@@ -1257,19 +1257,14 @@ test("mobile access shortcut and patient summary remain simple and private", asy
     readFile(new URL("./manual-visual-review.mjs", import.meta.url), "utf8"),
   ]);
 
-  assert.match(app, /className="guest-access-shortcut"\s*href="#acesso"/u);
-  assert.match(app, /className="auth-card" id="acesso" tabIndex=\{-1\}/u);
-  assert.match(app, /getElementById\("acesso"\)\?\.focus\(\{ preventScroll: true \}\)/u);
+  // The form follows the short welcome in the markup, so phones need no jump link.
+  assert.doesNotMatch(app, /guest-access-shortcut/u);
+  assert.match(app, /<section className="guest-intro">[\s\S]*?<\/section>\s*<section className="auth-card" id="acesso" tabIndex=\{-1\}[\s\S]*?<section className="guest-details"/u);
   assert.match(app, /Resumo dos registros/u);
   assert.match(app, /privados · só você vê/u);
   assert.match(
     app,
     /sharedViewCounts\.unseen \+ sharedViewCounts\.updated \+ sharedViewCounts\.reshared/u,
-  );
-  assert.match(styles, /\.guest-access-shortcut\{display:none\}/u);
-  assert.match(
-    styles,
-    /@media\(max-width:850px\)\{[\s\S]*?\.guest-access-shortcut\{[\s\S]*?display:inline-flex/u,
   );
   assert.match(
     styles,
@@ -1277,7 +1272,7 @@ test("mobile access shortcut and patient summary remain simple and private", asy
   );
   assert.match(visualReview, /PORTAL_VISUAL_BASE_URL/u);
   assert.match(visualReview, /localhost/u);
-  assert.match(visualReview, /document\.activeElement\?\.id === "acesso"/u);
+  assert.match(visualReview, /o formulário de acesso não aparece na primeira tela/u);
   assert.match(visualReview, /window\.axe\.run/u);
   assert.match(visualReview, /wcag22aa/u);
   assert.doesNotMatch(visualReview, /https:\/\/area-do-paciente/u);

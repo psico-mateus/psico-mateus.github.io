@@ -95,6 +95,28 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: tela de entrada modernizada
+
+- Pedido do Matt: modernizar a tela de entrada (login), o primeiro layout do
+  portal. Branch `tarefa/mac-entrada-moderna-20261207`, a partir de `2b5aa23`.
+  **Ainda não publicada.**
+- Mudou só a apresentação. Login, cadastro por convite, recuperação, acesso
+  profissional e MFA não foram tocados.
+  - No celular o formulário vem logo depois das boas-vindas (antes ficava depois
+    de quase duas telas de texto, com um atalho "Entrar ou criar conta ↓", que
+    saiu). No computador continua à direita.
+  - A frase do convite aparece uma vez só (estava repetida).
+  - Botão "Entrar" e opção ativa "Entrar/Criar conta" no dourado do Início, em
+    vez de preto; "Usar o Guia de Emoções" virou um cartão claro.
+  - Textos de leitura com pelo menos 16 px; título menor no celular.
+  - Estilo novo em `app/patient-entry.css`; regras mortas do atalho saíram de
+    `globals.css`.
+- Altura com dados sintéticos: celular 390 px 2466 → 2328; computador 1366 px 1449 → 1339.
+- Testes: novo `patient-entry-ui` (320, 390 e 1366 px; ordem, convite único,
+  letras ≥16 px, cor do botão, axe) 3/3; conta 28/28, registros 73/73, mapa
+  38/38; `pnpm test` 336/336; lint; `build:worker`.
+  `portal.test.mjs` e `manual-visual-review.mjs` deixaram de esperar o atalho.
+
 #### 07/12/2026 — Mac, Claude Code: versão B do Início do paciente
 
 - O Matt escolheu a versão B entre três propostas de tela inicial do paciente
@@ -362,7 +384,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. A versão B do Início do paciente foi publicada em 07/12/2026.
+A tela de entrada modernizada, na branch `tarefa/mac-entrada-moderna-20261207`
+(ver registro de 07/12/2026). A versão B do Início foi publicada em 07/12/2026.
 
 ### Produção conferida em 14/11/2026
 
