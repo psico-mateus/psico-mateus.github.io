@@ -99,7 +99,7 @@ a 13/11 estão no arquivo de histórico.
 
 - O Matt achou que muita gente não perceberia que "Como esta área funciona" (tela
   de entrada) abre com um toque. Branch `tarefa/mac-entrada-como-funciona-20261207`,
-  a partir de `9db45b4`. **Ainda não publicado.**
+  a partir de `9db45b4`. **Publicado em 07/12/2026** (detalhes no fim).
 - O "+" pequeno à direita virou uma setinha (⌄) num círculo bege, que gira para
   cima quando abre; a linha ganha fundo ao passar o mouse e o triângulo padrão do
   Safari fica escondido. Base: estudo do NN/g sobre ícones de acordeão (a
@@ -112,6 +112,16 @@ a 13/11 estão no arquivo de histórico.
   isolada e `test:restore-local` ok; `build:worker`; telas entrada 3/3, Início
   25/25 (Chromium e WebKit), conta 28/28, registros 73/73, avisos 40/40, mapa
   38/38, leituras 13/13.
+- **Publicado em 07/12/2026 com o "sim" do Matt**, fonte `607c0c8`, seção 9
+  (build novo, snapshot só com `dist/` e as duas configurações, sem `.env`, banco
+  ou symlink; ensaio dos dois; legado primeiro; `--keep-vars`).
+  - `registros`: nova `94121bb3-a7c1-483f-8ba0-51620028eb67`; anterior
+    `4285eff4-6a5b-4cef-a250-fce655a43845`.
+  - `area-do-paciente`: nova `7ab46592-c81d-485d-a309-44876d59a8de`; anterior
+    `f4bf82a4-95a6-4357-839b-1e8ef8a81a08`.
+  - Conferido: `/`, `/api/portal/session` anônimo (`{"user":null}`, `no-store`) e
+    `/sw.js` com 200 nos dois; CSS novo servido pelos dois; `pnpm test:smoke-public`
+    ok. Sem migração, segredo ou mudança de banco.
 
 #### 07/12/2026 — Mac, Claude Code: Guia mais legível e comparações recolhidas
 
@@ -486,9 +496,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-"Como esta área funciona" com setinha (registro de 07/12/2026), na branch de
-trabalho; falta o "sim" do Matt para publicar os dois Workers. O Guia mais
-legível, a versão B do Início e a tela de entrada foram publicados em 07/12/2026.
+Nada. Tudo o que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
+"Como esta área funciona" e Guia mais legível) foi publicado nesse dia.
 
 ### Produção conferida em 14/11/2026
 
