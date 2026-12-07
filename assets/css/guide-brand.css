@@ -327,59 +327,37 @@ main .install-button {
   min-height: 44px;
 }
 
-/* Dá a cada caminho inicial um tom próprio, suave e coerente com a paleta. */
+/* Caminhos iniciais com a hierarquia da Área do paciente: a ação principal em
+   dourado-escuro e as outras em branco, todas com o mesmo formato. */
 .hero-actions > a[href="#explorar"] {
-  border-color: #354139;
-  background: #3f4c45;
-  color: #fffdf9;
-  box-shadow: 0 8px 20px rgba(46, 56, 50, 0.16);
+  border-color: #795a23;
+  background: #795a23;
+  color: #fffdfa;
+  box-shadow: none;
 }
 
 .hero-actions > a[href="#explorar"]:hover {
-  border-color: #3e4c44;
-  background: #4a5a51;
-  color: #fffdf9;
+  border-color: #6a4e1e;
+  background: #6a4e1e;
+  color: #fffdfa;
 }
 
-.hero-actions > a[href="#registrar"] {
-  border-color: #cfc4d2;
-  background: #eee8f0;
-  color: #4f4554;
-  box-shadow: 0 7px 18px rgba(79, 69, 84, 0.07);
-}
-
-.hero-actions > a[href="#registrar"]:hover {
-  border-color: #aa98af;
-  background: #e5dce8;
-  color: #453b4a;
-}
-
-.hero-actions > .guide-portal-link {
-  border-color: #bdcabe;
-  background: #e5ece6;
-  color: #3e5545;
-  box-shadow: 0 7px 18px rgba(62, 85, 69, 0.07);
-  font-weight: 750;
-}
-
-.hero-actions > .guide-portal-link:hover {
-  border-color: #91a994;
-  background: #d9e4db;
-  color: #344a3b;
-}
-
+.hero-actions > a[href="#registrar"],
+.hero-actions > .guide-portal-link,
 .hero-actions > .guide-professional-link {
-  border-color: #d6bd94;
-  background: #f1e4d0;
-  color: #5e461f;
-  box-shadow: 0 7px 18px rgba(94, 70, 31, 0.08);
+  border-color: #ded6cb;
+  background: #fffdfa;
+  color: #242423;
+  box-shadow: none;
   font-weight: 750;
 }
 
+.hero-actions > a[href="#registrar"]:hover,
+.hero-actions > .guide-portal-link:hover,
 .hero-actions > .guide-professional-link:hover {
-  border-color: #b99154;
-  background: #e9d7bb;
-  color: #513a18;
+  border-color: #795a23;
+  background: #fffdfa;
+  color: #242423;
 }
 
 /* Mantém os detalhes pequenos legíveis sem descaracterizar os cinco tons do guia. */
@@ -876,5 +854,369 @@ main .emotion-card .card-arrow {
 @media (forced-colors: active) {
   main .emotion-card .card-number {
     border: 1px solid CanvasText;
+  }
+}
+
+/* ===== Visual da Área do paciente (07/12/2026) =====
+   Papel, tinta, letras, botões e cartões iguais aos da Área do paciente. O
+   bloco "O que chamou sua atenção?" continua escuro: é a marca do Guia e o
+   ponto de partida. Textos, cores das emoções e funções não mudam.
+   O CSS compilado do Guia vem depois deste arquivo na página; por isso os
+   seletores abaixo são um pouco mais específicos que os dele. */
+:root:root {
+  --ink: #242423;
+  --paper: #f8f3ed;
+  --white: #fffdfa;
+  --line: #ded6cb;
+  --guia-ouro: #795a23;
+  --guia-ouro-forte: #6a4e1e;
+  --guia-sombra: 0 18px 55px rgba(72, 52, 27, 0.09);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+html body {
+  font-family: var(--font-sans);
+}
+
+main .hero-copy h1,
+main .section-heading h2,
+main .record-intro h2,
+main .care-main h2,
+main .emotion-modal-header h2,
+main .install-modal h2,
+main .starting-heading h2,
+main .question-copy h3,
+main .record-summary h3,
+main .comparison-card h3,
+main .author-card h3 {
+  font-weight: 400;
+}
+
+/* Começo: brilho dourado atrás do título e "Emoções" em itálico, como em
+   "Use este espaço no seu tempo." na entrada da Área. */
+main .hero {
+  position: relative;
+  isolation: isolate;
+}
+
+main .hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: min(40rem, 100%);
+  height: 30rem;
+  background: radial-gradient(closest-side, rgba(214, 178, 112, 0.22), transparent);
+  pointer-events: none;
+}
+
+main .hero-copy h1 span {
+  color: #8a6222;
+  font-style: italic;
+}
+
+main .starting-card {
+  border-radius: 18px;
+}
+
+/* Faixas no papel da Área, separadas por uma linha fina. */
+main .explore,
+main .compare,
+main .care {
+  border-top: 1px solid rgba(36, 36, 35, 0.08);
+  background: var(--paper);
+}
+
+main .search-panel {
+  border-radius: 16px;
+  background: var(--white);
+}
+
+main .emotion-card,
+main .author-card,
+main .urgent-care {
+  border-radius: 16px;
+}
+
+/* Exploração guiada: botão de seguir em dourado-escuro, como "Entrar". */
+main .record-card {
+  border-color: var(--line);
+  border-radius: 18px;
+  box-shadow: var(--guia-sombra);
+}
+
+main .record-actions .button-primary,
+main .summary-actions .button-primary,
+.emotion-modal .button-primary {
+  border-color: var(--guia-ouro);
+  background: var(--guia-ouro);
+  color: #fffdfa;
+}
+
+main .record-actions .button-primary:hover,
+main .summary-actions .button-primary:hover,
+.emotion-modal .button-primary:hover {
+  border-color: var(--guia-ouro-forte);
+  background: var(--guia-ouro-forte);
+}
+
+main .progress-track span {
+  background: var(--guia-ouro);
+}
+
+/* Comparar: sai da faixa escura. Cartões brancos, número num selo dourado
+   (um só tom: os pares não são categorias). */
+main .compare {
+  color: var(--ink);
+}
+
+main .compare .eyebrow {
+  color: var(--guia-ouro);
+}
+
+main .compare h2,
+main .comparison-card h3 {
+  color: var(--ink);
+}
+
+main .compare-heading > p,
+main .comparison-card p {
+  color: #5f5a54;
+}
+
+main .comparison-card {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+
+main .comparison-card > span {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--guia-ouro);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+main .comparison-more {
+  border-color: var(--line);
+  background: var(--white);
+  color: var(--ink);
+}
+
+main .comparison-more:hover {
+  border-color: var(--guia-ouro);
+  background: var(--white);
+}
+
+main .comparison-more:focus-visible {
+  outline-color: var(--guia-ouro);
+}
+
+/* Rodapé bege, como o da Área. */
+main footer {
+  border-top: 1px solid rgba(36, 36, 35, 0.1);
+  background: #e9ddd0;
+}
+
+main footer a,
+main .footer-links a {
+  color: var(--guia-ouro);
+}
+
+@media (forced-colors: active) {
+  main .comparison-card > span {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ===== Revisão completa do Guia (07/12/2026) ===== */
+
+/* F. O bloco mostra que leva a algum lugar, e o filtro usa as mesmas cores. */
+main .cue-grid button {
+  position: relative;
+}
+
+main .cue-grid button::after {
+  content: "→";
+  content: "→" / "";
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  color: #e2b866;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (min-width: 681px) {
+  main .cue-grid button > span:last-child {
+    padding-right: 22px;
+  }
+}
+
+main .cue-tabs button {
+  --lente: var(--guia-ouro);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+main .cue-tabs button:nth-child(2) {
+  --lente: #925c59;
+}
+
+main .cue-tabs button:nth-child(3) {
+  --lente: #576f80;
+}
+
+main .cue-tabs button:nth-child(4) {
+  --lente: #8f6120;
+}
+
+main .cue-tabs button:nth-child(5) {
+  --lente: #806f87;
+}
+
+main .cue-tabs button:nth-child(n + 2)::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lente);
+}
+
+main .cue-tabs button:hover:not(.active) {
+  border-color: var(--lente);
+  background: var(--white);
+  color: var(--ink);
+}
+
+main .cue-tabs button.active {
+  border-color: var(--lente);
+  background: var(--lente);
+  color: #fff;
+}
+
+main .cue-tabs button.active::before {
+  background: #fff;
+}
+
+/* "25 resultados" só aparece quando a pessoa digita; antes fica só para o
+   leitor de tela, que continua ouvindo a contagem. */
+main .search-panel:has(#emotion-search:placeholder-shown) .result-count {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  max-width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* B. No celular, o efeito de "passar o mouse" gruda no dedo: uma emoção ou um
+   filtro desmarcado continuava parecendo marcado. */
+@media (hover: none) {
+  main .emotion-pills button:hover:not(.selected),
+  main .cue-tabs button:hover:not(.active) {
+    border-color: var(--line);
+    background: transparent;
+    color: inherit;
+  }
+}
+
+/* C. Ajuda imediata a um toque, no detalhe de cada emoção e no começo da
+   exploração guiada (os links vêm de guide-navigation.js). */
+main .guide-help-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  color: #7d3c39;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+main .guide-record-help {
+  margin: 14px 0 0;
+  color: #625e56;
+  font-size: 15px;
+}
+
+/* D. Exploração guiada: a pergunta não aparece duas vezes em cada etapa.
+   O título grande da etapa continua, e o leitor de tela lê a pergunta nele. */
+main .record-card:has(.question-panel) .record-progress strong {
+  display: none;
+}
+
+/* E. Janela "Instalar o aplicativo": letra legível nos passos. */
+main .install-steps p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main .install-steps span,
+main .modal-topbar > span {
+  font-size: 12px;
+}
+
+/* G. Busca: um só botão de limpar (o "Limpar" do Guia). */
+main #emotion-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* H. Rótulos pequenos ficam legíveis. */
+main .starting-heading span {
+  font-size: 12px;
+}
+
+@media (width <= 680px) {
+  main .install-button {
+    font-size: 13px;
+  }
+}
+
+/* I. Em celulares de 320 px, o menu não quebra palavras no meio: cada coluna
+   tem pelo menos a largura da palavra mais longa. */
+@media (max-width: 350px) {
+  main .guide-mobile-nav {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+
+  main .guide-mobile-nav a {
+    padding-inline: 3px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    overflow-wrap: normal;
+  }
+}
+
+/* Barra de atalhos do celular no mesmo papel da página. */
+@media (width <= 980px) {
+  main .guide-mobile-nav {
+    border-bottom-color: var(--line);
+    background: var(--paper);
+  }
+}
+
+@media (forced-colors: active) {
+  main .cue-tabs button:nth-child(n + 2)::before {
+    background: CanvasText;
   }
 }

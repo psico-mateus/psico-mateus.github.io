@@ -57,6 +57,12 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - Tratar por "Matt". Linguagem simples e direta: ele é psicólogo, não programador.
   Fazer o que as permissões permitem em vez de devolver tarefas; perguntar só o
   indispensável. Dizer sempre o que foi alterado, testado, enviado e publicado.
+- **Referência visual: a Área do paciente** (07/12/2026). O Matt gosta da "vibe"
+  dela e quer personalidade com funcionalidade, lembrando que há pacientes de
+  todos os tipos. Na prática:
+  - uma ação principal clara por tela;
+  - contraste conferido;
+  - não trocar personalidade por um visual neutro.
 
 ### Pendências
 
@@ -94,6 +100,57 @@ Técnicas, sem urgência:
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 07/12/2026 — Mac, Claude Code: Guia com o visual da Área e revisão completa (A a I)
+
+- O Matt pediu uma revisão do Guia inteiro. Ela foi entregue em artifact
+  privado, com os itens A a K. Depois ele disse que gosta da "vibe" da Área do
+  paciente e pediu personalidade com funcionalidade, pensando em pacientes de
+  todos os tipos. Recomendação mostrada com fotos: o visual da Área, o bloco "O
+  que chamou sua atenção?" continuando escuro, os selos de "Comparar" num só
+  dourado e os itens A a I da revisão. Ele aprovou: "Sim, aplica".
+- Branch `tarefa/mac-guia-visual-20261207`, a partir de `fed83a7`. Mudaram só
+  `assets/css/guide-brand.css` e `assets/js/guide-navigation.js`, além das
+  versões. O compilado não foi tocado e nenhum texto clínico mudou.
+- **Visual da Área:**
+  - papel `#f8f3ed`, cartões brancos e letra do sistema;
+  - títulos sem negrito; "Emoções" em itálico dourado, com brilho quente atrás;
+  - uma ação principal em dourado-escuro `#795a23` e as outras brancas (antes,
+    quatro botões coloridos);
+  - "Comparar" claro, com selo dourado; rodapé `#e9ddd0`.
+  - O CSS compilado vem depois de `guide-brand.css` na página. Por isso os
+    seletores novos usam `:root:root`, `html body` e o prefixo `main`.
+- **Revisão:**
+  - F. O bloco ganhou uma setinha "→", escondida do leitor de tela com
+    `content: "→" / ""`. O filtro usa as cores de cada caminho. Tocar num
+    caminho leva ao filtro com a opção marcada em foco, sem abrir o teclado da
+    busca. "25 resultados" só aparece quando se digita; o leitor de tela
+    continua ouvindo a contagem.
+  - B. No toque, uma emoção desmarcada não fica com cara de marcada.
+  - C. Link "Ver contatos de ajuda imediata" (`/cuidados/`, 44 px) em "Quando
+    merece atenção" de cada emoção. Linha nova "Se for urgente:", com o mesmo
+    link, no começo da exploração guiada (texto novo, aprovado no "Sim, aplica").
+  - D. A pergunta de cada etapa aparece uma vez só.
+  - E. Passos da janela de instalar em 15 px.
+  - G. Um só botão de limpar na busca.
+  - H. Rótulos pequenos a 12–13 px.
+  - I. O menu de 320 px não quebra mais "Exploração" no meio.
+- Versões: CSS e JS `?v=20261207-visual-area` e `guia-emocoes-scoped-v44`.
+  Ajustados `guide-scroll`, `guide-offline`, `guide-flow` e `site-flows`. Teste
+  novo: `tests/guide-revisao.spec.mjs`, um teste por item.
+- Testado: `pnpm test` três vezes seguidas, cada uma com 210 aprovados, 0 falhas
+  e 66 pulados (pulos condicionais).
+- Conferência própria no WebKit e no Chromium, em 390 e 1366 px:
+  - axe sem nenhuma violação, na página e no detalhe de uma emoção;
+  - sem rolagem lateral e sem erro no console.
+- Sem verificação: iPhone real (o simulador pede o Xcode completo) e o CI do
+  GitHub antes do envio.
+- **Não publicado.** Para publicar, seguir o mesmo caminho das publicações do
+  Guia de hoje: patch de 3 vias numa cópia da `main`, só com os arquivos
+  públicos e os testes; `pnpm test` nessa cópia. Isso depende do "sim" do Matt.
+- Ideia para depois, sem decisão: as cores da lista de emoções seguem a posição
+  na lista, não o significado, e por isso coincidem com as cores dos caminhos do
+  filtro sem relação entre elas.
 
 #### 07/12/2026 — Mac, Claude Code: Guia com mudança visível (selos, título, rodapé)
 
@@ -532,9 +589,13 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Tudo o que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
-"Como esta área funciona", Guia mais legível e Guia com selos) foi publicado
-nesse dia.
+- **Guia com o visual da Área e a revisão A a I** (07/12/2026), na branch de
+  trabalho. Detalhes no registro das sessões. Espera o "sim" do Matt para ir à
+  `main`.
+
+O resto do que foi feito em 07/12/2026 foi publicado nesse dia: Início B, tela
+de entrada, setinha em "Como esta área funciona", Guia mais legível e Guia com
+selos.
 
 ### Produção conferida em 14/11/2026
 

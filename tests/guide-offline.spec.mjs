@@ -26,7 +26,7 @@ test("guia e PDF permanecem disponíveis sem internet", async ({ context, page }
     await caches.open("guia-emocoes-scoped-v34");
     await caches.open("guia-emocoes-scoped-v40");
     await caches.open("guia-emocoes-scoped-v41");
-    await caches.open("guia-emocoes-scoped-v42");
+    await caches.open("guia-emocoes-scoped-v43");
     await caches.open("outro-aplicativo-cache-de-teste");
   }, draft);
 
@@ -44,13 +44,13 @@ test("guia e PDF permanecem disponíveis sem internet", async ({ context, page }
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes("guia-emocoes-scoped-v34"))).toBe(false);
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes("guia-emocoes-scoped-v40"))).toBe(false);
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes("guia-emocoes-scoped-v41"))).toBe(false);
-  await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes("guia-emocoes-scoped-v42"))).toBe(false);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes("guia-emocoes-scoped-v43"))).toBe(false);
   expect(await page.evaluate(async () => (await caches.keys()).includes("outro-aplicativo-cache-de-teste"))).toBe(true);
   await expect(page.getByRole("textbox", { name: "O que aconteceu?", exact: true })).toHaveValue(draft.happened);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("guia-emocoes-rascunho-v1")))).toEqual(draft);
 
   const cacheState = await page.evaluate(async () => {
-    const cache = await caches.open("guia-emocoes-scoped-v43");
+    const cache = await caches.open("guia-emocoes-scoped-v44");
     const [guide, pdf] = await Promise.all([
       cache.match("/guia-emocoes/"),
       cache.match("/assets/downloads/Guia_Pratico_para_Reconhecer_Emocoes.pdf"),
@@ -72,7 +72,8 @@ test("guia e PDF permanecem disponíveis sem internet", async ({ context, page }
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Guia Prático para Reconhecer Emoções",
   );
-  await expect(page.getByRole("link", { name: "Ver contatos de ajuda imediata" }))
+  // O link também aparece no começo da exploração guiada; aqui vale o da parte Cuidados.
+  await expect(page.locator("#cuidados").getByRole("link", { name: "Ver contatos de ajuda imediata" }))
     .toHaveAttribute("href", "/cuidados/");
   await expect(page.getByRole("textbox", { name: "O que aconteceu?", exact: true })).toHaveValue(draft.happened);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("guia-emocoes-rascunho-v1")))).toEqual(draft);
