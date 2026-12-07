@@ -80,3 +80,36 @@ test("comparações começam recolhidas e abrem e fecham com um toque", async ({
   expect(layout.overflow).toBe(false);
   expect(layout.buttonHeight).toBeGreaterThanOrEqual(44);
 });
+
+test("no celular o começo fica em 2 × 2 sem esconder texto", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "desktop-chromium", "Arranjo próprio do celular.");
+  await openGuide(page);
+
+  const layout = await page.evaluate(() => {
+    const columns = (selector) =>
+      getComputedStyle(document.querySelector(selector)).gridTemplateColumns.split(" ").length;
+    const visibleText = (selector) =>
+      [...document.querySelectorAll(selector)].every(
+        (element) => element.getClientRects().length > 0 && element.textContent.trim().length > 0,
+      );
+    return {
+      cueColumns: columns(".cue-grid"),
+      principleColumns: columns(".principles"),
+      cues: document.querySelectorAll(".cue-grid button").length,
+      principles: document.querySelectorAll(".principles > div").length,
+      cueText: visibleText(".cue-grid strong, .cue-grid small"),
+      principleText: visibleText(".principles strong, .principles span"),
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+
+  expect(layout).toEqual({
+    cueColumns: 2,
+    principleColumns: 2,
+    cues: 4,
+    principles: 4,
+    cueText: true,
+    principleText: true,
+    overflow: false,
+  });
+});

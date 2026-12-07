@@ -742,3 +742,57 @@ main .comparison-more:focus-visible {
     border-color: ButtonText;
   }
 }
+
+/* Celular: "O que chamou sua atenção?" e os quatro princípios em 2 × 2, como
+   no computador. O começo fica mais curto sem esconder nenhum texto. */
+@media (width <= 680px) {
+  main .starting-heading {
+    padding: 22px 20px 16px;
+  }
+
+  main .cue-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  main .cue-grid button {
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 16px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 0;
+    border-left: 0;
+  }
+
+  main .cue-grid button:nth-child(2n) {
+    border-right: 0;
+  }
+
+  main .cue-grid button:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  main .starting-footnote {
+    padding: 14px 20px 16px;
+  }
+
+  main .principles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  main .principles > div {
+    align-content: start;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-right: 0;
+  }
+
+  main .principles > div:nth-child(-n + 2) {
+    border-top: 1px solid var(--line);
+  }
+
+  main .principles > div:nth-child(2n) {
+    border-right: 1px solid var(--line);
+  }
+}

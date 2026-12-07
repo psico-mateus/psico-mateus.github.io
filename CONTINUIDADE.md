@@ -111,14 +111,21 @@ a 13/11 estão no arquivo de histórico.
     comparações" / "Mostrar menos comparações" (`aria-expanded`,
     `aria-controls`). Sem o script, nada fica escondido. A impressão do Guia já
     não incluía esta seção.
-  - Altura: celular 390 px 13.579 → 10.995 px (16 → 13 telas); computador
-    1366 px 6.632 → 5.911 px.
+  - Segundo ajuste, depois de o Matt pedir uma revisão do layout com pesquisa
+    (Smashing Magazine jul/2026 e fev/2026 sobre usuários angustiados; NN/g sobre
+    recolher conteúdo no celular): no celular, "O que chamou sua atenção?" e os
+    quatro princípios ficam 2 × 2, como no computador. A pesquisa confirmou
+    manter os blocos escuros, as 25 emoções em uma coluna e o aviso de ajuda
+    sempre aberto (só conteúdo complementar recolhe).
+  - Altura: celular 390 px 13.579 → 10.659 px (16,1 → 12,6 telas; primeiro
+    cartão de emoção 3,2 → 2,9 telas); computador 1366 px 6.632 → 5.911 px.
+  - Proposta mostrada em artifact "Guia de Emoções: proposta de ajustes".
 - Versões: CSS `?v=20261207-guide-legivel`, JS `?v=20261207-comparacoes`, SW
   `guia-emocoes-scoped-v34` (v33 entra na lista de caches antigos apagados).
 - Testes: novo `tests/guide-legibility.spec.mjs` (escrito antes; falhou na versão
-  atual) confere letras, recolher/abrir por toque e teclado, foco, botão único e
-  ausência de rolagem lateral. `pnpm test`: 174 aprovados, 60 pulos
-  condicionais, 0 falhas (Chromium desktop e móvel, WebKit móvel).
+  atual) confere letras, recolher/abrir por toque e teclado, foco, botão único,
+  2 × 2 no celular e ausência de rolagem lateral. `pnpm test`: 176 aprovados,
+  61 pulos condicionais, 0 falhas (Chromium desktop e móvel, WebKit móvel).
 - Para publicar (só com o "sim" do Matt): levar à `main` somente esses dois
   arquivos, `guia-emocoes/index.html`, `guia-emocoes/sw.js` e os testes
   (`guide-legibility`, `guide-scroll`, `guide-offline`, `site-flows`), como em
