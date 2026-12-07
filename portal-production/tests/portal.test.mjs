@@ -434,7 +434,7 @@ test("public UI keeps privacy and safety boundaries visible", async () => {
   assert.match(styles, /\.slow-mutation-status\{[\s\S]*?width:min\(600px,calc\(100vw - 1\.5rem\)\)/);
   assert.match(app, /addEventListener\("reset", clearRequirements\)/);
   assert.match(app, /user\?\.role !== "therapist"/);
-  assert.match(app, /Para pacientes atuais/);
+  assert.match(app, /Para pacientes em acompanhamento com Mateus/);
   assert.match(app, /Aberto a qualquer pessoa, sem conta/);
   assert.match(app, /peça a Mateus um novo código de recuperação/i);
   assert.match(app, /onRecoveryCode\(result\.recovery_code\)/);

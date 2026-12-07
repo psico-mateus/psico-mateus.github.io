@@ -48,7 +48,7 @@ describe("entry screen — isolated mocked API only", { skip: !baseUrl }, () => 
   }
 
   for (const [width, height] of [[320, 700], [390, 844], [1366, 900]]) {
-    test(`${width}px: form right after the welcome, invitation said once, readable text`, async () => {
+    test(`${width}px: form right after the welcome, short content, readable text`, async () => {
       const { context, page, unexpected } = await openEntry(width, height);
       try {
         const layout = await page.evaluate(() => {
@@ -67,7 +67,7 @@ describe("entry screen — isolated mocked API only", { skip: !baseUrl }, () => 
         assert.ok(layout.intro && layout.auth && layout.details, "Welcome, form and details must render.");
         assert.equal(layout.readingOrder, true, "Reading and keyboard order: welcome, form, then the details.");
         assert.equal(layout.overflow, false, "No horizontal overflow.");
-        assert.equal(layout.invitations, 1, "The invitation sentence appears once.");
+        assert.equal(layout.invitations, 0, "Signing in does not repeat the invitation sentence.");
         assert.equal(await page.locator(".guest-access-shortcut").count(), 0, "No jump link is needed to reach the form.");
         if (width <= 850) {
           assert.ok(layout.auth.top >= layout.intro.bottom - 1, "On phones the form follows the welcome.");
@@ -77,6 +77,17 @@ describe("entry screen — isolated mocked API only", { skip: !baseUrl }, () => 
           assert.ok(layout.auth.left >= layout.intro.right, "On wide screens the form sits beside the welcome.");
           assert.ok(layout.details.top >= layout.intro.bottom - 1, "On wide screens the details continue below the welcome.");
         }
+
+        // How the area works stays one tap away, with every original point.
+        const how = page.locator("details.guest-how");
+        assert.equal(await how.evaluate((details) => details.open), false, "How the area works starts closed.");
+        await how.locator("summary").click();
+        assert.equal(await how.locator(".principles article").count(), 3, "All three principles remain.");
+        assert.match(await how.innerText(), /não confirma diagnóstico/u, "The reading note remains.");
+        await page.getByRole("button", { name: "Criar conta", exact: true }).click();
+        assert.equal((await page.locator("body").innerText()).match(/convite enviado/gu)?.length ?? 0, 1,
+          "Creating an account explains the invitation once.");
+        await page.getByRole("button", { name: "Entrar", exact: true }).first().click();
 
         const small = await page.locator([
           ".guest-intro .lead", ".portal-audience-note", ".auth-audience-note", ".principles p",

@@ -113,3 +113,10 @@
 @media (forced-colors: active) {
   .guest-entry .tab-list button.active { border: 2px solid Highlight; }
 }
+
+/* "Como esta área funciona": the principles and the reading note, one tap away. */
+.guest-entry .guest-how { margin: 0 0 1.25rem; border-color: #ded6cb; border-radius: 12px; background: var(--card); }
+.guest-entry .guest-how > summary { min-height: 56px; padding: 1rem 1.25rem; font-size: 1rem; }
+.guest-entry .guest-how > div { padding: 0 1.25rem 1rem; }
+.guest-entry .guest-how .principles { margin: 0 0 1rem; }
+.guest-entry .guest-intro .lead { max-width: 52ch; }
