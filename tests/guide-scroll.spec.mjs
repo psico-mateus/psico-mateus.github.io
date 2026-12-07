@@ -359,7 +359,7 @@ test("detalhes pequenos do Guia mantêm contraste confortável", async ({ page }
 
     return [
       ...cards.flatMap((card) => [
-        colorPair(card.querySelector(".card-number"), card),
+        colorPair(card.querySelector(".card-number"), card.querySelector(".card-number")),
         colorPair(card.querySelector(".card-arrow"), card),
       ]),
       ...cues.map((cue) => colorPair(cue, cue)),
@@ -477,9 +477,9 @@ test("artefatos mantêm a correção de foco, rolagem e atualização do PWA", a
   expect(navigationScript).toContain(
     'immediateHelpLink.textContent = "Ver contatos de ajuda imediata"',
   );
-  expect(serviceWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v42"');
+  expect(serviceWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v43"');
   expect(serviceWorker).toContain(
-    '"/assets/css/guide-brand.css?v=20261207-guide-legivel"',
+    '"/assets/css/guide-brand.css?v=20261207-guia-visual"',
   );
   expect(serviceWorker).toContain(
     '"/assets/js/guide-navigation.js?v=20261207-comparacoes"',
