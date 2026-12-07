@@ -542,12 +542,14 @@ main .urgent-care .urgent-care-link:hover {
 
   main .hero {
     gap: 36px;
-    padding-top: 38px;
+    padding-top: 30px;
     padding-bottom: 48px;
   }
 
+  /* Título em duas linhas: os botões do começo aparecem sem rolar. */
   main .hero-copy h1 {
-    font-size: clamp(40px, 12vw, 52px);
+    font-size: clamp(34px, 10vw, 40px);
+    line-height: 1.06;
   }
 
   main .hero-actions > a[href="#explorar"],
@@ -642,8 +644,9 @@ main .urgent-care .urgent-care-link:hover {
   }
 }
 
-/* Rodapé em telas médias: o título do guia não fica espremido em uma coluna estreita. */
-@media (min-width: 681px) and (max-width: 1120px) {
+/* Rodapé em telas médias e grandes: o título do guia fica numa linha, e não
+   espremido em uma coluna estreita; os links vêm na linha de baixo. */
+@media (min-width: 681px) {
   footer {
     grid-template-columns: minmax(220px, 1fr) auto;
   }
@@ -806,5 +809,72 @@ main .comparison-more:focus-visible {
 
   main .principles > div:nth-child(2n) {
     border-right: 1px solid var(--line);
+  }
+}
+
+/* Lista das 25 emoções: cartão mais enxuto e número num selo colorido, como no
+   quadro "O que chamou sua atenção?". Mesmos tons de antes; texto branco no selo. */
+main .emotion-card {
+  min-height: 0;
+  gap: 14px;
+  padding: 18px 18px 20px;
+}
+
+main .emotion-card .card-content {
+  gap: 5px;
+}
+
+main .emotion-card .card-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+main .emotion-card.accent-1 .card-number {
+  background: #7a531a;
+  color: #fff;
+}
+
+main .emotion-card.accent-2 .card-number {
+  background: #4e6677;
+  color: #fff;
+}
+
+main .emotion-card.accent-3 .card-number {
+  background: #83504e;
+  color: #fff;
+}
+
+main .emotion-card.accent-4 .card-number {
+  background: #4f6854;
+  color: #fff;
+}
+
+main .emotion-card.accent-5 .card-number {
+  background: #67566f;
+  color: #fff;
+}
+
+main .emotion-card .card-arrow {
+  align-self: center;
+}
+
+@media (width <= 680px) {
+  main .emotion-grid {
+    gap: 10px;
+  }
+
+  main .emotion-card strong {
+    font-size: 21px;
+  }
+}
+
+@media (forced-colors: active) {
+  main .emotion-card .card-number {
+    border: 1px solid CanvasText;
   }
 }

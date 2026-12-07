@@ -95,6 +95,32 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: Guia com mudança visível (selos, título, rodapé)
+
+- Depois da publicação do Guia mais legível, o Matt disse que "o guia não mudou
+  nada". O site estava certo no ar (o aparelho dele mostrava a cópia antiga até
+  reabrir), mas ele tinha razão sobre o resultado: as mudanças eram discretas
+  demais para o pedido de "melhorar o Guia".
+- Proposta com antes e depois aprovada ("Sim, aplica"). Só
+  `assets/css/guide-brand.css`, sem tocar em texto:
+  - lista das 25 emoções: número num selo colorido (mesmos cinco tons, texto
+    branco, contraste ≥ 4,5:1) e cartão sem a altura mínima de 137–150 px;
+  - celular: título do começo em 2 linhas em vez de 3 (34–40 px);
+  - rodapé em telas ≥ 681 px: título numa linha e links embaixo. Antes, a partir
+    de 1121 px, o título ficava uma palavra por linha; a letra maior da
+    publicação anterior tinha piorado isso (de 4 para 5 linhas).
+- Versões: CSS `?v=20261207-guia-visual`, `guia-emocoes-scoped-v43`. Testes novos
+  em `tests/guide-legibility.spec.mjs` (falharam antes da mudança); o teste de
+  contraste do `guide-scroll` passou a medir o número sobre o próprio selo.
+- Medidas: celular 390 px, página de 10.761 para 10.248 px e lista de 4.160 para
+  3.718 px; computador 1366 px, rodapé de 280 para 196 px.
+- Testado: `pnpm test` duas vezes, 182 aprovados, 0 falhas, 64 pulados.
+- Notado, sem mexer: em 320 px os atalhos "Exploração guiada" e "Comparar" do
+  menu quebram no meio da palavra; já era assim antes.
+- **Ainda não publicado.** Para a `main`, levar só os arquivos do Guia e os
+  testes dele, como patch de 3 vias sobre a `main` atual (nunca copiar arquivos
+  inteiros da branch de trabalho).
+
 #### 07/12/2026 — Mac, Claude Code: "Como esta área funciona" com cara de clicável
 
 - O Matt achou que muita gente não perceberia que "Como esta área funciona" (tela
@@ -496,7 +522,10 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Tudo o que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
+- Guia com mudança visível (selos na lista, título em 2 linhas no celular,
+  rodapé corrigido no computador), de 07/12/2026. Ver o registro desse dia.
+
+O resto do que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
 "Como esta área funciona" e Guia mais legível) foi publicado nesse dia.
 
 ### Produção conferida em 14/11/2026
