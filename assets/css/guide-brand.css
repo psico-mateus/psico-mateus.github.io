@@ -642,6 +642,18 @@ main .urgent-care .urgent-care-link:hover {
   }
 }
 
+/* Rodapé em telas médias: o título do guia não fica espremido em uma coluna estreita. */
+@media (min-width: 681px) and (max-width: 1120px) {
+  footer {
+    grid-template-columns: minmax(220px, 1fr) auto;
+  }
+
+  footer .footer-links {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
 /* Leitura confortável: o aviso de ajuda imediata e o rodapé não ficam menores
    que o resto da página. Só tamanho de letra; textos e cores são os mesmos. */
 main .urgent-care strong {
