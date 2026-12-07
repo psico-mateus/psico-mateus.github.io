@@ -186,6 +186,41 @@
     }
   };
 
+  // Comparar começa com poucos cartões (4 no celular, 6 no computador); os demais abrem com um toque.
+  // O CSS só esconde cartões quando este botão existe (data-recolhida).
+  const ensureComparisonToggle = () => {
+    const grid = document.querySelector("main .comparison-grid");
+    if (!grid || grid.parentElement?.querySelector(".comparison-more")) return;
+
+    const total = grid.querySelectorAll(".comparison-card").length;
+    if (total <= 6) return;
+
+    if (!grid.id) grid.id = "comparacoes-lista";
+    grid.setAttribute("data-recolhida", "");
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "comparison-more";
+    toggle.setAttribute("aria-controls", grid.id);
+
+    const update = (open) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open
+        ? "Mostrar menos comparações"
+        : `Ver todas as ${total} comparações`;
+    };
+
+    toggle.addEventListener("click", () => {
+      const open = grid.hasAttribute("data-recolhida");
+      if (open) grid.removeAttribute("data-recolhida");
+      else grid.setAttribute("data-recolhida", "");
+      update(open);
+    });
+
+    update(false);
+    grid.after(toggle);
+  };
+
   const enhanceGuideSemantics = () => {
     const main = document.querySelector("main");
     const header = document.querySelector("main > header");
@@ -197,6 +232,7 @@
 
     ensureMobileSectionNavigation(header);
     ensureNavigationGeometry(header);
+    ensureComparisonToggle();
 
     if (main) {
       main.setAttribute("aria-label", "Conteúdo principal do Guia de Emoções");
