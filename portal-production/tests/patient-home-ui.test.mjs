@@ -181,7 +181,7 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
     await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
     await expect(page).toHaveTitle(/Área do paciente/u);
     await expect(page.getByRole("heading", { level: 1, name: `Olá, ${name}.`, exact: true })).toBeVisible();
-    await expect(page.locator(".patient-start-card")).toHaveCount(4);
+    await expect(page.locator(".patient-start, .patient-start-card, .patient-mobile-record")).toHaveCount(0);
     await assertResponsiveRecordAction(page, viewport.width);
     assert.equal(new URL(page.url()).origin, origin);
     await expect(page.locator("vite-error-overlay, nextjs-portal")).toHaveCount(0);
@@ -189,37 +189,43 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
   }
 
   async function assertResponsiveRecordAction(page, width) {
-    const variants = page.locator(".patient-mobile-record, .patient-start-card.primary");
-    await expect(variants).toHaveCount(2);
+    const record = page.locator(".patient-home-record");
+    await expect(record).toHaveCount(1);
     await expect(page.getByRole("button", { name: /^Registrar algo/u })).toHaveCount(1);
-    const visible = variants.filter({ visible: true });
-    await expect(visible).toHaveCount(1);
+    await expect(record).toBeVisible();
+    await expect(record).toContainText("Guardar uma situação, emoção ou dúvida.");
+    await expect(page.locator(".patient-welcome-top #patient-home-title")).toHaveCount(1);
+    await expect(page.locator(".patient-welcome-top .patient-home-record")).toHaveCount(1);
+    await expect(page.locator(".patient-welcome-bottom .patient-overview")).toHaveCount(1);
+    await expect(page.locator(".patient-notices")).toBeVisible();
+    const layout = await page.evaluate(() => {
+      const record = document.querySelector(".patient-home-record");
+      const notices = document.querySelector(".patient-notices");
+      const summary = document.querySelector(".patient-welcome-bottom");
+      const follows = (first, second) => Boolean(first && second && (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return {
+        record: record?.getBoundingClientRect().toJSON(),
+        notices: notices?.getBoundingClientRect().toJSON(),
+        summary: summary?.getBoundingClientRect().toJSON(),
+        readingOrder: follows(record, notices) && follows(notices, summary),
+      };
+    });
+    assert.ok(layout.record && layout.notices && layout.summary, "Record action, notices and summary must have rendered bounds.");
+    assert.equal(layout.readingOrder, true, "Reading and keyboard order: record action, notices, then the summary.");
     if (width <= 900) {
-      await expect(visible).toHaveClass(/patient-mobile-record/u);
-      await expect(page.locator("#patient-start-title")).toHaveAccessibleName("Outras opções");
-      const notices = page.locator(".patient-notices");
-      await expect(notices).toBeVisible();
-      const recordBounds = await visible.boundingBox();
-      const noticesBounds = await notices.boundingBox();
-      assert.ok(recordBounds && noticesBounds, "Record action and notices must have rendered bounds.");
-      assert.ok(recordBounds.y + recordBounds.height <= noticesBounds.y,
-        `At ${width}px, the primary record action must appear above notices.`);
-      assert.equal(await visible.evaluate((button) => {
-        const noticesPanel = document.querySelector(".patient-notices");
-        return Boolean(noticesPanel && (button.compareDocumentPosition(noticesPanel) & Node.DOCUMENT_POSITION_FOLLOWING));
-      }), true, "Mobile record action must precede notices in reading and keyboard order.");
+      assert.ok(layout.record.bottom <= layout.notices.top, `At ${width}px, the record action must appear above notices.`);
+      assert.ok(layout.notices.bottom <= layout.summary.top, `At ${width}px, notices must appear above the summary.`);
     } else {
-      await expect(visible).toHaveClass(/patient-start-card/u);
-      await expect(page.locator(".patient-mobile-record")).not.toBeVisible();
-      await expect(page.locator("#patient-start-title")).toHaveAccessibleName("O que você quer fazer?");
+      assert.ok(layout.notices.left >= layout.record.right, "On wide screens, notices sit to the right of the welcome card.");
+      assert.ok(layout.record.bottom <= layout.summary.top, "On wide screens, the summary continues the welcome card below the record action.");
     }
   }
 
   async function assertHomeReadability(page) {
     if (await page.locator(".patient-home").count() === 0) return;
     const texts = await page.locator([
-      ".patient-hero-copy > p", ".patient-home-privacy", ".patient-action-copy > strong",
-      ".patient-action-copy > span", ".patient-overview-metrics strong",
+      ".patient-hero-copy > p", ".patient-home-privacy", ".patient-home-record-copy > strong",
+      ".patient-home-record-copy > span", ".patient-home-areas li", ".patient-overview-metrics strong",
       ".patient-overview-metrics small", ".patient-sharing-state-count", ".patient-sharing-state-copy", ".overview-number",
     ].join(", ")).evaluateAll((elements) => elements.filter((element) =>
       element.getClientRects().length > 0 && window.getComputedStyle(element).visibility !== "hidden",
@@ -274,7 +280,7 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
       await expect(banner).toHaveCount(1);
       await expect(banner).toBeInViewport();
       assert.equal(await banner.evaluate((node) => {
-        const workspace = document.querySelector(".patient-home-workspace");
+        const workspace = document.querySelector(".patient-home-layout");
         return Boolean(workspace && (node.compareDocumentPosition(workspace) & Node.DOCUMENT_POSITION_FOLLOWING));
       }), true, "The update notice must come before the home workspace in reading order.");
       await expect(banner.getByRole("heading", { level: 2 })).toHaveText("O aviso de privacidade foi atualizado");
@@ -330,7 +336,7 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
     await expect(overview).toContainText("Nenhum registro está privado.");
     await expect(overview).toContainText("Nenhum registro está visível para Mateus.");
     await expect(overview).not.toContainText("Resumo indisponível");
-    await expect(fixture.page.getByRole("heading", { name: "O que você quer fazer?", exact: true })).toBeVisible();
+    await expect(fixture.page.getByRole("button", { name: /^Registrar algo/u })).toBeVisible();
     await checkHealthy(fixture, "home-empty-desktop");
   });
 
@@ -432,14 +438,14 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
         const bounds = button.getBoundingClientRect();
         return { label: button.textContent.trim(), fontSize: Number.parseFloat(styles.fontSize), width: bounds.width, height: bounds.height };
       }));
-      assert.ok(controls.length >= 10, "Expected the navigation and all home actions.");
+      assert.ok(controls.length >= 8, "Expected the navigation and all home actions.");
       for (const control of controls) {
         assert.ok(control.fontSize >= 16, `${control.label}: font must be at least 16px, got ${control.fontSize}px`);
         assert.ok(control.width >= 44 && control.height >= 44, `${control.label}: touch target must be at least 44 × 44px`);
       }
       const headingFits = await fixture.page.locator("#patient-home-title").evaluate((heading) => heading.scrollWidth <= heading.clientWidth + 1);
       assert.equal(headingFits, true, "Long names must wrap rather than clip.");
-      const motion = await fixture.page.locator(".patient-start-card").evaluateAll((cards) => cards.map((card) => {
+      const motion = await fixture.page.locator(".patient-home-record").evaluateAll((cards) => cards.map((card) => {
         const styles = window.getComputedStyle(card);
         return { transition: styles.transitionProperty, duration: styles.transitionDuration, transform: styles.transform };
       }));
@@ -448,31 +454,52 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
     });
   }
 
-  test("200% text size stacks notices above actions without horizontal overflow", async () => {
+  test("200% text size keeps welcome, notices and summary in one column without horizontal overflow", async () => {
     const fixture = await openHome({ viewport: { width: 1402, height: 1000 } });
     const { page } = fixture;
     await expect(page.locator(".patient-overview .overview-number")).toHaveText(["3", "2"]);
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-    await expect(page.locator("#patient-start-title")).toHaveAccessibleName("Outras opções");
-    await expect.poll(() => page.locator(".patient-home-workspace").evaluate((workspace) =>
-      window.getComputedStyle(workspace).gridTemplateColumns.trim().split(/\s+/u).length,
+    await expect.poll(() => page.locator(".patient-home-layout").evaluate((layout) =>
+      window.getComputedStyle(layout).gridTemplateColumns.trim().split(/\s+/u).length,
     )).toBe(1);
-    // Read both bounds in the same frame: enlarging text reflows the centered
+    // Read every bound in the same frame: enlarging text reflows the centered
     // container, so separate browser round trips can observe different frames.
-    const { noticesBounds, actionsBounds } = await page.evaluate(() => {
-      const notices = document.querySelector(".patient-notices");
-      const actions = document.querySelector(".patient-start");
-      return {
-        noticesBounds: notices?.getBoundingClientRect().toJSON(),
-        actionsBounds: actions?.getBoundingClientRect().toJSON(),
-      };
-    });
-    assert.ok(noticesBounds && actionsBounds, "Notices and actions must have rendered bounds.");
-    assert.ok(noticesBounds.y + noticesBounds.height <= actionsBounds.y,
-      "At 200% text size, notices must be above the action section.");
-    assert.ok(Math.abs(noticesBounds.x - actionsBounds.x) <= 1,
-      "At 200% text size, notices and actions must share one column.");
+    const bounds = await page.evaluate(() => Object.fromEntries(
+      [["welcome", ".patient-welcome-top"], ["notices", ".patient-notices"], ["summary", ".patient-welcome-bottom"]]
+        .map(([name, selector]) => [name, document.querySelector(selector)?.getBoundingClientRect().toJSON()]),
+    ));
+    assert.ok(bounds.welcome && bounds.notices && bounds.summary, "Welcome, notices and summary must have rendered bounds.");
+    assert.ok(bounds.welcome.bottom <= bounds.notices.top, "At 200% text size, notices follow the welcome card.");
+    assert.ok(bounds.notices.bottom <= bounds.summary.top, "At 200% text size, the summary follows the notices.");
+    assert.ok(Math.abs(bounds.notices.x - bounds.welcome.x) <= 1 && Math.abs(bounds.summary.x - bounds.welcome.x) <= 1,
+      "At 200% text size, welcome, notices and summary share one column.");
     await checkHealthy(fixture, "home-text-200-percent");
+  });
+
+  test("the home title is focused on load without a frame, and the frame returns for keyboard use", async () => {
+    const fixture = await openHome();
+    const { page } = fixture;
+    const title = page.locator("#patient-home-title");
+    const outline = () => title.evaluate((heading) => window.getComputedStyle(heading).outlineStyle);
+    await expect(title).toBeFocused();
+    await expect.poll(outline).toBe("none");
+    const navigation = page.getByRole("navigation", { name: "Navegação da Área do paciente" });
+    await navigation.getByRole("button", { name: "Início", exact: true }).focus();
+    await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: "Meus registros", exact: true })).toBeFocused();
+    await navigation.getByRole("button", { name: "Início", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(title).toBeFocused();
+    await expect.poll(outline).not.toBe("none");
+    await page.locator(".patient-how-to > summary").click();
+    await expect(page.getByRole("heading", { name: "O que há em cada aba", exact: true })).toBeVisible();
+    await expect(page.locator(".patient-home-areas li")).toHaveText([
+      /^Meus registros: consultar seu histórico e os compartilhamentos\.$/u,
+      /^Meu mapa: observar gostos, limites e possibilidades\.$/u,
+      /^Recursos: encontrar ferramentas e leituras complementares\.$/u,
+    ]);
+    await checkHealthy(fixture, "home-title-focus-frame");
   });
 
   async function holdNavigationFrames(page) {
@@ -552,7 +579,7 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
     await navigation.getByRole("button", { name: "Início", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#patient-home-title")).toBeFocused();
-    await page.getByRole("button", { name: /^Ver recursos/u }).focus();
+    await navigation.getByRole("button", { name: "Recursos", exact: true }).focus();
     await page.keyboard.press("Space");
     await expect(page.getByRole("heading", { level: 1, name: "Recursos", exact: true })).toBeFocused();
     assert.equal(new URL(page.url()).hash, "#recursos");

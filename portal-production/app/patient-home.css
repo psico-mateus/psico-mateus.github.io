@@ -7,29 +7,30 @@
 
 .patient-dashboard .patient-navigation {
   max-width: 780px;
-  gap: .5rem;
-  margin: 0 0 1rem;
-  padding: 0;
+  gap: .25rem;
+  margin: 0 0 1.25rem;
+  padding: .3rem;
   border: 0;
-  border-radius: 0;
-  background: transparent;
+  border-radius: 14px;
+  background: #eee7dc;
 }
 
 .patient-dashboard .patient-navigation button {
   min-height: 48px;
   padding: .7rem .8rem;
-  border: 1px solid #c9bfb2;
+  border: 0;
   border-radius: 10px;
-  background: var(--card);
+  background: transparent;
   color: var(--ink);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.4;
 }
 
+.patient-dashboard .patient-navigation button:not(.active):hover { background: #f7f2e9; }
+
 .patient-dashboard .patient-navigation button.active {
   background: var(--green-2);
-  border-color: var(--green-2);
   color: #fffdfa;
   box-shadow: none;
 }
@@ -45,31 +46,53 @@
   min-width: 0;
 }
 
-.patient-home .patient-hero {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin: 0;
-  padding: .5rem .25rem .65rem;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  overflow: visible;
+/* One welcome card (greeting, record action and summary) beside the notices.
+   The summary is a separate grid item so that, in one column, notices come
+   right after the record action and before the summary. */
+.patient-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-areas: "welcome notices" "summary notices" "summary howto";
+  grid-template-rows: auto auto 1fr;
+  column-gap: 1.25rem;
+  row-gap: 0;
+  align-items: start;
+  min-width: 0;
 }
 
-.patient-home .patient-hero::after { display: none; }
+.patient-home-layout > .patient-notices { grid-area: notices; margin: 0; }
+.patient-home-layout > .patient-how-to { grid-area: howto; margin-top: 1.25rem; }
+
+.patient-home .patient-welcome {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+  align-self: stretch;
+  min-width: 0;
+  padding: 1.6rem;
+  border: 1px solid var(--patient-home-border);
+  background: var(--card);
+}
+
+.patient-home .patient-welcome-top { grid-area: welcome; padding-bottom: 1.25rem; border-bottom: 0; border-radius: var(--patient-home-radius) var(--patient-home-radius) 0 0; }
+.patient-home .patient-welcome-bottom { grid-area: summary; padding-top: 0; border-top: 0; border-radius: 0 0 var(--patient-home-radius) var(--patient-home-radius); }
+.patient-home .patient-welcome-bottom > .patient-overview { padding: 1.25rem 0 0; border: 0; border-top: 1px solid var(--patient-home-border); border-radius: 0; background: transparent; }
+
 .patient-home .patient-hero-copy { min-width: 0; }
 
-.patient-home .patient-hero h1 {
+.patient-home .patient-welcome h1 {
   width: fit-content;
   max-width: 100%;
-  margin-bottom: .4rem;
+  margin-bottom: .35rem;
   font-size: clamp(1.85rem, 2.8vw, 2.35rem);
   line-height: 1.25;
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
+
+/* Focus still moves to the title on load (screen readers announce it); the
+   frame appears only after keyboard use. */
+html:not([data-teclado]) #patient-home-title:focus-visible { outline: none; }
 
 .patient-home .patient-hero-copy > p {
   max-width: 62ch;
@@ -92,75 +115,37 @@
 }
 
 .patient-home-privacy svg { width: 24px; height: 24px; flex: 0 0 auto; }
-.patient-home .patient-mobile-record { display: none; }
-.patient-home .patient-mobile-record { padding: .8rem 1rem; border-radius: 12px; }
-.patient-home .patient-mobile-record:hover { background: #65491c; border-color: #65491c; }
-.patient-mobile-record svg { width: 20px; height: 20px; flex: 0 0 auto; }
 
-.patient-home-workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  grid-template-areas: "actions notices";
-  gap: 1.25rem;
-  align-items: start;
-  min-width: 0;
-}
-
-.patient-home-workspace > .patient-notices { grid-area: notices; margin: 0; }
-
-.patient-home .patient-start {
-  grid-area: actions;
-  min-width: 0;
-  margin: 0;
-  padding: 1.4rem;
-  border: 1px solid var(--patient-home-border);
-  border-radius: var(--patient-home-radius);
-  background: var(--card);
-}
-
-.patient-home .patient-start > header { margin-bottom: .8rem; }
-.patient-home h2 { font-size: clamp(1.5rem, 2.4vw, 1.85rem); line-height: 1.25; letter-spacing: -.025em; }
-.patient-home .patient-start h2 { font-size: clamp(1.4rem, 2vw, 1.65rem); }
-.patient-start-title-narrow { display: none; }
-.patient-home .patient-start-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-
-.patient-home .patient-start-card {
+.patient-home .patient-home-record {
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-height: 88px;
   width: 100%;
-  padding: .9rem .3rem;
-  border: 0;
-  border-bottom: 1px solid var(--patient-home-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
+  min-height: 56px;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--green-2);
+  border-radius: 14px;
+  background: var(--green-2);
+  color: #fffdfa;
+  font: inherit;
   text-align: left;
+  cursor: pointer;
   box-shadow: none;
   transform: none;
   transition: none;
 }
 
-.patient-home .patient-start-card:last-child { border-bottom: 0; }
-.patient-home .patient-start-card:hover { background: #f4efe7; box-shadow: none; transform: none; }
-.patient-home .patient-start-card.primary {
-  margin-bottom: .15rem;
-  padding: 1.1rem;
-  border: 1px solid var(--green-2);
-  border-radius: 12px;
-  background: var(--green-2);
-  color: #fffdfa;
-}
-.patient-home .patient-start-card.primary:hover { background: #65491c; border-color: #65491c; }
-.patient-action-icon { width: 44px; height: 44px; padding: 9px; flex: 0 0 auto; border-radius: 12px; background: #f3ece2; }
-.patient-home .patient-start-card.primary .patient-action-icon { background: rgba(255, 253, 250, .12); }
-.patient-action-copy { display: grid; gap: .3rem; min-width: 0; }
-.patient-home .patient-start-card strong { font: 650 1.125rem/1.4 var(--sans); overflow-wrap: anywhere; }
-.patient-home .patient-start-card.primary strong { font-size: 1.2rem; }
-.patient-action-copy > span { color: var(--muted); font-size: 1rem; line-height: 1.55; font-weight: 400; }
-.patient-home .patient-start-card.primary .patient-action-copy > span { color: #fffdfa; }
-.patient-home .patient-start-arrow { width: 20px; height: 20px; margin-left: auto; flex: 0 0 auto; color: currentColor; }
+.patient-home .patient-home-record:hover { background: #65491c; border-color: #65491c; }
+.patient-home-record-icon { width: 44px; height: 44px; padding: 9px; flex: 0 0 auto; border-radius: 12px; background: rgba(255, 253, 250, .14); }
+.patient-home-record-copy { display: grid; gap: .2rem; min-width: 0; }
+.patient-home .patient-home-record-copy > strong { font: 650 1.2rem/1.35 var(--sans); overflow-wrap: anywhere; }
+.patient-home .patient-home-record-copy > span { color: #fffdfa; font-size: 1rem; line-height: 1.5; font-weight: 400; }
+.patient-home-record-arrow { width: 20px; height: 20px; flex: 0 0 auto; margin-left: auto; }
+
+.patient-home h2 { font-size: clamp(1.5rem, 2.4vw, 1.85rem); line-height: 1.25; letter-spacing: -.025em; }
+.patient-home .patient-home-areas-title { margin: 1.25rem 0 .5rem; font: 650 1rem/1.5 var(--sans); letter-spacing: 0; }
+.patient-home-areas { display: grid; gap: .35rem; margin: 0 0 1rem; padding-left: 1.2rem; }
 
 .patient-home .patient-overview {
   gap: 1rem;
@@ -393,13 +378,11 @@
 }
 
 @media (max-width: 900px) {
-  .patient-home .patient-hero { align-items: flex-start; flex-direction: column; gap: .85rem; }
-  .patient-home-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "notices" "actions"; }
-  /* One visible record CTA: move it before notices, rather than duplicating it. */
-  .patient-home .patient-mobile-record { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 48px; background: var(--green-2); border-color: var(--green-2); color: #fffdfa; }
-  .patient-home .patient-start-card.primary { display: none; }
-  .patient-start-title-wide { display: none; }
-  .patient-start-title-narrow { display: inline; }
+  .patient-home-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "welcome" "notices" "summary" "howto"; grid-template-rows: none; row-gap: 1.25rem; }
+  .patient-home .patient-welcome-top,
+  .patient-home .patient-welcome-bottom { padding: 1.6rem; border: 1px solid var(--patient-home-border); border-radius: var(--patient-home-radius); }
+  .patient-home .patient-welcome-bottom > .patient-overview { padding: 0; border-top: 0; }
+  .patient-home-layout > .patient-how-to { margin-top: 0; }
 }
 
 @media (max-width: 560px) {
@@ -407,15 +390,11 @@
   .patient-dashboard .patient-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 1rem; }
   .patient-dashboard .patient-navigation button { font-size: 1rem; padding: .7rem .4rem; }
   .patient-home { gap: 1rem; }
-  .patient-home .patient-hero { padding: .25rem 0 .5rem; }
-  .patient-home .patient-hero h1 { font-size: 1.85rem; }
+  .patient-home .patient-welcome h1 { font-size: 1.85rem; }
   .patient-home .patient-hero-copy > p { font-size: 1rem; }
-  .patient-home .patient-start { padding: 1.15rem; }
-  .patient-home .patient-start-card { gap: .75rem; min-height: 88px; }
-  .patient-home .patient-start-card.primary { padding: 1rem .8rem; }
-  .patient-action-icon { width: 40px; height: 40px; padding: 8px; }
-  .patient-home .patient-start-card strong { font-size: 1.125rem; }
-  .patient-home .patient-start-arrow { width: 16px; height: 16px; }
+  .patient-dashboard .patient-home .patient-welcome { padding: 1.15rem; }
+  .patient-home .patient-home-record { gap: .75rem; padding: 1rem .9rem; }
+  .patient-home-record-icon { width: 40px; height: 40px; padding: 8px; }
   .patient-home .patient-overview { padding: 1.25rem; }
   .patient-home .patient-overview-heading { align-items: flex-start; flex-wrap: wrap; }
   .patient-home .patient-overview-heading h2 { flex: 1 1 160px; }
@@ -426,12 +405,11 @@
 
 /* Rem-based container queries also reflow when only the text size increases. */
 @container patient-home (max-width: 60rem) {
-  .patient-home .patient-hero { align-items: flex-start; flex-direction: column; gap: .85rem; }
-  .patient-home-workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "notices" "actions"; }
-  .patient-home .patient-mobile-record { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 48px; background: var(--green-2); border-color: var(--green-2); color: #fffdfa; }
-  .patient-home .patient-start-card.primary { display: none; }
-  .patient-start-title-wide { display: none; }
-  .patient-start-title-narrow { display: inline; }
+  .patient-home-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "welcome" "notices" "summary" "howto"; grid-template-rows: none; row-gap: 1.25rem; }
+  .patient-home .patient-welcome-top,
+  .patient-home .patient-welcome-bottom { padding: 1.6rem; border: 1px solid var(--patient-home-border); border-radius: var(--patient-home-radius); }
+  .patient-home .patient-welcome-bottom > .patient-overview { padding: 0; border-top: 0; }
+  .patient-home-layout > .patient-how-to { margin-top: 0; }
 }
 
 @container patient-home (max-width: 40rem) {
@@ -443,7 +421,7 @@
 
 @media (prefers-contrast: more) {
   .patient-home { --patient-home-border: #8a8072; }
-  .patient-dashboard .patient-navigation button { border-width: 2px; }
+  .patient-dashboard .patient-navigation button { border: 2px solid currentColor; }
   .patient-record-month-items,
   .patient-dashboard .patient-record-card,
   .patient-dashboard .patient-record-finder { border-color: currentColor; }
@@ -451,7 +429,7 @@
 
 @media (forced-colors: active) {
   .patient-dashboard .patient-navigation button.active,
-  .patient-home .patient-start-card.primary { border: 2px solid Highlight; }
+  .patient-home .patient-home-record { border: 2px solid Highlight; }
   .patient-dashboard :where(button, summary, a):focus-visible { outline-color: Highlight; }
   .patient-record-finder .patient-entry-toolbar button { border: 1px solid ButtonText; }
   .patient-record-finder .patient-entry-toolbar button.active { border: 2px solid Highlight; }

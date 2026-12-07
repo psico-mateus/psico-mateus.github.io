@@ -40,28 +40,25 @@ test("patient navigation has four clear destinations in the intended order", () 
   assert.match(navigationState, /#recursos\/leituras/u);
 });
 
-test("home separates the four patient uses without adding progress pressure", () => {
-  for (const phrase of [
-    "O que você quer fazer?",
-    "Registrar algo",
-    "Ver meus registros",
-    "Abrir Meu mapa",
-    "Ver recursos",
-    "Guardar uma situação, emoção ou dúvida.",
-    "Consultar seu histórico e os compartilhamentos.",
-    "Observar gostos, limites e possibilidades.",
-    "Encontrar ferramentas e leituras complementares.",
-  ]) {
+test("home keeps one record action and explains each area without progress pressure", () => {
+  for (const phrase of ["Registrar algo", "Continuar registro", "Guardar uma situação, emoção ou dúvida."]) {
     assert.match(homeActions, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
   }
+  for (const phrase of [
+    "O que há em cada aba",
+    "consultar seu histórico e os compartilhamentos.",
+    "observar gostos, limites e possibilidades.",
+    "encontrar ferramentas e leituras complementares.",
+  ]) {
+    assert.match(app, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
+  }
   assert.doesNotMatch(app + homeActions, /sequência de dias|meta semanal|pontuação do mapa/iu);
-  assert.doesNotMatch(homeActions, /patient-start-number/u);
-  assert.match(homeActions, /Continuar registro/u);
+  assert.doesNotMatch(app + homeActions, /patient-start-card|O que você quer fazer\?|Outras opções/u);
   assert.match(app, /Seus registros começam privados/u);
-  assert.match(app, /<PatientHomeActions hasDraft=\{Boolean\(editing\)\}/u);
+  assert.match(app, /<PatientRecordAction hasDraft=\{Boolean\(editing\)\}/u);
   assert.doesNotMatch(homeActions, /fetch\(|portalRequest|localStorage|sessionStorage|useEffect/u);
   assert.match(homeCss, /transition: none/u);
-  assert.match(homeCss, /grid-template-areas: "notices" "actions"/u);
+  assert.match(homeCss, /grid-template-areas: "welcome" "notices" "summary" "howto"/u);
 });
 
 test("closed patient records keep their keyboard focus inside the clipped card", () => {

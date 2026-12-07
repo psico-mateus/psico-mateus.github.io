@@ -349,7 +349,7 @@ describe("rendered notices — mocked API only (Browser plugin not available)", 
           await page.keyboard.press("Enter");
           await expect(notice.getByRole("button", { name: "Confirmando…", exact: true })).toBeDisabled();
           await expect.poll(() => controls.mutations.length).toBe(1);
-          const nextAction = page.getByRole("button", { name: /^Ver recursos/u });
+          const nextAction = page.getByRole("button", { name: /^Abrir meus registros/u });
           await nextAction.focus();
           await expect(nextAction).toBeFocused();
           releaseRead();
@@ -556,9 +556,9 @@ describe("rendered notices — mocked API only (Browser plugin not available)", 
         await more.focus();
         await page.keyboard.press("Enter");
         await expect.poll(() => controls.listRequests.length).toBe(2);
-        const nextAction = page.getByRole("button", { name: /^Ver recursos/u });
+        const nextAction = page.getByRole("button", { name: /^Abrir meus registros/u });
         if (movement === "keyboard") await nextAction.focus();
-        else await page.locator(".patient-start header").click();
+        else await page.locator(".patient-overview-heading h2").click();
         releaseList();
         await expect(inbox.locator(".notice-item")).toHaveCount(4);
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

@@ -783,7 +783,7 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
 
       await page.locator(".patient-navigation").getByRole("button", { name: "Início", exact: true }).click();
       await expect(page.locator("#patient-home-title")).toBeVisible();
-      const homeAction = page.locator(".patient-home .patient-mobile-record:visible, .patient-home .patient-start-card.primary:visible");
+      const homeAction = page.locator(".patient-home .patient-home-record:visible");
       await expect(homeAction).toHaveCount(1);
       await expect(homeAction).toContainText("Registrar algo");
       const homeColor = await homeAction.evaluate(node => getComputedStyle(node).backgroundColor);

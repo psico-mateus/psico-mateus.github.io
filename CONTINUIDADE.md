@@ -95,6 +95,33 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: versão B do Início do paciente
+
+- O Matt escolheu a versão B entre três propostas de tela inicial do paciente
+  (artifact "Início do paciente" no Claude). Feita na branch
+  `tarefa/mac-inicio-paciente-b-20261207`, criada de `trabalho/continuidade-mac-windows`
+  em `25bd0ec`, numa worktree própria (`.claude/worktrees/inicio-b`). **Não
+  combinada na branch de trabalho e não publicada.**
+- O que mudou: no computador, um cartão à esquerda com "Olá", o botão
+  "Registrar algo" (com a frase "Guardar uma situação, emoção ou dúvida.") e o
+  resumo dos registros; avisos e "Como usar esta área" à direita. No celular:
+  boas-vindas, avisos, resumo, como usar. Saíram os quatro cartões "O que você
+  quer fazer?"/"Outras opções", que repetiam as abas; as frases de cada área
+  foram para "Como usar" ("O que há em cada aba"). Abas num controle único bege.
+  O título "Olá" continua recebendo o foco ao abrir (leitor de tela), mas a
+  moldura só aparece depois de uso do teclado (`data-teclado` no `<html>`).
+- Altura da página com dados sintéticos: celular 390 px 2626 → 2306; computador
+  1366 px 1447 → 1034.
+- Testes reescritos antes da mudança (falharam na tela antiga):
+  `patient-home-ui` (25/25 Chromium e WebKit), `patient-records-ui` 73/73,
+  `patient-notices-ui` 40/40, `pnpm test` 336/336, `pnpm lint`, `pnpm build:worker`.
+  Não rodei `test:integration:isolated` nem `test:restore-local` (só interface mudou).
+- Ficou de fora da proposta (opcional): comunicado de privacidade em faixa mais
+  discreta e o "Atualizar" dos avisos no rodapé do painel. As regras antigas de
+  `.patient-start*` em `globals.css` ficaram sem uso.
+- Próximo passo: o Matt olhar a tela; depois combinar na branch de trabalho,
+  validar (seção 7) e publicar só com o "sim" dele (seção 9).
+
 #### 20/11/2026 — Mac, Claude Code: verificação do Google Search Console
 
 - A pedido do Matt, `google0f0fe8b865368e10.html` (conteúdo exato baixado do
@@ -321,7 +348,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Tudo o que está na branch de trabalho está no ar.
+Na branch de trabalho, nada. Fora dela: a versão B do Início do paciente, na
+branch `tarefa/mac-inicio-paciente-b-20261207` (ver registro de 07/12/2026).
 
 ### Produção conferida em 14/11/2026
 

@@ -15,7 +15,7 @@ import {
 import { AppUpdateManager } from "./AppUpdateManager";
 import { PatientNotices } from "./PatientNotices";
 import { PrivacyNoticeUpdate } from "./PrivacyNoticeUpdate";
-import { PatientHomeActions, PatientQuickRecordAction } from "./PatientHomeActions";
+import { PatientRecordAction } from "./PatientHomeActions";
 import "./patient-home.css";
 import "./patient-record-editor.css";
 import "./patient-account.css";
@@ -1944,6 +1944,23 @@ function PatientDashboard({
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
 
+  // Focus moves to the page title for screen readers. Its frame is shown only
+  // after keyboard use, so it does not look like an error to mouse and touch users.
+  useEffect(() => {
+    const root = document.documentElement;
+    const markKeyboard = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Tab" || event.key === "Enter" || event.key === " " || event.key.startsWith("Arrow")) root.setAttribute("data-teclado", "");
+    };
+    const markPointer = () => root.removeAttribute("data-teclado");
+    window.addEventListener("keydown", markKeyboard, true);
+    window.addEventListener("pointerdown", markPointer, true);
+    return () => {
+      window.removeEventListener("keydown", markKeyboard, true);
+      window.removeEventListener("pointerdown", markPointer, true);
+      root.removeAttribute("data-teclado");
+    };
+  }, []);
+
   useEffect(() => {
     function refreshEntriesAfterReturn() {
       if (document.visibilityState !== "visible") return;
@@ -2758,22 +2775,21 @@ function PatientDashboard({
 
       {area === "home" ? (
         <section className="patient-home" aria-labelledby="patient-home-title">
-          <section className="dashboard-hero patient-hero">
+          {user.privacy_notice_pending && !privacyNoticeAcknowledged ? (
+            <PrivacyNoticeUpdate csrf={csrf} onAcknowledged={() => setPrivacyNoticeAcknowledged(true)} />
+          ) : null}
+          <div className="patient-home-layout">
+          <div className="patient-welcome patient-welcome-top">
             <div className="patient-hero-copy">
               <h1 id="patient-home-title" tabIndex={-1}>Olá, {user.name}.</h1>
               <p>Registros, mapa e materiais para acompanhar sua terapia.</p>
             </div>
-            <PatientQuickRecordAction hasDraft={Boolean(editing)} onRecord={openNewRecord} />
-          </section>
-
-          {user.privacy_notice_pending && !privacyNoticeAcknowledged ? (
-            <PrivacyNoticeUpdate csrf={csrf} onAcknowledged={() => setPrivacyNoticeAcknowledged(true)} />
-          ) : null}
-          <div className="patient-home-workspace">
-          <PatientNotices patientId={user.id} csrf={csrf} onSessionLost={onSessionLost} />
-          <PatientHomeActions hasDraft={Boolean(editing)} onRecord={openNewRecord} onHistory={openRecordHistory} onMap={() => changeArea("map")} onResources={openResourceIndex} />
+            <PatientRecordAction hasDraft={Boolean(editing)} onRecord={openNewRecord} />
           </div>
 
+          <PatientNotices patientId={user.id} csrf={csrf} onSessionLost={onSessionLost} />
+
+          <div className="patient-welcome patient-welcome-bottom">
           <section className="patient-overview" aria-label="Resumo da Área do paciente">
             <header className="patient-overview-heading">
               <h2>Resumo dos registros</h2>
@@ -2830,6 +2846,7 @@ function PatientDashboard({
               <button className="patient-sharing-history-link" type="button" onClick={openRecordHistory}>Abrir meus registros <span aria-hidden="true">→</span></button>
             </footer>
           </section>
+          </div>
 
           <details className="patient-how-to">
             <summary>Como usar esta área</summary>
@@ -2839,9 +2856,16 @@ function PatientDashboard({
                 <li><span aria-hidden="true">2</span><p><strong>O registro começa privado.</strong> Só você consegue ver o que acabou de salvar.</p></li>
                 <li><span aria-hidden="true">3</span><p><strong>Você escolhe se quer compartilhar.</strong> As leituras e buscas não são informadas a Mateus.</p></li>
               </ol>
+              <h3 className="patient-home-areas-title">O que há em cada aba</h3>
+              <ul className="patient-home-areas">
+                <li><strong>Meus registros:</strong> consultar seu histórico e os compartilhamentos.</li>
+                <li><strong>Meu mapa:</strong> observar gostos, limites e possibilidades.</li>
+                <li><strong>Recursos:</strong> encontrar ferramentas e leituras complementares.</li>
+              </ul>
               <p>Esta área ajuda a organizar assuntos para a psicoterapia, mas não é acompanhada em tempo real e não substitui ajuda imediata. <a href={config.care_url}>Consulte Cuidados e ajuda imediata.</a></p>
             </div>
           </details>
+          </div>
         </section>
       ) : area === "records" ? (
         <>
