@@ -58,6 +58,42 @@
 .guest-entry .auth-card .primary-button { border-color: var(--green-2); border-radius: 12px; background: var(--green-2); color: #fffdfa; }
 .guest-entry .auth-card .primary-button:hover { border-color: #65491c; background: #65491c; }
 
+/* A little depth without motion: two soft, static glows behind the content. */
+.guest-layout.guest-entry { position: relative; isolation: isolate; overflow-x: clip; }
+.guest-entry::before,
+.guest-entry::after {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.guest-entry::before { top: -3rem; left: -2rem; width: min(36rem, 95%); height: 28rem; background: radial-gradient(closest-side, rgba(214, 178, 112, .22), transparent); }
+.guest-entry::after { top: -2rem; right: -1rem; width: min(30rem, 85%); height: 30rem; background: radial-gradient(closest-side, rgba(214, 178, 112, .2), transparent); }
+
+/* Principles: calm line icons in the same tiles as the patient home. */
+.guest-entry .principles article { grid-template-columns: 44px minmax(0, 1fr); gap: 1rem; }
+.guest-entry .principles article > span { width: 44px; height: 44px; border-radius: 12px; background: #f3ece2; color: var(--green-2); }
+.guest-entry .principles article > span svg { width: 22px; height: 22px; }
+
+.guest-entry .auth-card .eyebrow { display: inline-flex; align-items: center; gap: .45rem; }
+.auth-eyebrow-icon { width: 1rem; height: 1rem; flex: 0 0 auto; }
+
+.guest-entry .guide-callout {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-areas: "icon label" "icon title";
+  align-items: center;
+  column-gap: .9rem;
+  row-gap: .1rem;
+  width: min(100%, 26rem);
+  padding: .9rem 1.1rem;
+  text-decoration: none;
+}
+.guide-callout-icon { grid-area: icon; width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: #f3ece2; color: var(--green-2); }
+.guest-entry .guide-callout > span { grid-area: label; }
+.guest-entry .guide-callout > strong { grid-area: title; }
+
 @media (max-width: 850px) {
   .guest-layout.guest-entry {
     grid-template-columns: minmax(0, 1fr);

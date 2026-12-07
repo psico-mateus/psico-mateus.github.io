@@ -1300,7 +1300,7 @@ function Guest({
         </section>
 
         <section className="auth-card" id="acesso" tabIndex={-1} aria-labelledby="auth-title">
-          <p className="eyebrow">ACESSO PROTEGIDO</p>
+          <p className="eyebrow"><svg className="auth-eyebrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>ACESSO PROTEGIDO</p>
           <h2 id="auth-title">{mode === "login" ? "Entre na sua conta" : mode === "register" ? "Crie sua conta" : "Recupere seu acesso"}</h2>
           {mode === "login" && sessionMessage ? (
             <Notice tone="info" message={sessionMessage} />
@@ -1426,16 +1426,16 @@ function Guest({
         <section className="guest-details" aria-label="Como esta área funciona">
           <p className="portal-audience-note"><strong>Para pacientes atuais.</strong> Esta área é para quem está em acompanhamento com Mateus.</p>
           <div className="principles">
-            <article><span>1</span><div><strong>Você escreve com privacidade</strong><p>Cada registro fica só para você até que decida compartilhá-lo.</p></div></article>
-            <article><span>2</span><div><strong>Você escolhe o que compartilhar</strong><p>Compartilhe apenas o que fizer sentido e retire o acesso quando quiser.</p></div></article>
-            <article><span>3</span><div><strong>Não há acompanhamento em tempo real</strong><p>Mateus não recebe alertas quando você escreve ou compartilha um registro.</p></div></article>
+            <article><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2" /></svg></span><div><strong>Você escreve com privacidade</strong><p>Cada registro fica só para você até que decida compartilhá-lo.</p></div></article>
+            <article><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg></span><div><strong>Você escolhe o que compartilhar</strong><p>Compartilhe apenas o que fizer sentido e retire o acesso quando quiser.</p></div></article>
+            <article><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d="M8.7 3A6 6 0 0 1 18 8c0 4 1 6 2 7M17 17H3s3-2 3-9a4.7 4.7 0 0 1 .3-1.7" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M2 2l20 20" /></svg></span><div><strong>Não há acompanhamento em tempo real</strong><p>Mateus não recebe alertas quando você escreve ou compartilha um registro.</p></div></article>
           </div>
           <p className="education-public-note">
             Os materiais da área “Leitura complementar” são informativos. Abrir ou
             pesquisar um conteúdo não confirma diagnóstico e não é informado a
             Mateus.
           </p>
-          <a className="guide-callout" href={config.guide_url} target="_blank" rel="noopener noreferrer"><span>Aberto a qualquer pessoa, sem conta</span><strong>Usar o Guia de Emoções → <span className="sr-status">(abre em nova aba)</span></strong></a>
+          <a className="guide-callout" href={config.guide_url} target="_blank" rel="noopener noreferrer"><svg className="guide-callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v17M12 4C8 1 3 3 2 3v17c4-1 7-1 10 1 3-2 6-2 10-1V3c-4-1-7-1-10 1Z" /></svg><span>Aberto a qualquer pessoa, sem conta</span><strong>Usar o Guia de Emoções → <span className="sr-status">(abre em nova aba)</span></strong></a>
         </section>
 
       </main>

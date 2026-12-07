@@ -111,6 +111,9 @@ a 13/11 estão no arquivo de histórico.
   - Textos de leitura com pelo menos 16 px; título menor no celular.
   - Estilo novo em `app/patient-entry.css`; regras mortas do atalho saíram de
     `globals.css`.
+  - Segundo ajuste, a pedido do Matt ("simples demais, mas sem exagero"):
+    ícones de linha no lugar dos números 1-2-3, cadeado em "Acesso protegido",
+    ícone de livro no cartão do Guia e dois brilhos dourados suaves, parados, no fundo.
 - Altura com dados sintéticos: celular 390 px 2466 → 2328; computador 1366 px 1449 → 1339.
 - Testes: novo `patient-entry-ui` (320, 390 e 1366 px; ordem, convite único,
   letras ≥16 px, cor do botão, axe) 3/3; conta 28/28, registros 73/73, mapa
