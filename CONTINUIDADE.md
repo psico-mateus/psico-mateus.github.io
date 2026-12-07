@@ -95,6 +95,24 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: "Como esta área funciona" com cara de clicável
+
+- O Matt achou que muita gente não perceberia que "Como esta área funciona" (tela
+  de entrada) abre com um toque. Branch `tarefa/mac-entrada-como-funciona-20261207`,
+  a partir de `9db45b4`. **Ainda não publicado.**
+- O "+" pequeno à direita virou uma setinha (⌄) num círculo bege, que gira para
+  cima quando abre; a linha ganha fundo ao passar o mouse e o triângulo padrão do
+  Safari fica escondido. Base: estudo do NN/g sobre ícones de acordeão (a
+  setinha foi o sinal mais reconhecido; o "+" às vezes é lido como "adicionar").
+  Só CSS em `app/globals.css` (`.patient-how-to`), então "Como usar esta área",
+  no Início, muda igual. Sem mudança de texto.
+- Teste primeiro: `patient-entry-ui` passou a exigir setinha desenhada de 32 px
+  ou mais, cursor de clique, linha de 48 px ou mais e a setinha girada quando
+  aberto (falhou com o "+"). Validação: lint; `pnpm test` 336/336; integração
+  isolada e `test:restore-local` ok; `build:worker`; telas entrada 3/3, Início
+  25/25 (Chromium e WebKit), conta 28/28, registros 73/73, avisos 40/40, mapa
+  38/38, leituras 13/13.
+
 #### 07/12/2026 — Mac, Claude Code: Guia mais legível e comparações recolhidas
 
 - Pedido do Matt ("e o guia?"); ele aprovou a proposta mostrada em artifact
@@ -468,8 +486,9 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. O Guia mais legível, a versão B do Início e a tela de entrada modernizada
-foram publicados em 07/12/2026 (ver registros dessa data).
+"Como esta área funciona" com setinha (registro de 07/12/2026), na branch de
+trabalho; falta o "sim" do Matt para publicar os dois Workers. O Guia mais
+legível, a versão B do Início e a tela de entrada foram publicados em 07/12/2026.
 
 ### Produção conferida em 14/11/2026
 

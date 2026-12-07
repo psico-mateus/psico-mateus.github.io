@@ -81,7 +81,26 @@ describe("entry screen — isolated mocked API only", { skip: !baseUrl }, () => 
         // How the area works stays one tap away, with every original point.
         const how = page.locator("details.guest-how");
         assert.equal(await how.evaluate((details) => details.open), false, "How the area works starts closed.");
+        // It must look tappable: a round chevron (the most recognised "opens"
+        // signal), a full-height row and a pointer; the chevron turns when open.
+        const cue = async () => how.locator("summary").evaluate((summary) => {
+          const marker = getComputedStyle(summary, "::after");
+          return {
+            cursor: getComputedStyle(summary).cursor,
+            height: summary.getBoundingClientRect().height,
+            markerWidth: Number.parseFloat(marker.width),
+            markerImage: marker.backgroundImage,
+            markerTurned: marker.transform !== "none",
+          };
+        });
+        const closedCue = await cue();
+        assert.equal(closedCue.cursor, "pointer", "The summary row shows a pointer.");
+        assert.ok(closedCue.height >= 48, "The summary row is a comfortable touch target.");
+        assert.ok(closedCue.markerWidth >= 32, "A visible round chevron, not a small plus sign.");
+        assert.match(closedCue.markerImage, /svg/u, "The chevron is drawn, not a text plus sign.");
+        assert.equal(closedCue.markerTurned, false, "Closed: the chevron points down.");
         await how.locator("summary").click();
+        assert.equal((await cue()).markerTurned, true, "Open: the chevron turns.");
         assert.equal(await how.locator(".principles article").count(), 3, "All three principles remain.");
         assert.match(await how.innerText(), /não confirma diagnóstico/u, "The reading note remains.");
         await page.getByRole("button", { name: "Criar conta", exact: true }).click();
