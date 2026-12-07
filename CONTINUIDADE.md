@@ -95,6 +95,35 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: Guia mais legível e comparações recolhidas
+
+- Pedido do Matt ("e o guia?"); ele aprovou a proposta mostrada em artifact
+  ("Sim, pode fazer"). Branch `tarefa/mac-guia-legivel-20261207`, a partir de
+  `255bbb7`. **Ainda não publicado na `main`.**
+- Só `assets/css/guide-brand.css` e `assets/js/guide-navigation.js` (o compilado
+  do Guia não foi tocado). Nenhum texto apagado ou reescrito; cores mantidas,
+  inclusive as quatro cores dos botões do início.
+  - Letra maior: aviso "Quando procurar ajuda imediatamente" 13 → 16/17 px,
+    link de contatos 13 → 16 px, rodapé 11 → 15/16 px, nota "É possível sentir
+    mais de uma emoção" 11 → 14 px, princípios 14 → 15 px.
+  - "Comparar": cartão mais enxuto (número ao lado do título) e lista recolhida:
+    4 cartões no celular e no tablet, 6 no computador, botão "Ver todas as 14
+    comparações" / "Mostrar menos comparações" (`aria-expanded`,
+    `aria-controls`). Sem o script, nada fica escondido. A impressão do Guia já
+    não incluía esta seção.
+  - Altura: celular 390 px 13.579 → 10.995 px (16 → 13 telas); computador
+    1366 px 6.632 → 5.911 px.
+- Versões: CSS `?v=20261207-guide-legivel`, JS `?v=20261207-comparacoes`, SW
+  `guia-emocoes-scoped-v34` (v33 entra na lista de caches antigos apagados).
+- Testes: novo `tests/guide-legibility.spec.mjs` (escrito antes; falhou na versão
+  atual) confere letras, recolher/abrir por toque e teclado, foco, botão único e
+  ausência de rolagem lateral. `pnpm test`: 174 aprovados, 60 pulos
+  condicionais, 0 falhas (Chromium desktop e móvel, WebKit móvel).
+- Para publicar (só com o "sim" do Matt): levar à `main` somente esses dois
+  arquivos, `guia-emocoes/index.html`, `guia-emocoes/sw.js` e os testes
+  (`guide-legibility`, `guide-scroll`, `guide-offline`, `site-flows`), como em
+  14/11. Não fazer merge da branch de trabalho.
+
 #### 07/12/2026 — Mac, Claude Code: tela de entrada modernizada
 
 - Pedido do Matt: modernizar a tela de entrada (login), o primeiro layout do
@@ -407,8 +436,9 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. A versão B do Início e a tela de entrada modernizada foram publicadas em
-07/12/2026 (ver registros dessa data).
+Guia mais legível e comparações recolhidas (registro de 07/12/2026), na branch de
+trabalho; falta o "sim" do Matt para levar os arquivos à `main`. A versão B do
+Início e a tela de entrada modernizada foram publicadas em 07/12/2026.
 
 ### Produção conferida em 14/11/2026
 

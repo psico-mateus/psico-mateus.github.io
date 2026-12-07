@@ -449,7 +449,7 @@ main .urgent-care .urgent-care-link {
   align-items: center;
   margin-top: 10px;
   color: #653c39;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 0.22em;
@@ -639,5 +639,106 @@ main .urgent-care .urgent-care-link:hover {
 @media (prefers-reduced-motion: reduce) {
   .guide-skip-link {
     transition: none;
+  }
+}
+
+/* Leitura confortável: o aviso de ajuda imediata e o rodapé não ficam menores
+   que o resto da página. Só tamanho de letra; textos e cores são os mesmos. */
+main .urgent-care strong {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+main .urgent-care p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+main .starting-footnote {
+  font-size: 14px;
+}
+
+main .principles span {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main footer,
+main footer p,
+main footer div > span,
+main .footer-links a {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main footer strong {
+  font-size: 16px;
+}
+
+/* Comparar: cartão mais enxuto (número ao lado do título) e lista recolhida.
+   O botão "Ver todas as 14 comparações" vem de guide-navigation.js; sem ele,
+   nada fica escondido. (A impressão do Guia já não inclui esta seção.) */
+main .comparison-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 12px;
+  min-height: 0;
+  padding: 22px 22px 24px;
+}
+
+main .comparison-card > span {
+  grid-column: 1;
+}
+
+main .comparison-card h3 {
+  grid-column: 2;
+  margin: 0 0 9px;
+}
+
+main .comparison-card p {
+  grid-column: 1 / -1;
+}
+
+main .comparison-grid[data-recolhida] > .comparison-card:nth-child(n + 7) {
+  display: none;
+}
+
+@media (width <= 980px) {
+  main .comparison-grid[data-recolhida] > .comparison-card:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+main .comparison-more {
+  display: flex;
+  width: min(100%, 352px);
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin: 20px auto 0;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #fffaf1;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+main .comparison-more:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+main .comparison-more:focus-visible {
+  outline: 3px solid #e2b866;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  main .comparison-more {
+    border-color: ButtonText;
   }
 }
