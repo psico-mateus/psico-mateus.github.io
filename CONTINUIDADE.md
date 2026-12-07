@@ -116,9 +116,10 @@ a 13/11 estão no arquivo de histórico.
   `patient-home-ui` (25/25 Chromium e WebKit), `patient-records-ui` 73/73,
   `patient-notices-ui` 40/40, `pnpm test` 336/336, `pnpm lint`, `pnpm build:worker`.
   Não rodei `test:integration:isolated` nem `test:restore-local` (só interface mudou).
-- Ficou de fora da proposta (opcional): comunicado de privacidade em faixa mais
-  discreta e o "Atualizar" dos avisos no rodapé do painel. As regras antigas de
-  `.patient-start*` em `globals.css` ficaram sem uso.
+- Depois: comunicado de privacidade numa faixa discreta (ícone, texto e botões
+  numa linha no computador). O "Atualizar" dos avisos no rodapé foi testado e
+  desfeito: deixava o painel vazio maior e moveria o foco de quem usa teclado.
+  As regras antigas de `.patient-start*` em `globals.css` ficaram sem uso.
 - Próximo passo: o Matt olhar a tela; depois combinar na branch de trabalho,
   validar (seção 7) e publicar só com o "sim" dele (seção 9).
 

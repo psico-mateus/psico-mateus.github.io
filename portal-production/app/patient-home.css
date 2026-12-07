@@ -436,27 +436,36 @@ html:not([data-teclado]) #patient-home-title:focus-visible { outline: none; }
   .patient-dashboard .patient-view-summary.viewed .patient-view-summary-marker { border: 1px solid currentColor; }
 }
 
+/* A discreet strip: it must be noticed, without competing with the home. */
 .privacy-notice-update {
-  margin: 0 0 1rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #eef2f0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin: 0;
+  padding: .9rem 1.1rem;
+  border: 1px solid #ded6cb;
+  border-left: 4px solid var(--green-2);
+  border-radius: 12px;
+  background: #f7f2e9;
 }
+.privacy-notice-update-icon { width: 24px; height: 24px; align-self: start; margin-top: .1rem; color: var(--green-2); }
+.privacy-notice-update-copy { min-width: 0; }
 .privacy-notice-update h2 {
-  margin: 0 0 .35rem;
+  margin: 0 0 .15rem;
   font-family: inherit;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
+  line-height: 1.5;
   letter-spacing: 0;
 }
-.privacy-notice-update p { margin: 0; max-width: 62ch; }
+.privacy-notice-update p { margin: 0; max-width: 70ch; font-size: 1rem; line-height: 1.55; }
 .privacy-notice-update-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .75rem 1.25rem;
-  margin-top: .8rem;
+  margin: 0;
 }
 .privacy-notice-update-actions a {
   font-weight: 700;
@@ -464,4 +473,8 @@ html:not([data-teclado]) #patient-home-title:focus-visible { outline: none; }
   text-underline-offset: .15em;
 }
 .privacy-notice-update-actions .secondary-button { min-height: 44px; }
-.privacy-notice-update-error { margin-top: .7rem !important; color: #7a2f29; }
+.privacy-notice-update-error { grid-column: 2 / -1; margin-top: .2rem !important; color: #7a2f29; }
+@container patient-home (max-width: 48rem) {
+  .privacy-notice-update { grid-template-columns: auto minmax(0, 1fr); }
+  .privacy-notice-update-actions { grid-column: 2; }
+}
