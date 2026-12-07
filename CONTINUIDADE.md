@@ -145,9 +145,17 @@ a 13/11 estão no arquivo de histórico.
   - sem rolagem lateral e sem erro no console.
 - Sem verificação: iPhone real (o simulador pede o Xcode completo) e o CI do
   GitHub antes do envio.
-- **Não publicado.** Para publicar, seguir o mesmo caminho das publicações do
-  Guia de hoje: patch de 3 vias numa cópia da `main`, só com os arquivos
-  públicos e os testes; `pnpm test` nessa cópia. Isso depende do "sim" do Matt.
+- **Publicado em 07/12/2026 às 22:44 UTC, com o "sim" do Matt.**
+  - Envio à `main` como patch de 3 vias sobre `d8c5703`: commit `cd02d46`.
+  - Os arquivos públicos e os testes novos ficaram idênticos aos de `0ec730d`.
+  - Na cópia da `main`, `pnpm test` deu 178 aprovados, 0 falhas e 65 pulados.
+  - O build do Pages saiu em cerca de 1 minuto, sem travar.
+- Conferido no ar num navegador limpo (WebKit e Chromium, 390 e 1366 px):
+  - CSS e JS `?v=20261207-visual-area` e `guia-emocoes-scoped-v44`;
+  - botão principal `rgb(121, 90, 35)`, "Comparar" claro e o bloco escuro;
+  - linha "Se for urgente:" presente, e o link de ajuda no detalhe de Ansiedade;
+  - o toque em "Corpo" põe o foco em "Sinais no corpo";
+  - sem rolagem lateral e sem erro no console.
 - Ideia para depois, sem decisão: as cores da lista de emoções seguem a posição
   na lista, não o significado, e por isso coincidem com as cores dos caminhos do
   filtro sem relação entre elas.
@@ -589,13 +597,13 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-- **Guia com o visual da Área e a revisão A a I** (07/12/2026), na branch de
-  trabalho. Detalhes no registro das sessões. Espera o "sim" do Matt para ir à
-  `main`.
-
-O resto do que foi feito em 07/12/2026 foi publicado nesse dia: Início B, tela
-de entrada, setinha em "Como esta área funciona", Guia mais legível e Guia com
-selos.
+Nada. Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
+- Início B;
+- tela de entrada;
+- setinha em "Como esta área funciona";
+- Guia mais legível;
+- Guia com selos;
+- Guia com o visual da Área e a revisão A a I.
 
 ### Produção conferida em 14/11/2026
 
