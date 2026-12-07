@@ -120,8 +120,21 @@ a 13/11 estão no arquivo de histórico.
   numa linha no computador). O "Atualizar" dos avisos no rodapé foi testado e
   desfeito: deixava o painel vazio maior e moveria o foco de quem usa teclado.
   As regras antigas de `.patient-start*` em `globals.css` ficaram sem uso.
-- Próximo passo: o Matt olhar a tela; depois combinar na branch de trabalho,
-  validar (seção 7) e publicar só com o "sim" dele (seção 9).
+- **Publicado em 07/12/2026 com o "sim" do Matt**, fonte `91b99b6`, a partir de
+  snapshot fora do checkout (só `dist/` e as duas configurações; sem `.env`,
+  banco ou symlink), ensaio dos dois antes, legado primeiro, `--keep-vars`.
+  - `registros`: nova `69602acd-1962-45aa-bd79-bf275f8d60a5`; anterior
+    `67451734-6987-417b-9a3e-9e44bdfbb85c`. Duas tentativas falharam antes com
+    "fetch failed" (rede) sem mudar nada no ar; a terceira publicou.
+  - `area-do-paciente`: nova `b5a4fb10-84c4-4aa9-83d0-486e5775574a`; anterior
+    `336934a6-674c-49b5-a8dc-f1ab85362a89`.
+  - Conferido depois: `/`, `/api/portal/session` anônimo (`{"user":null}`,
+    `no-store`) e `/sw.js` com 200 nos dois; `pnpm test:smoke-public` ok; CSS e
+    JS novos servidos pelos dois. Sem migração, segredo ou mudança de banco.
+  - Validação antes: lint; `pnpm test` 336/336; integração isolada e
+    restauração local ok; `build:worker`; UI início 25/25 Chromium e WebKit,
+    registros 73/73, avisos 40/40; site e Guia 168/168.
+  - Não verificado: iPhone real do Matt.
 
 #### 20/11/2026 — Mac, Claude Code: verificação do Google Search Console
 
@@ -349,8 +362,7 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Na branch de trabalho, nada. Fora dela: a versão B do Início do paciente, na
-branch `tarefa/mac-inicio-paciente-b-20261207` (ver registro de 07/12/2026).
+Nada. A versão B do Início do paciente foi publicada em 07/12/2026.
 
 ### Produção conferida em 14/11/2026
 
