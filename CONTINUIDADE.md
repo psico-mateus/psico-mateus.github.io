@@ -117,9 +117,13 @@ a 13/11 estão no arquivo de histórico.
 - Testado: `pnpm test` duas vezes, 182 aprovados, 0 falhas, 64 pulados.
 - Notado, sem mexer: em 320 px os atalhos "Exploração guiada" e "Comparar" do
   menu quebram no meio da palavra; já era assim antes.
-- **Ainda não publicado.** Para a `main`, levar só os arquivos do Guia e os
-  testes dele, como patch de 3 vias sobre a `main` atual (nunca copiar arquivos
-  inteiros da branch de trabalho).
+- Com o "sim" do Matt, enviado à `main` como patch de 3 vias sobre `d2c3346`:
+  commit `d8c5703`. Na cópia da `main`, `pnpm test` deu 150 aprovados e 0 falhas,
+  e os arquivos públicos ficaram idênticos aos de `5eae693`.
+- **Publicação no GitHub Pages pendente:** o GitHub Actions estava em pane
+  ("major outage", 07/12/2026 às 19:32 UTC), e o build `pages build and
+  deployment` da `d8c5703` ficou na fila. Ele sai sozinho quando o GitHub
+  voltar. Conferir no ar: CSS `?v=20261207-guia-visual` e `scoped-v43`.
 
 #### 07/12/2026 — Mac, Claude Code: "Como esta área funciona" com cara de clicável
 
@@ -523,7 +527,9 @@ a 13/11 estão no arquivo de histórico.
 ### Preparado, mas NÃO publicado
 
 - Guia com mudança visível (selos na lista, título em 2 linhas no celular,
-  rodapé corrigido no computador), de 07/12/2026. Ver o registro desse dia.
+  rodapé corrigido no computador), de 07/12/2026: já está na `main` (`d8c5703`),
+  mas o GitHub Pages ainda não publicou por causa de uma pane do GitHub Actions.
+  Ver o registro desse dia.
 
 O resto do que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
 "Como esta área funciona" e Guia mais legível) foi publicado nesse dia.
