@@ -99,7 +99,7 @@ a 13/11 estão no arquivo de histórico.
 
 - Pedido do Matt: modernizar a tela de entrada (login), o primeiro layout do
   portal. Branch `tarefa/mac-entrada-moderna-20261207`, a partir de `2b5aa23`.
-  **Ainda não publicada.**
+  **Publicada em 07/12/2026** (detalhes no fim deste registro).
 - Mudou só a apresentação. Login, cadastro por convite, recuperação, acesso
   profissional e MFA não foram tocados.
   - No celular o formulário vem logo depois das boas-vindas (antes ficava depois
@@ -125,6 +125,20 @@ a 13/11 estão no arquivo de histórico.
   letras ≥16 px, cor do botão, axe) 3/3; conta 28/28, registros 73/73, mapa
   38/38; `pnpm test` 336/336; lint; `build:worker`.
   `portal.test.mjs` e `manual-visual-review.mjs` deixaram de esperar o atalho.
+- Validação completa antes de publicar (fonte `f21c943`): lint; `pnpm test`
+  336/336; integração isolada e `test:restore-local` ok; `build:worker`; telas
+  entrada 3/3, conta 28/28, Início 25/25 (Chromium e WebKit), registros 73/73,
+  avisos 40/40, mapa 38/38; site e Guia 168 ok.
+- **Publicado em 07/12/2026 com o "sim" do Matt**, fonte `f21c943`, mesmo
+  procedimento da seção 9 (snapshot só com `dist/` e as duas configurações, sem
+  `.env`, banco ou symlink; ensaio dos dois; legado primeiro; `--keep-vars`).
+  - `registros`: nova `4285eff4-6a5b-4cef-a250-fce655a43845`; anterior
+    `69602acd-1962-45aa-bd79-bf275f8d60a5`.
+  - `area-do-paciente`: nova `f4bf82a4-95a6-4357-839b-1e8ef8a81a08`; anterior
+    `b5a4fb10-84c4-4aa9-83d0-486e5775574a`.
+  - Conferido depois: `/`, `/api/portal/session` anônimo (`{"user":null}`,
+    `no-store`) e `/sw.js` com 200 nos dois; CSS novo (`guest-entry`) servido
+    pelos dois; `pnpm test:smoke-public` ok. Sem migração, segredo ou mudança de banco.
 
 #### 07/12/2026 — Mac, Claude Code: versão B do Início do paciente
 
@@ -393,8 +407,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-A tela de entrada modernizada, na branch `tarefa/mac-entrada-moderna-20261207`
-(ver registro de 07/12/2026). A versão B do Início foi publicada em 07/12/2026.
+Nada. A versão B do Início e a tela de entrada modernizada foram publicadas em
+07/12/2026 (ver registros dessa data).
 
 ### Produção conferida em 14/11/2026
 
