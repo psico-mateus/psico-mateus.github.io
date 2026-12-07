@@ -120,10 +120,16 @@ a 13/11 estão no arquivo de histórico.
 - Com o "sim" do Matt, enviado à `main` como patch de 3 vias sobre `d2c3346`:
   commit `d8c5703`. Na cópia da `main`, `pnpm test` deu 150 aprovados e 0 falhas,
   e os arquivos públicos ficaram idênticos aos de `5eae693`.
-- **Publicação no GitHub Pages pendente:** o GitHub Actions estava em pane
-  ("major outage", 07/12/2026 às 19:32 UTC), e o build `pages build and
-  deployment` da `d8c5703` ficou na fila. Ele sai sozinho quando o GitHub
-  voltar. Conferir no ar: CSS `?v=20261207-guia-visual` e `scoped-v43`.
+- **Publicado em 07/12/2026 às 20:49 UTC.** O GitHub Actions entrou em pane
+  ("major outage", 19:32 UTC), e o build `pages build and deployment` da
+  `d8c5703` (run 47900006908) ficou "queued" mesmo depois de o GitHub voltar.
+  Destravado com `POST /repos/.../pages/builds`, que publicou a mesma `d8c5703`
+  em 20 s. Lição: se um build de Pages ficar preso depois de a página de status
+  do GitHub voltar ao normal, pedir um build novo do mesmo commit.
+- Conferido no ar num navegador limpo, em 390 e 1366 px: CSS
+  `?v=20261207-guia-visual`, `guia-emocoes-scoped-v43`, selo de 32 px, título em
+  2 linhas no celular, título do rodapé em 1 linha, "Comparar" recolhido, sem
+  rolagem lateral e sem erro no console.
 
 #### 07/12/2026 — Mac, Claude Code: "Como esta área funciona" com cara de clicável
 
@@ -526,13 +532,9 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-- Guia com mudança visível (selos na lista, título em 2 linhas no celular,
-  rodapé corrigido no computador), de 07/12/2026: já está na `main` (`d8c5703`),
-  mas o GitHub Pages ainda não publicou por causa de uma pane do GitHub Actions.
-  Ver o registro desse dia.
-
-O resto do que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
-"Como esta área funciona" e Guia mais legível) foi publicado nesse dia.
+Nada. Tudo o que foi feito em 07/12/2026 (Início B, tela de entrada, setinha em
+"Como esta área funciona", Guia mais legível e Guia com selos) foi publicado
+nesse dia.
 
 ### Produção conferida em 14/11/2026
 
