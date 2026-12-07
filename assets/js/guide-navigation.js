@@ -221,6 +221,14 @@
     grid.after(toggle);
   };
 
+  const createImmediateHelpLink = () => {
+    const link = document.createElement("a");
+    link.className = "guide-help-link";
+    link.href = "/cuidados/";
+    link.textContent = "Ver contatos de ajuda imediata";
+    return link;
+  };
+
   const enhanceGuideSemantics = () => {
     const main = document.querySelector("main");
     const header = document.querySelector("main > header");
@@ -249,6 +257,22 @@
       immediateHelpLink.href = "/cuidados/";
       immediateHelpLink.textContent = "Ver contatos de ajuda imediata";
       urgentCare.append(immediateHelpLink);
+    }
+
+    // Ajuda imediata a um toque onde ela mais faz falta: em "Quando merece
+    // atenção" de cada emoção e no começo da exploração guiada.
+    const attentionSection = Array.from(
+      document.querySelectorAll(".emotion-modal .detail-alerts section"),
+    ).find((section) => section.querySelector("h3")?.textContent.trim() === "Quando merece atenção");
+    if (attentionSection && !attentionSection.querySelector(".guide-help-link")) {
+      attentionSection.append(createImmediateHelpLink());
+    }
+    const localSaveNote = document.querySelector(".record-intro .local-save-note");
+    if (localSaveNote && !document.querySelector(".guide-record-help")) {
+      const urgentLine = document.createElement("p");
+      urgentLine.className = "guide-record-help";
+      urgentLine.append("Se for urgente: ", createImmediateHelpLink());
+      localSaveNote.insertAdjacentElement("afterend", urgentLine);
     }
     document
       .querySelectorAll(".record-progress[aria-label]")
@@ -479,6 +503,39 @@
         const target = hashTarget(hash);
         window.requestAnimationFrame(() => target?.focus({ preventScroll: true }));
       }
+    },
+    true,
+  );
+
+  // Ao tocar num item de "O que chamou sua atenção?", o app liga o filtro e põe
+  // o cursor na busca; no celular isso abre o teclado por cima do resultado.
+  // Aqui o cursor não vai para a busca: a tela para no filtro, com o foco na
+  // opção escolhida (que já aparece marcada).
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (!event.target.closest?.(".cue-grid button")) return;
+      const search = document.querySelector("#emotion-search");
+      if (search) {
+        search.focus = () => {};
+        window.setTimeout(() => {
+          delete search.focus;
+        }, 0);
+      }
+      window.setTimeout(() => {
+        const active = document.querySelector(".cue-tabs button.active");
+        const label =
+          document.querySelector(".guide-filter-label") || document.querySelector(".cue-tabs");
+        if (!active || !label) return;
+        const stickyBottom = Array.from(document.querySelectorAll(".site-header, .guide-mobile-nav"))
+          .filter((element) => element.getClientRects().length && getComputedStyle(element).position === "sticky")
+          .reduce((bottom, element) => Math.max(bottom, element.getBoundingClientRect().bottom), 0);
+        window.scrollTo({
+          top: label.getBoundingClientRect().top + window.scrollY - stickyBottom - 16,
+          behavior: "auto",
+        });
+        active.focus({ preventScroll: true });
+      }, 0);
     },
     true,
   );

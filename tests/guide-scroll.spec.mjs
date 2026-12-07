@@ -157,7 +157,7 @@ test("sequência completa mantém âncoras, teclado e navegação liberados", as
   expect(consoleErrors).toEqual([]);
 });
 
-test("atalho de sinais mantém o foco acessível e a página rolável", async ({ page }) => {
+test("atalho de sinais leva ao filtro sem abrir o teclado e mantém a página rolável", async ({ page }) => {
   await page.goto(guidePath);
   await page
     .getByRole("button", {
@@ -166,7 +166,13 @@ test("atalho de sinais mantém o foco acessível e a página rolável", async ({
     })
     .click();
 
-  await expect(page.getByRole("searchbox", { name: "Buscar no guia" })).toBeFocused();
+  // O foco vai para a opção marcada no filtro, e não para a busca: no celular,
+  // a busca abriria o teclado por cima dos cartões que acabaram de mudar.
+  const bodyFilter = page.locator(".cue-tabs").getByRole("button", { name: "Sinais no corpo", exact: true });
+  await expect(bodyFilter).toBeFocused();
+  await expect(bodyFilter).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("searchbox", { name: "Buscar no guia" })).not.toBeFocused();
+  await expect(page.locator(".guide-filter-label")).toBeInViewport();
   const state = await pageScrollState(page);
   expectUnlocked(state);
   await expectPageStillScrolls(page);
@@ -293,8 +299,12 @@ test("atalhos móveis deixam todas as seções visíveis e a rolagem livre", asy
   await expect(page.getByRole("navigation", { name: "Navegação principal" })).toBeVisible();
 });
 
-test("ações iniciais usam quatro tons distintos e confortáveis para leitura", async ({ page }) => {
+test("ações iniciais: uma ação principal em destaque e as outras claras, todas legíveis", async ({ page }) => {
   await page.goto(guidePath);
+  // O script do Guia ajusta os links depois que a página aparece; espera as
+  // transições de cor terminarem antes de medir.
+  await expect(page.locator(".hero-actions .guide-portal-link")).toBeVisible();
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
 
   const labels = [
     "Explorar emoções",
@@ -315,12 +325,19 @@ test("ações iniciais usam quatro tons distintos e confortáveis para leitura",
         return {
           background: style.backgroundColor,
           foreground: style.color,
+          radius: style.borderTopLeftRadius,
         };
       }),
     );
   }
 
-  expect(new Set(tones.map(({ background }) => background)).size).toBe(4);
+  // Como na Área do paciente: o caminho principal em dourado-escuro e os
+  // outros três iguais entre si, em branco, com o mesmo formato.
+  const [primary, ...others] = tones;
+  expect(primary.background).toBe("rgb(121, 90, 35)");
+  expect(new Set(others.map(({ background }) => background)).size).toBe(1);
+  expect(others[0].background).not.toBe(primary.background);
+  expect(new Set(tones.map(({ radius }) => radius)).size).toBe(1);
   for (const tone of tones) {
     expect(contrastRatio(tone.background, tone.foreground)).toBeGreaterThanOrEqual(4.5);
   }
@@ -477,12 +494,12 @@ test("artefatos mantêm a correção de foco, rolagem e atualização do PWA", a
   expect(navigationScript).toContain(
     'immediateHelpLink.textContent = "Ver contatos de ajuda imediata"',
   );
-  expect(serviceWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v43"');
+  expect(serviceWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v44"');
   expect(serviceWorker).toContain(
-    '"/assets/css/guide-brand.css?v=20261207-guia-visual"',
+    '"/assets/css/guide-brand.css?v=20261207-visual-area"',
   );
   expect(serviceWorker).toContain(
-    '"/assets/js/guide-navigation.js?v=20261207-comparacoes"',
+    '"/assets/js/guide-navigation.js?v=20261207-visual-area"',
   );
   expect(serviceWorker).toContain('"/assets/js/guide-navigation.js"');
   expect(serviceWorker).toContain(

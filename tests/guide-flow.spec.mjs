@@ -119,8 +119,12 @@ test("ações dos detalhes permanecem visíveis sem cobrir o fim da leitura", as
   for (const width of widths) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(guidePath);
+    // Espera os ajustes do Guia (guide-navigation.js): eles acrescentam o link
+    // de ajuda imediata no detalhe, e a medida final precisa incluí-lo.
+    await expect(page.locator(".guide-filter-label")).toHaveCount(1);
     await page.getByRole("button", { name: "Abrir detalhes de Ansiedade", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Ansiedade", exact: true });
+    await expect(dialog.locator(".guide-help-link")).toHaveCount(1);
     const actions = dialog.locator(".modal-actions");
     await expect(actions).toBeInViewport();
     const firstBounds = await actions.boundingBox();

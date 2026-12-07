@@ -164,7 +164,8 @@ test("Guia preserva busca, rascunho local e PDF", async ({ page }, testInfo) => 
   test.skip(testInfo.project.name !== "desktop-chromium", "Fluxo de dados locais executado uma vez.");
   await page.goto("/guia-emocoes/");
 
-  await expect(page.getByRole("link", { name: "Ver contatos de ajuda imediata" }))
+  // O link também aparece no começo da exploração guiada; aqui vale o da parte Cuidados.
+  await expect(page.locator("#cuidados").getByRole("link", { name: "Ver contatos de ajuda imediata" }))
     .toHaveAttribute("href", "/cuidados/");
 
   const search = page.getByRole("searchbox", { name: "Buscar no guia" });
@@ -220,7 +221,7 @@ test("páginas auxiliares, metadados e PWA permanecem íntegros", async ({ page 
   expect(manifest.display).toBe("standalone");
 
   const guideWorker = await readFile("guia-emocoes/sw.js", "utf8");
-  expect(guideWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v43"');
+  expect(guideWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v44"');
   expect(guideWorker).toContain('const GUIDE_PATH = "/guia-emocoes/"');
   expect(guideWorker).toContain(
     '"/assets/downloads/Guia_Pratico_para_Reconhecer_Emocoes.pdf"',
