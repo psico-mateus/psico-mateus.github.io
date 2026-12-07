@@ -99,7 +99,8 @@ a 13/11 estão no arquivo de histórico.
 
 - Pedido do Matt ("e o guia?"); ele aprovou a proposta mostrada em artifact
   ("Sim, pode fazer"). Branch `tarefa/mac-guia-legivel-20261207`, a partir de
-  `255bbb7`. **Ainda não publicado na `main`.**
+  `255bbb7`. **Publicado na `main` em 07/12/2026 com o "sim" do Matt** (ver
+  abaixo o erro da primeira tentativa e a correção).
 - Só `assets/css/guide-brand.css` e `assets/js/guide-navigation.js` (o compilado
   do Guia não foi tocado). Nenhum texto apagado ou reescrito; cores mantidas,
   inclusive as quatro cores dos botões do início.
@@ -126,10 +127,34 @@ a 13/11 estão no arquivo de histórico.
   atual) confere letras, recolher/abrir por toque e teclado, foco, botão único,
   2 × 2 no celular e ausência de rolagem lateral. `pnpm test`: 176 aprovados,
   61 pulos condicionais, 0 falhas (Chromium desktop e móvel, WebKit móvel).
-- Para publicar (só com o "sim" do Matt): levar à `main` somente esses dois
-  arquivos, `guia-emocoes/index.html`, `guia-emocoes/sw.js` e os testes
-  (`guide-legibility`, `guide-scroll`, `guide-offline`, `site-flows`), como em
-  14/11. Não fazer merge da branch de trabalho.
+- Publicação, em três commits na `main`:
+  - `6ed7834` (**errado**): levou os arquivos da branch de trabalho por cima da
+    `main` e desfez três ajustes de 20/11 que só existiam lá (rodapé em telas
+    médias `3dd4e03`, data de revisão no texto de cuidados `2c013dd`, cópia
+    embutida atualizada `503770a`). A conferência "a `main` tem a mesma base?"
+    falhou porque no zsh `$F` com vários caminhos não é dividido: o
+    `git diff -- $F` comparou um caminho inexistente e respondeu vazio.
+  - `31901b7`: devolveu os arquivos da `main` e reaplicou só a mudança por cima
+    (3 vias). Cache `v41`.
+  - `d2c3346`: a `main` já falhava em 34 testes desde 28/11 (React #418,
+    hidratação): `3e4d70c` revisou a pontuação no arquivo do app e no texto
+    pronto da página, mas não na cópia embutida no `importmap`, que é a que o
+    navegador executa. Reembutido o arquivo atual (como `503770a`), sem editar
+    o conteúdo à mão. Cache `v42`. Árvore da `main` 3 × 144 aprovados, 0 falhas.
+  - No ar conferido: CSS `?v=20261207-guide-legivel`, SW `guia-emocoes-scoped-v42`,
+    cópia embutida igual à do commit, rodapé de 20/11 presente.
+- Sincronização (branch `tarefa/mac-sincroniza-main-20261207`): a branch de
+  trabalho não tinha nada do que a `main` recebeu de 13 a 28/11 (25 páginas de
+  emoções, `brasileiros-no-exterior/`, sitemap, chave IndexNow, ajustes do site
+  e do Guia). Vieram da `main` os arquivos públicos, todos mais novos (a versão
+  da branch de trabalho existia na história da `main`). Ficaram os da branch de
+  trabalho: `.gitattributes`, `.gitignore`, `.nvmrc`, `package.json` e os testes
+  extras (`guide-share`, partes de `guide-flow`, `guide-resilience`,
+  `public-focus`, `guide-scroll`). `pnpm test`: 176 aprovados, 0 falhas.
+- **Lição para publicar o site ou o Guia:** antes de levar arquivos à `main`,
+  comparar arquivo por arquivo com a `main` atual (no zsh, usar array
+  `"${FILES[@]}"`), e aplicar a mudança como patch de 3 vias sobre a `main`,
+  nunca copiar o arquivo inteiro da branch de trabalho.
 
 #### 07/12/2026 — Mac, Claude Code: tela de entrada modernizada
 
@@ -443,9 +468,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Guia mais legível e comparações recolhidas (registro de 07/12/2026), na branch de
-trabalho; falta o "sim" do Matt para levar os arquivos à `main`. A versão B do
-Início e a tela de entrada modernizada foram publicadas em 07/12/2026.
+Nada. O Guia mais legível, a versão B do Início e a tela de entrada modernizada
+foram publicados em 07/12/2026 (ver registros dessa data).
 
 ### Produção conferida em 14/11/2026
 
