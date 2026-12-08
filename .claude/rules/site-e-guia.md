@@ -49,7 +49,11 @@ como está: o que chega a `main` está publicado.
 ## Conteúdo
 
 - Textos clínicos, as 25 emoções, o PDF e os textos profissionais são do Mateus.
-  Não reescrever por preferência; só com pedido dele.
+  Desde 07/12/2026 ele autoriza melhorá-los (soar IA, clareza, precisão), com
+  uma condição: nada sem fundamento. Conteúdo clínico só com base verificada em
+  fontes confiáveis (diretrizes, livros e artigos de referência, órgãos de
+  saúde), com as referências guardadas. Mostrar antes e depois; publicar só com
+  o "sim" dele.
 
 ## Testes
 

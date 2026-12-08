@@ -57,6 +57,10 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - Tratar por "Matt". Linguagem simples e direta: ele é psicólogo, não programador.
   Fazer o que as permissões permitem em vez de devolver tarefas; perguntar só o
   indispensável. Dizer sempre o que foi alterado, testado, enviado e publicado.
+- **Textos podem mudar, com base** (07/12/2026): o Matt autoriza melhorar os
+  textos dos três sites, inclusive os clínicos, desde que com fundamento
+  verificado e referências. Nas palavras dele: "nunca te limitei... só não quero
+  que você escreva qualquer coisa".
 - **Referência visual: a Área do paciente** (07/12/2026). O Matt gosta da "vibe"
   dela e quer personalidade com funcionalidade, lembrando que há pacientes de
   todos os tipos. Na prática:
