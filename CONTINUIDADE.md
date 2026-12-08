@@ -93,7 +93,14 @@ Dependem do Matt:
      - "Voltar" como botão;
      - sumário com links para cada seção, usando os mesmos títulos;
      - cada seção separada por linha fina, sem estilos inline.
-   - Conferir com `pnpm test`, as telas e o axe; publicar pela seção 9.
+   - Feito em 07/12 (commit seguinte a `f6a3f28`):
+     - `page.tsx` ganhou cabeçalho, sumário "Neste aviso" (recolhível, 16
+       links com `id` em cada `h2`) e "Voltar" como botão;
+     - `globals.css` ganhou o bloco "Aviso de privacidade (07/12/2026)".
+     - `pnpm lint` ok e `pnpm test` 336/336.
+   - Falta: conferir a tela (celular e computador, axe), rodar integração,
+     `test:restore-local` e `build:worker`, e publicar pela seção 9 com o "sim"
+     do Matt.
 
 Técnicas, sem urgência:
 

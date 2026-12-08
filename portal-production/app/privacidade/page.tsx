@@ -9,21 +9,44 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="dashboard privacy-page" id="conteudo" tabIndex={-1}>
-      <a href="/">← Voltar à Área do paciente</a>
-      <p className="eyebrow" style={{ marginTop: "3rem" }}>
-        AVISO DE PRIVACIDADE
-      </p>
-      <h1 style={{ fontSize: "clamp(2.7rem,7vw,5rem)" }}>
-        Seus registros, suas escolhas.
-      </h1>
-      <p className="lead">Versão de 14 de novembro de 2026.</p>
-      <section className="panel stack">
-        <h2>Quem é responsável</h2>
+      <a className="privacy-back" href="/">← Voltar à Área do paciente</a>
+      <header className="privacy-hero">
+        <p className="eyebrow">AVISO DE PRIVACIDADE</p>
+        <h1>
+          Seus registros, <em>suas escolhas.</em>
+        </h1>
+        <p className="lead">Versão de 14 de novembro de 2026.</p>
+      </header>
+      <details className="privacy-toc">
+        <summary>Neste aviso</summary>
+        <nav aria-label="Neste aviso">
+          <ol>
+            <li><a href="#quem-e-responsavel">Quem é responsável</a></li>
+            <li><a href="#o-que-este-espaco-guarda">O que este espaço guarda</a></li>
+            <li><a href="#para-que-os-dados-sao-usados">Para que os dados são usados</a></li>
+            <li><a href="#quem-pode-ver">Quem pode ver</a></li>
+            <li><a href="#revisao-de-um-pensamento">Revisão de um pensamento</a></li>
+            <li><a href="#meu-mapa">Meu mapa</a></li>
+            <li><a href="#avisos-individuais">Avisos individuais</a></li>
+            <li><a href="#conteudos-de-apoio-e-buscas">Conteúdos de apoio e buscas</a></li>
+            <li><a href="#onde-os-dados-ficam">Onde os dados ficam</a></li>
+            <li><a href="#por-quanto-tempo">Por quanto tempo</a></li>
+            <li><a href="#seus-controles">Seus controles</a></li>
+            <li><a href="#quando-o-acompanhamento-ou-o-acesso-termina">Quando o acompanhamento ou o acesso termina</a></li>
+            <li><a href="#como-exercer-seus-direitos">Como exercer seus direitos</a></li>
+            <li><a href="#mudancas-neste-aviso">Mudanças neste aviso</a></li>
+            <li><a href="#limites-importantes">Limites importantes</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ol>
+        </nav>
+      </details>
+      <section className="panel stack privacy-body">
+        <h2 id="quem-e-responsavel">Quem é responsável</h2>
         <p>
           Mateus Ribeiro Marcos, psicólogo, CRP 08/38930, é o responsável por
           este espaço e pelas decisões sobre os dados guardados nele.
         </p>
-        <h2>O que este espaço guarda</h2>
+        <h2 id="o-que-este-espaco-guarda">O que este espaço guarda</h2>
         <p>
           Ao criar uma conta, são guardados um identificador técnico do seu
           e-mail, seu nome de preferência, credenciais protegidas, os registros
@@ -32,7 +55,7 @@ export default function PrivacyPage() {
           enviados por Mateus e da data em que você os marcar como lidos. O e-mail não é armazenado
           em texto legível.
         </p>
-        <h2>Para que os dados são usados</h2>
+        <h2 id="para-que-os-dados-sao-usados">Para que os dados são usados</h2>
         <p>
           Os dados servem para manter seu acesso, organizar seu histórico e
           permitir que você compartilhe registros ou temas específicos do “Meu
@@ -42,7 +65,7 @@ export default function PrivacyPage() {
           sendo utilizado e se continua fazendo sentido para você, sem mostrar o
           conteúdo dos registros privados.
         </p>
-        <h2>Quem pode ver</h2>
+        <h2 id="quem-pode-ver">Quem pode ver</h2>
         <p>
           Cada novo registro nasce privado. Mateus só vê o conteúdo quando você
           escolhe “Compartilhar com Mateus”. Você pode retirar esse compartilhamento
@@ -55,7 +78,7 @@ export default function PrivacyPage() {
           para você no próprio registro e não significa resposta ou acompanhamento
           em tempo real.
         </p>
-        <h2>Revisão de um pensamento</h2>
+        <h2 id="revisao-de-um-pensamento">Revisão de um pensamento</h2>
         <p>
           Você pode salvar uma revisão opcional junto de um registro. Ela segue a
           mesma privacidade do registro: continua privada enquanto ele estiver
@@ -64,7 +87,7 @@ export default function PrivacyPage() {
           e à revisão. Excluir o registro também exclui a revisão anexada. O texto
           original do registro não é substituído.
         </p>
-        <h2>Meu mapa</h2>
+        <h2 id="meu-mapa">Meu mapa</h2>
         <p>
           As respostas, observações, síntese e posição de leitura do “Meu mapa”
           são salvas de forma privada na sua conta para você continuar depois.
@@ -78,7 +101,7 @@ export default function PrivacyPage() {
           automaticamente ou transformar o conteúdo em prontuário. Você pode limpar
           todo o mapa pelo próprio recurso; excluir a conta também remove esse conteúdo.
         </p>
-        <h2>Avisos individuais</h2>
+        <h2 id="avisos-individuais">Avisos individuais</h2>
         <p>
           Mateus pode deixar um aviso destinado apenas a você, por exemplo, uma
           orientação sobre o uso deste espaço. Os avisos ficam disponíveis no
@@ -88,14 +111,14 @@ export default function PrivacyPage() {
           retirar um aviso, apagando seu texto. Não há respostas ou conversa por
           aqui, e nenhum texto do aviso aparece em notificações do aparelho.
         </p>
-        <h2>Conteúdos de apoio e buscas</h2>
+        <h2 id="conteudos-de-apoio-e-buscas">Conteúdos de apoio e buscas</h2>
         <p>
           A área “Leitura complementar” reúne materiais de psicoeducação. O portal
           não guarda quais conteúdos você abriu, as palavras que pesquisou nem
           os filtros que utilizou. Essas informações não aparecem no painel
           profissional e não entram na cópia dos seus dados.
         </p>
-        <h2>Onde os dados ficam</h2>
+        <h2 id="onde-os-dados-ficam">Onde os dados ficam</h2>
         <p>
           Os dados são guardados em serviços de nuvem da empresa Cloudflare, que
           podem armazená-los fora do Brasil. A conexão com este espaço é
@@ -110,7 +133,7 @@ export default function PrivacyPage() {
           para manutenção. Ele se compromete a não usar esse acesso para ler
           conteúdo que você não compartilhou.
         </p>
-        <h2>Por quanto tempo</h2>
+        <h2 id="por-quanto-tempo">Por quanto tempo</h2>
         <p>
           A conta e os registros permanecem guardados enquanto a conta existir,
           inclusive depois de o acesso ser desativado, porque o acompanhamento
@@ -120,7 +143,7 @@ export default function PrivacyPage() {
           os dados por até 30 dias, até serem descartadas. Logs técnicos sem o
           conteúdo clínico são mantidos por até 180 dias.
         </p>
-        <h2>Seus controles</h2>
+        <h2 id="seus-controles">Seus controles</h2>
         <p>
           Na área “Conta e privacidade”, você pode baixar uma cópia dos dados básicos
           da conta, dos registros e das revisões anexadas, do rascunho completo do
@@ -139,7 +162,7 @@ export default function PrivacyPage() {
           recuperação assistida. O novo código temporário substitui o anterior e
           encerra as sessões abertas da conta.
         </p>
-        <h2>Quando o acompanhamento ou o acesso termina</h2>
+        <h2 id="quando-o-acompanhamento-ou-o-acesso-termina">Quando o acompanhamento ou o acesso termina</h2>
         <p>
           O acesso à Área do paciente pode ser desativado quando o acompanhamento
           termina. Isso encerra as sessões abertas e impede novas entradas, mas não
@@ -151,7 +174,7 @@ export default function PrivacyPage() {
           Para pedir uma cópia ou a exclusão dos dados depois da desativação, use os
           meios de contato indicados abaixo.
         </p>
-        <h2>Como exercer seus direitos</h2>
+        <h2 id="como-exercer-seus-direitos">Como exercer seus direitos</h2>
         <p>
           Além dos controles disponíveis na própria conta, você pode pedir
           confirmação sobre o tratamento dos dados, acesso, correção das informações
@@ -161,19 +184,19 @@ export default function PrivacyPage() {
           alterados para outra pessoa, Mateus poderá confirmar sua identidade antes
           de atender ao pedido.
         </p>
-        <h2>Mudanças neste aviso</h2>
+        <h2 id="mudancas-neste-aviso">Mudanças neste aviso</h2>
         <p>
           Quando este aviso mudar, a Área do paciente mostra um comunicado na sua
           página inicial, com a data da nova versão. A versão anterior era de 8 de
           outubro de 2026.
         </p>
-        <h2>Limites importantes</h2>
+        <h2 id="limites-importantes">Limites importantes</h2>
         <p>
           Este recurso é destinado a maiores de 18 anos e não é acompanhado em
           tempo real. Ele não substitui atendimento de urgência, prontuário clínico
           ou contato direto com o profissional.
         </p>
-        <h2>Contato</h2>
+        <h2 id="contato">Contato</h2>
         <p>
           Para dúvidas sobre este espaço ou sobre seus dados, use os meios de
           contato disponíveis no{" "}
