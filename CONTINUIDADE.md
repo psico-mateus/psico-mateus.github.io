@@ -98,8 +98,13 @@ Dependem do Matt:
        links com `id` em cada `h2`) e "Voltar" como botão;
      - `globals.css` ganhou o bloco "Aviso de privacidade (07/12/2026)".
      - `pnpm lint` ok e `pnpm test` 336/336.
+   - O Matt mostrou a política do site (`/privacidade/`) como referência e
+     deixou a decisão comigo. Para as duas conversarem, o texto saiu do cartão
+     branco e ficou direto no papel, com linha fina entre as partes, como no
+     site. O sumário e o brilho da Área ficaram.
    - Tela conferida no WebKit, em 390 e 1366 px, com o sumário aberto e
-     fechado: axe sem nenhuma violação, sem rolagem lateral e sem erro.
+     fechado: axe sem nenhuma violação, sem rolagem lateral e sem erro;
+     `pnpm test` 336/336.
    - Falta: rodar integração, `test:restore-local` e `build:worker`, e publicar
      pela seção 9 com o "sim" do Matt, junto com a troca dos travessões.
 
