@@ -105,8 +105,16 @@ Dependem do Matt:
    - Tela conferida no WebKit, em 390 e 1366 px, com o sumário aberto e
      fechado: axe sem nenhuma violação, sem rolagem lateral e sem erro;
      `pnpm test` 336/336.
-   - Falta: rodar integração, `test:restore-local` e `build:worker`, e publicar
-     pela seção 9 com o "sim" do Matt, junto com a troca dos travessões.
+   - Revisão antes de publicar (07/12, a pedido do Matt), fonte `cd18d32`
+     contra a última publicada, `607c0c8`:
+     - só 3 arquivos mudaram (`PortalApp.tsx`, `globals.css`,
+       `privacidade/page.tsx`), e nenhuma palavra do texto jurídico mudou;
+     - Chromium e WebKit, 390 e 1366 px: axe 0; o sumário abre com Enter e os
+       links levam à seção certa só pelo teclado;
+     - `pnpm lint` ok, `pnpm test` 336/336, integração isolada ok (318
+       checagens), `test:restore-local` ok e `build:worker` ok.
+   - Falta: o aceite do Matt e a publicação pela seção 9, junto com a troca dos
+     travessões.
 
 Técnicas, sem urgência:
 
