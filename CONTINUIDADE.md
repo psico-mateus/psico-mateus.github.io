@@ -75,23 +75,27 @@ Dependem do Matt:
    Itens 1, 2, 3 e 4 feitos e publicados. O próximo grande é a criptografia dos
    registros no banco (prioridade 2); cada item espera o "sim" do Matt.
 
+3. **Política de privacidade da Área do paciente:** em 07/12/2026 o Matt achou
+   essa a página "mais feinha" dos três sites, comparada às outras. Melhorar o
+   visual depois, com a Área como referência, sem mudar o texto jurídico.
+
 Técnicas, sem urgência:
 
-3. Cadeia de lint: 1 alerta moderado só de desenvolvimento (minimatch 10.2.5 via
+4. Cadeia de lint: 1 alerta moderado só de desenvolvimento (minimatch 10.2.5 via
    ESLint/typescript-estree). A correção 11.0.1 é major; fazer em lote próprio,
    sem `audit fix --force` nem override major.
-4. Windows: o PC foi formatado; refazer clone e ambiente pela seção 5. A suíte
+5. Windows: o PC foi formatado; refazer clone e ambiente pela seção 5. A suíte
    completa lá depende de WSL2, bloqueado pela virtualização desligada no
    firmware (seção 10).
-5. Diff editorial arquivado `6cb6ac0` (branch `arquivo/site-local-mac-20261027`):
+6. Diff editorial arquivado `6cb6ac0` (branch `arquivo/site-local-mac-20261027`):
    revisar e integrar só se útil, comparando com a redação atual.
-6. Idempotência do POST de novo registro após perda de resposta: projeto próprio
+7. Idempotência do POST de novo registro após perda de resposta: projeto próprio
    (servidor, esquema e concorrência), não ajuste visual.
-7. Sugestões da avaliação de 13/11, sem decisão: enxugar a repetição Guia/Área
+8. Sugestões da avaliação de 13/11, sem decisão: enxugar a repetição Guia/Área
    na página inicial; dividir `PortalApp.tsx` (4.180 linhas),
    `ProfessionalDashboard.tsx` (2.716) e `app/api/portal/[...segments]/route.ts`
    (2.436) quando houver motivo para mexer neles.
-8. As actions do workflow (`actions/checkout@v4`, `setup-node@v4`,
+9. As actions do workflow (`actions/checkout@v4`, `setup-node@v4`,
    `pnpm/action-setup@v4`) usam Node 20, que o GitHub já força para Node 24 com
    aviso. Atualizar as versões quando houver releases estáveis com Node 24.
 
@@ -117,9 +121,11 @@ a 13/11 estão no arquivo de histórico.
   - títulos oficiais com travessão em `education-content.ts`;
   - o título do arquivo de códigos emergenciais;
   - o "—" que aparece quando um número não carrega.
-- Testado: `pnpm lint` ok e `pnpm test` 336/336. Não rodados (mudança só de
-  texto): integração isolada, `test:restore-local` e `build:worker`. Antes de
-  publicar, rodá-los.
+- Testado:
+  - `pnpm lint` ok e `pnpm test` 336/336;
+  - integração isolada ok (318 checagens, 9 migrações, só dados sintéticos);
+  - `test:restore-local` ok (15 tabelas);
+  - `build:worker` ok.
 - **Não publicado.** Publicar a Área segue a seção 9 (dois Workers) e depende
   do "sim" do Matt.
 
