@@ -98,9 +98,10 @@ Dependem do Matt:
        links com `id` em cada `h2`) e "Voltar" como botão;
      - `globals.css` ganhou o bloco "Aviso de privacidade (07/12/2026)".
      - `pnpm lint` ok e `pnpm test` 336/336.
-   - Falta: conferir a tela (celular e computador, axe), rodar integração,
-     `test:restore-local` e `build:worker`, e publicar pela seção 9 com o "sim"
-     do Matt.
+   - Tela conferida no WebKit, em 390 e 1366 px, com o sumário aberto e
+     fechado: axe sem nenhuma violação, sem rolagem lateral e sem erro.
+   - Falta: rodar integração, `test:restore-local` e `build:worker`, e publicar
+     pela seção 9 com o "sim" do Matt, junto com a troca dos travessões.
 
 Técnicas, sem urgência:
 
