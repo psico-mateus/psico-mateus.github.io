@@ -101,6 +101,28 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: Área sem travessões que soam IA
+
+- O Matt perguntou se algo nos três sites ainda soava IA. Uma busca automática
+  não achou expressões típicas no site profissional.
+- No Guia, o que mais soa IA são os títulos no formato "isto, não aquilo". São
+  textos do Matt e não foram mexidos.
+- Na Área, mudaram só dois trechos óbvios em `app/PortalApp.tsx`:
+  - "cópia física privada — o Mac é apenas uma das opções." virou "cópia física
+    privada. O Mac é apenas uma das opções.";
+  - no texto só para leitor de tela da lista de requisitos da senha, " —
+    requisito atendido" virou ", requisito atendido" (e o mesmo para "ainda
+    falta atender").
+- Ficaram como estão, de propósito:
+  - títulos oficiais com travessão em `education-content.ts`;
+  - o título do arquivo de códigos emergenciais;
+  - o "—" que aparece quando um número não carrega.
+- Testado: `pnpm lint` ok e `pnpm test` 336/336. Não rodados (mudança só de
+  texto): integração isolada, `test:restore-local` e `build:worker`. Antes de
+  publicar, rodá-los.
+- **Não publicado.** Publicar a Área segue a seção 9 (dois Workers) e depende
+  do "sim" do Matt.
+
 #### 07/12/2026 — Mac, Claude Code: Guia com cor (versão D) e melhorias da revisão
 
 - Depois da publicação do visual da Área, o Matt achou o Guia "muito
@@ -636,7 +658,10 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
+- **Área sem dois travessões que soavam IA** (07/12/2026), na branch de trabalho.
+  Espera o "sim" do Matt e a publicação pela seção 9.
+
+O resto do que foi feito em 07/12/2026 foi publicado nesse dia:
 - Início B;
 - tela de entrada;
 - setinha em "Como esta área funciona";

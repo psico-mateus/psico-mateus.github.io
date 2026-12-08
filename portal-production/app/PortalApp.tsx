@@ -229,7 +229,7 @@ function Field({
                 <span aria-hidden="true">{requirement.met ? "✓" : "○"}</span>
                 {requirement.label}
                 <span className="sr-status">
-                  {requirement.met ? " — requisito atendido" : " — ainda falta atender"}
+                  {requirement.met ? ", requisito atendido" : ", ainda falta atender"}
                 </span>
               </li>
             ))}
@@ -1028,7 +1028,7 @@ function MfaTransferCard({
         <p id="mfa-transfer-description" className="mfa-transfer-intro">
           Cadastre esta chave em outro autenticador confiável e confirme abaixo que
           ele já gera os códigos. Pode ser outro celular, tablet, computador ou uma
-          cópia física privada — o Mac é apenas uma das opções.
+          cópia física privada. O Mac é apenas uma das opções.
         </p>
         <Notice
           tone="info"
