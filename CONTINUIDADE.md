@@ -82,6 +82,18 @@ Dependem do Matt:
 3. **Política de privacidade da Área do paciente:** em 07/12/2026 o Matt achou
    essa a página "mais feinha" dos três sites, comparada às outras. Melhorar o
    visual depois, com a Área como referência, sem mudar o texto jurídico.
+   - Arquivos: `portal-production/app/privacidade/page.tsx` (185 linhas) e
+     `app/globals.css`.
+   - Problema: um painel único com todos os títulos e parágrafos em sequência,
+     título enorme com estilo inline e "← Voltar" como link solto.
+   - Plano, começado em 07/12:
+     - coluna de leitura de cerca de 44rem;
+     - brilho atrás do título, como na entrada, e "suas escolhas" em itálico
+       dourado;
+     - "Voltar" como botão;
+     - sumário com links para cada seção, usando os mesmos títulos;
+     - cada seção separada por linha fina, sem estilos inline.
+   - Conferir com `pnpm test`, as telas e o axe; publicar pela seção 9.
 
 Técnicas, sem urgência:
 
