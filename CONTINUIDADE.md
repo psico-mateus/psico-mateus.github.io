@@ -128,7 +128,8 @@ a 13/11 estão no arquivo de histórico.
     em cartões, número dourado e "Comparar" escuro;
   - axe sem nenhuma violação na página e no detalhe (WebKit e Chromium, 390 e
     1366 px); sem rolagem lateral e sem erro no console.
-- **Publicado em 07/12/2026 às 01:29 UTC, com o "sim" do Matt.**
+- **Publicado em 07/12/2026 às 22:29 de Brasília (01:29 UTC de 08/12), com o "sim"
+  do Matt.**
   - Envio à `main` como patch de 3 vias sobre `cd02d46`: commit `3e140dc`.
   - Os arquivos públicos ficaram idênticos aos de `d60b742`.
   - Na cópia da `main`, `pnpm test` deu 184 aprovados, 0 falhas e 65 pulados.
