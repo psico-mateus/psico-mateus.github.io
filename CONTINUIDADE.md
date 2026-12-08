@@ -101,6 +101,38 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 07/12/2026 — Mac, Claude Code: Guia com cor (versão D) e melhorias da revisão
+
+- Depois da publicação do visual da Área, o Matt achou o Guia "muito
+  monocromático", sem querer perder estética, e lembrou que os três sites
+  precisam conversar. Teste com fotos:
+  - fundos tingidos por seção quase não aparecem no celular, porque os cartões
+    brancos cobrem a tela;
+  - a cor precisa estar nos elementos.
+- Ele escolheu a versão D ("escolha o D e melhore os outros que der"). Só
+  `assets/css/guide-brand.css`, sem texto novo:
+  - cada emoção com um brilho suave da cor do seu selo (`.accent-1` a `-5`);
+  - cada caminho do bloco escuro com o brilho da cor do seu filtro;
+  - "Comparar" volta a ser faixa escura, com selo dourado-claro `#e2b866`;
+  - os princípios ("Não é um checklist"...) viram quatro cartões em vez de tabela;
+  - o número da etapa na exploração guiada fica dourado (era o único selo preto);
+  - o nome do autor sem o vão entre as linhas;
+  - no celular: cartões da lista um pouco mais compactos e o exemplo da busca em
+    14 px (o texto digitado continua em 16 px, sem zoom no iPhone).
+- Os sites conversam por elementos comuns: o brilho (da Área), a faixa escura
+  `#242423` (site e bloco do Guia) e o dourado.
+- Versões: CSS `?v=20261207-cor` e `guia-emocoes-scoped-v45`; o JS não mudou.
+- Testado:
+  - `pnpm test`: 216 aprovados, 0 falhas, 66 pulados;
+  - testes novos em `guide-revisao`: brilho nos cartões e no bloco, princípios
+    em cartões, número dourado e "Comparar" escuro;
+  - axe sem nenhuma violação na página e no detalhe (WebKit e Chromium, 390 e
+    1366 px); sem rolagem lateral e sem erro no console.
+- **Não publicado.** Espera o "sim" do Matt. Para publicar, o mesmo caminho de
+  antes: patch de 3 vias numa cópia da `main`.
+- Pendente, sem decisão: as cores das emoções seguem a posição na lista, não o
+  sentido. Agrupar as emoções em famílias é uma decisão clínica do Matt.
+
 #### 07/12/2026 — Mac, Claude Code: Guia com o visual da Área e revisão completa (A a I)
 
 - O Matt pediu uma revisão do Guia inteiro. Ela foi entregue em artifact
@@ -597,7 +629,10 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
+- **Guia com cor (versão D) e melhorias da revisão** (07/12/2026), na branch de
+  trabalho. Espera o "sim" do Matt.
+
+O resto do que foi feito em 07/12/2026 foi publicado nesse dia:
 - Início B;
 - tela de entrada;
 - setinha em "Como esta área funciona";

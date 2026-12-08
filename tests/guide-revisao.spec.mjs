@@ -150,7 +150,7 @@ test("I. em telas de 320 px, o menu do Guia não quebra palavras no meio", async
   expect(broken).toEqual([]);
 });
 
-test("visual da Área: Comparar fica claro, com selo dourado legível em cada par", async ({ page }) => {
+test("Comparar é uma faixa escura, com selo dourado legível em cada par", async ({ page }) => {
   await openGuide(page);
   const result = await page.evaluate(() => {
     const section = document.querySelector(".compare");
@@ -166,7 +166,7 @@ test("visual da Área: Comparar fica claro, com selo dourado legível em cada pa
       title: { background: getComputedStyle(card).backgroundColor, foreground: getComputedStyle(title).color },
     };
   });
-  expect(result.section).toBe("rgb(248, 243, 237)");
+  expect(result.section).toBe("rgb(36, 36, 35)");
   expect(result.badges.length).toBeGreaterThanOrEqual(6);
   expect(new Set(result.badges.map(({ background }) => background)).size).toBe(1);
   for (const badge of result.badges) expect(contrastRatio(badge.background, badge.foreground)).toBeGreaterThanOrEqual(4.5);
@@ -183,4 +183,39 @@ test("visual da Área: o bloco 'O que chamou sua atenção?' continua escuro e l
   expect(colors.background).toBe("rgb(36, 36, 35)");
   expect(contrastRatio(colors.background, colors.title)).toBeGreaterThanOrEqual(7);
   expect(contrastRatio(colors.background, colors.text)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("cor com sentido: cada emoção e cada caminho do bloco ganham o brilho da sua cor", async ({ page }) => {
+  await openGuide(page);
+  const result = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll(".emotion-card")].slice(0, 5);
+    const tiles = [...document.querySelectorAll(".cue-grid button")];
+    return {
+      cards: cards.map((card) => getComputedStyle(card).backgroundImage),
+      tiles: tiles.map((tile) => getComputedStyle(tile).backgroundImage),
+    };
+  });
+  for (const image of [...result.cards, ...result.tiles]) expect(image).toContain("radial-gradient");
+  expect(new Set(result.cards).size).toBe(5);
+  expect(new Set(result.tiles).size).toBe(4);
+});
+
+test("princípios aparecem como quatro cartões, e o número da etapa é dourado", async ({ page }) => {
+  await openGuide(page);
+  const principles = await page.locator(".principles > div").evaluateAll((items) =>
+    items.map((item) => {
+      const style = getComputedStyle(item);
+      return { radius: Number.parseFloat(style.borderTopLeftRadius), border: style.borderTopWidth };
+    }));
+  expect(principles).toHaveLength(4);
+  for (const item of principles) {
+    expect(item.radius).toBeGreaterThanOrEqual(12);
+    expect(item.border).toBe("1px");
+  }
+  const badge = await page.locator(".question-number").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, foreground: style.color };
+  });
+  expect(badge.background).toBe("rgb(121, 90, 35)");
+  expect(contrastRatio(badge.background, badge.foreground)).toBeGreaterThanOrEqual(4.5);
 });

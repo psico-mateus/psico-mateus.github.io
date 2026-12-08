@@ -520,9 +520,9 @@ test("artefatos mantêm a correção de foco, rolagem e atualização do PWA", a
   expect(navigationScript).toContain(
     'immediateHelpLink.textContent = "Ver contatos de ajuda imediata"',
   );
-  expect(serviceWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v44"');
+  expect(serviceWorker).toContain('CACHE_NAME = "guia-emocoes-scoped-v45"');
   expect(serviceWorker).toContain(
-    '"/assets/css/guide-brand.css?v=20261207-visual-area"',
+    '"/assets/css/guide-brand.css?v=20261207-cor"',
   );
   expect(serviceWorker).toContain(
     '"/assets/js/guide-navigation.js?v=20261207-visual-area"',
