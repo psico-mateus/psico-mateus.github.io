@@ -965,31 +965,37 @@ main .progress-track span {
   background: var(--guia-ouro);
 }
 
-/* Comparar: sai da faixa escura. Cartões brancos, número num selo dourado
-   (um só tom: os pares não são categorias). */
+/* Comparar: faixa escura, como o bloco "O que chamou sua atenção?" e as faixas
+   do site profissional. Número num selo dourado-claro (um só tom: os pares não
+   são categorias). */
 main .compare {
-  color: var(--ink);
+  border-top-color: transparent;
+  background: #242423;
+  color: #fffdfa;
 }
 
 main .compare .eyebrow {
-  color: var(--guia-ouro);
+  color: #e2b866;
 }
 
 main .compare h2,
 main .comparison-card h3 {
-  color: var(--ink);
+  color: #fffdfa;
 }
 
-main .compare-heading > p,
+main .compare-heading > p {
+  color: #d8d0c4;
+}
+
 main .comparison-card p {
-  color: #5f5a54;
+  color: #d0c8bc;
 }
 
 main .comparison-card {
   align-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid #45423d;
   border-radius: 16px;
-  background: var(--white);
+  background: #2f2e2c;
 }
 
 main .comparison-card > span {
@@ -998,26 +1004,26 @@ main .comparison-card > span {
   height: 32px;
   place-items: center;
   border-radius: 10px;
-  background: var(--guia-ouro);
-  color: #fff;
+  background: #e2b866;
+  color: #242423;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
 }
 
 main .comparison-more {
-  border-color: var(--line);
-  background: var(--white);
-  color: var(--ink);
+  border-color: #6a655c;
+  background: transparent;
+  color: #fffdfa;
 }
 
 main .comparison-more:hover {
-  border-color: var(--guia-ouro);
-  background: var(--white);
+  border-color: #e2b866;
+  background: rgba(255, 253, 250, 0.06);
 }
 
 main .comparison-more:focus-visible {
-  outline-color: var(--guia-ouro);
+  outline-color: #e2b866;
 }
 
 /* Rodapé bege, como o da Área. */
@@ -1218,5 +1224,97 @@ main .starting-heading span {
 @media (forced-colors: active) {
   main .cue-tabs button:nth-child(n + 2)::before {
     background: CanvasText;
+  }
+}
+
+/* ===== Cor com sentido (07/12/2026) =====
+   Pedido do Matt: o Guia estava monocromático. A cor volta nos próprios
+   elementos, com o brilho que é a marca da Área do paciente. */
+
+/* Cada emoção com um brilho suave da cor do seu selo, saindo do canto. */
+main .emotion-card {
+  --tom: 122, 83, 26;
+  border-color: rgba(var(--tom), 0.22);
+  background: radial-gradient(140% 110% at 0% 0%, rgba(var(--tom), 0.17), transparent 62%), #fffdfa;
+}
+
+main .emotion-card.accent-2 {
+  --tom: 78, 102, 119;
+}
+
+main .emotion-card.accent-3 {
+  --tom: 131, 80, 78;
+}
+
+main .emotion-card.accent-4 {
+  --tom: 79, 104, 84;
+}
+
+main .emotion-card.accent-5 {
+  --tom: 103, 86, 111;
+}
+
+/* Cada caminho do bloco escuro com o brilho da sua cor (as mesmas do filtro). */
+main .cue-grid button {
+  --lente-rgb: 146, 92, 89;
+  background: radial-gradient(130% 110% at 0% 0%, rgba(var(--lente-rgb), 0.34), transparent 68%);
+}
+
+main .cue-grid button:nth-child(2) {
+  --lente-rgb: 87, 111, 128;
+}
+
+main .cue-grid button:nth-child(3) {
+  --lente-rgb: 143, 97, 32;
+}
+
+main .cue-grid button:nth-child(4) {
+  --lente-rgb: 128, 111, 135;
+}
+
+/* Princípios ("Não é um checklist"...): quatro cartões suaves em vez de uma
+   tabela com linhas. O :nth-child vence as bordas do CSS compilado. */
+main .principles {
+  gap: 10px;
+  border: 0;
+  background: transparent;
+}
+
+main .principles > div:nth-child(n) {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  padding: 16px 16px 18px;
+}
+
+main .principles strong {
+  color: var(--ink);
+}
+
+/* Exploração guiada: o número da etapa no mesmo dourado dos outros botões. */
+main .question-number {
+  background: var(--guia-ouro);
+  color: #fffdfa;
+}
+
+/* Autor: nome em duas linhas sem o vão grande entre elas. */
+main .author-card h3 {
+  line-height: 1.15;
+}
+
+@media (width <= 680px) {
+  /* Lista das emoções um pouco mais compacta no celular, sem tirar texto. */
+  main .emotion-card {
+    gap: 12px;
+    padding: 14px 14px 16px;
+  }
+
+  /* O exemplo da busca cabe inteiro; o texto digitado continua em 16 px. */
+  main #emotion-search::placeholder {
+    font-size: 14px;
+  }
+
+  main #emotion-search {
+    text-overflow: ellipsis;
   }
 }
