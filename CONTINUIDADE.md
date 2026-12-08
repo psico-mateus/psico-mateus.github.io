@@ -128,8 +128,14 @@ a 13/11 estão no arquivo de histórico.
     em cartões, número dourado e "Comparar" escuro;
   - axe sem nenhuma violação na página e no detalhe (WebKit e Chromium, 390 e
     1366 px); sem rolagem lateral e sem erro no console.
-- **Não publicado.** Espera o "sim" do Matt. Para publicar, o mesmo caminho de
-  antes: patch de 3 vias numa cópia da `main`.
+- **Publicado em 07/12/2026 às 01:29 UTC, com o "sim" do Matt.**
+  - Envio à `main` como patch de 3 vias sobre `cd02d46`: commit `3e140dc`.
+  - Os arquivos públicos ficaram idênticos aos de `d60b742`.
+  - Na cópia da `main`, `pnpm test` deu 184 aprovados, 0 falhas e 65 pulados.
+- Conferido no ar num navegador limpo (WebKit e Chromium, 390 e 1366 px):
+  - CSS `?v=20261207-cor` e `guia-emocoes-scoped-v45`;
+  - "Comparar" escuro, brilho nos cartões e no bloco, número da etapa dourado;
+  - sem rolagem lateral e sem erro no console.
 - Pendente, sem decisão: as cores das emoções seguem a posição na lista, não o
   sentido. Agrupar as emoções em famílias é uma decisão clínica do Matt.
 
@@ -629,16 +635,14 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-- **Guia com cor (versão D) e melhorias da revisão** (07/12/2026), na branch de
-  trabalho. Espera o "sim" do Matt.
-
-O resto do que foi feito em 07/12/2026 foi publicado nesse dia:
+Nada. Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
 - Início B;
 - tela de entrada;
 - setinha em "Como esta área funciona";
 - Guia mais legível;
 - Guia com selos;
-- Guia com o visual da Área e a revisão A a I.
+- Guia com o visual da Área e a revisão A a I;
+- Guia com cor (versão D) e melhorias da revisão.
 
 ### Produção conferida em 14/11/2026
 
