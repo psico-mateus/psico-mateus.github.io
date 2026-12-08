@@ -79,7 +79,7 @@ Dependem do Matt:
    Itens 1, 2, 3 e 4 feitos e publicados. O próximo grande é a criptografia dos
    registros no banco (prioridade 2); cada item espera o "sim" do Matt.
 
-3. **Política de privacidade da Área do paciente:** em 07/12/2026 o Matt achou
+3. **Feito e publicado em 07/12/2026: política de privacidade da Área.** O Matt achou
    essa a página "mais feinha" dos três sites, comparada às outras. Melhorar o
    visual depois, com a Área como referência, sem mudar o texto jurídico.
    - Arquivos: `portal-production/app/privacidade/page.tsx` (185 linhas) e
@@ -113,8 +113,18 @@ Dependem do Matt:
        links levam à seção certa só pelo teclado;
      - `pnpm lint` ok, `pnpm test` 336/336, integração isolada ok (318
        checagens), `test:restore-local` ok e `build:worker` ok.
-   - Falta: o aceite do Matt e a publicação pela seção 9, junto com a troca dos
-     travessões.
+   - **Publicado em 07/12/2026 com o aceite do Matt** ("Aceito, publica"), fonte
+     `90d54ff` (código igual ao de `cd18d32`), seção 9:
+     - snapshot só com `dist/` e as duas configurações, sem `.env`, banco ou
+       symlink; ensaio dos dois; legado primeiro; `--keep-vars`.
+     - `registros`: nova `eea35e92-2ea5-40e1-a8c0-bf8d3be4733d`; anterior
+       `94121bb3-a7c1-483f-8ba0-51620028eb67`.
+     - `area-do-paciente`: nova `598d97a1-319d-4564-b55d-6af399775fb6`; anterior
+       `7ab46592-c81d-485d-a309-44876d59a8de`.
+     - Conferido: `/`, `/privacidade` e `/sw.js` com 200 nos dois; a página nova é
+       servida pelos dois; `/api/portal/session` anônimo dá `{"user":null}` com
+       `no-store`; `pnpm test:smoke-public` ok.
+     - Sem migração, segredo ou mudança de banco.
 
 Técnicas, sem urgência:
 
@@ -163,8 +173,7 @@ a 13/11 estão no arquivo de histórico.
   - integração isolada ok (318 checagens, 9 migrações, só dados sintéticos);
   - `test:restore-local` ok (15 tabelas);
   - `build:worker` ok.
-- **Não publicado.** Publicar a Área segue a seção 9 (dois Workers) e depende
-  do "sim" do Matt.
+- Publicado junto com a nova política de privacidade (ver a pendência 3).
 
 #### 07/12/2026 — Mac, Claude Code: Guia com cor (versão D) e melhorias da revisão
 
@@ -701,17 +710,15 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-- **Área sem dois travessões que soavam IA** (07/12/2026), na branch de trabalho.
-  Espera o "sim" do Matt e a publicação pela seção 9.
-
-O resto do que foi feito em 07/12/2026 foi publicado nesse dia:
+Nada. Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
 - Início B;
 - tela de entrada;
 - setinha em "Como esta área funciona";
 - Guia mais legível;
 - Guia com selos;
 - Guia com o visual da Área e a revisão A a I;
-- Guia com cor (versão D) e melhorias da revisão.
+- Guia com cor (versão D) e melhorias da revisão;
+- Área: política de privacidade nova e dois travessões a menos.
 
 ### Produção conferida em 14/11/2026
 
