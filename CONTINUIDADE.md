@@ -835,8 +835,14 @@ Nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
   `0d479e1b-c6a6-451c-8d44-ce0ff81ef043`). Snapshot sem links nem arquivos
   proibidos, ensaios ok, legado primeiro; `/`, `/privacidade`, `/sw.js` 200
   nos dois; sessão anônima `{"user":null}`; `test:smoke-public` ok. Sem
-  migração, segredo ou mudança no banco. Não conferido ainda na tela publicada
-  (o limite de uso acabou): abrir a Área e a página inicial na próxima sessão. As famílias de emoções e os textos revisados de 11/12/2026 foram
+  migração, segredo ou mudança no banco.
+- Conferido no ar na sessão seguinte (11/12/2026): página inicial em WebKit e
+  Chromium, 390 e 1366 px, com o título novo, sem o seletor antigo, com "sem
+  dar dados pessoais" e "Eu não vejo o conteúdo...", 0 rolagem lateral, 0 erro.
+  Área: os cinco textos novos ("textos sobre temas da terapia", as duas
+  perguntas do mapa, a pergunta da respiração, "Você parou aqui", "Para ler
+  quando quiser") estão nos arquivos servidos pelos dois servidores. As telas
+  com login não foram abertas no ar (exigiria conta real). As famílias de emoções e os textos revisados de 11/12/2026 foram
 publicados nesse dia (Guia, site e Área; ver o registro de 11/12).
 
 Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
