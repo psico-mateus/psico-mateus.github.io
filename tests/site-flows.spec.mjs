@@ -29,19 +29,16 @@ test("site principal mantém textos, contatos e marcadores consistentes", async 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Mateus Ribeiro Marcos/);
   await expect(page.getByText(/Você não precisa chegar com tudo organizado/)).toBeVisible();
   await expect(page.locator(".patient-resources-heading .eyebrow")).toHaveText("Materiais de apoio");
-  await expect(page.getByText(/Aberto a qualquer pessoa, sem conta/)).toBeVisible();
-  await expect(page.getByText("Exclusivo para pacientes atuais · com convite", { exact: true }))
+  await expect(page.getByText("Aberto a qualquer pessoa · sem conta", { exact: true })).toBeVisible();
+  await expect(page.getByText("Só para pacientes atuais · com convite", { exact: true }))
     .toBeVisible();
-  await expect(page.getByRole("heading", { name: "Dois recursos, com funções e acessos diferentes" }))
+  await expect(page.getByRole("heading", { name: "Guia de Emoções e Área do paciente" }))
     .toBeVisible();
-  const resourceChooser = page.getByRole("navigation", {
-    name: "Escolha entre o Guia de Emoções e a Área do paciente",
-  });
-  await expect(resourceChooser).toBeVisible();
-  await expect(resourceChooser.locator(".resource-choice-guide")).toHaveAttribute("href", "#guia");
-  await expect(resourceChooser.locator(".resource-choice-records")).toHaveAttribute("href", "#espaco");
-  await expect(page.getByText(/o rascunho fica somente no seu aparelho/i))
+  // Cada recurso é explicado uma vez, no seu cartão (sem o seletor que repetia tudo).
+  await expect(page.locator(".resource-chooser")).toHaveCount(0);
+  await expect(page.getByText(/O que você\s+escreve fica só no seu\s+aparelho/i))
     .toBeVisible();
+  await expect(page.getByText("Eu não vejo o conteúdo enquanto o registro estiver privado.")).toBeVisible();
   await expect(
     page.locator(".hero-actions, .hero-copy .button-row").getByRole("link", {
       name: "Área do paciente",
