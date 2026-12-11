@@ -63,28 +63,36 @@ aprovação específica do Matt para a migração remota. Sem custo.
 são gravados com `enc:v1:`. Os antigos continuam legíveis. Sem migração. A
 intensidade (0 a 10), as datas e o estado de compartilhamento seguem legíveis.
 
-**Plano da etapa 2** (precisa de um "sim" específico do Matt para cada passo remoto):
+A etapa 1 foi publicada em 11/12/2026 (ver `CONTINUIDADE.md`).
 
-1. Migração versionada (`drizzle/0009_...`) que reconstrói as tabelas com
-   CHECK de tamanho, porque o SQLite não altera CHECK no lugar. Hoje o texto
-   cifrado não cabe nelas:
-   - `entry_thought_reviews`: 1.500 por campo (a cifra de 1.500 caracteres
-     acentuados passa de 6.000). Cuidado com os gatilhos de `0006`, que
-     atualizam `entries.updated_at`: recriá-los iguais.
-   - `patient_notices`: título 1–100 e corpo 1–2.000; apagado continua `''`.
-   - `patient_map_draft_fields.value`: até 4.096.
-   - `patient_map_shares.snapshot`: até 65.536 (conferir a maior cópia possível).
-   O limite de quem digita continua no servidor, antes de cifrar
-   (`validateEntry`, `cleanText`), e o CHECK passa a limitar a cifra.
-2. Cifrar ao gravar e decifrar ao ler revisões, rascunho e cópias do Meu mapa
-   e avisos, no mesmo formato `enc:v1:` e com o contexto de cada linha.
-3. Converter o que já existe: um script que lê, cifra e regrava em lotes
-   pequenos, só onde falta o prefixo, sem mudar `updated_at` nem `revision`.
-   Ensaio completo em banco local sintético e em uma cópia restaurada por Time
-   Travel, nunca exportando dados de pacientes. Antes disso, anotar o
-   bookmark do Time Travel para poder voltar.
-4. Depois da conversão: o aviso de privacidade diz hoje que os registros ficam
-   legíveis no banco. Ajustar a redação só com o pedido do Matt.
+**Etapa 2 feita no código em 11/12/2026, sem nenhum passo remoto** (mesma
+branch). Detalhes, números dos testes e a lista dos passos remotos estão no
+registro de 11/12 em `CONTINUIDADE.md`. Resumo:
+
+1. Migração `drizzle/0009_record_cipher_limits.sql`: reconstrói
+   `entry_thought_reviews`, `patient_notices`, `patient_map_draft_fields` e
+   `patient_map_shares` só para alargar os CHECK (8.192 por campo de revisão;
+   aviso 1.024/8.192; campo do mapa 8.192; cópia 131.072). Copia as linhas
+   antes de recriar os gatilhos de `0006`, que ficam idênticos. O limite de
+   quem digita continua no servidor, antes de cifrar.
+2. Revisões, rascunho e cópias do Meu mapa e avisos: gravados com `enc:v1:`,
+   cada valor preso à própria linha e ao campo. Leitura dos dois formatos em
+   todas as telas (paciente, profissional, exportação). Item que não abre vira
+   aviso só naquele item e não pode ser sobrescrito.
+3. Conversão do que já existe: rota só da conta profissional
+   (`POST /api/portal/professional/maintenance/record-encryption`), com sessão,
+   CSRF e um código novo do autenticador. Roda dentro do Worker legado, o único
+   com o `APP_SECRET`; nada sai dele. Lotes de 25, só linhas sem o prefixo,
+   compare-and-set, sem mudar datas nem revisões (o gatilho das revisões é
+   neutralizado na mesma transação). Devolve e registra só contagens. Recusa
+   rodar se a 0009 não foi aplicada.
+4. O ensaio é só em banco local sintético (integração isolada e
+   `test:restore-local`). **Retirado do plano** o "ensaio em cópia restaurada
+   por Time Travel": o Time Travel do D1 restaura o próprio banco, não uma
+   cópia, e mexeria em dados de pacientes. O bookmark do Time Travel entra só
+   como passo de leitura antes da migração, para último recurso manual.
+5. Aviso de privacidade: redação **não** mudada. Proposta de texto em
+   `CONTINUIDADE.md`, para o Matt decidir.
 
 ## Prioridade 3 — rede de proteção automática
 

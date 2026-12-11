@@ -154,6 +154,158 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 11/12/2026 — Mac, Claude Code: criptografia, etapa 2 (só no código, não publicada)
+
+- Pedido do Matt (repassado pela sessão da proposta visual): etapa 2 da
+  prioridade 2 de `docs/plano-revisao-2026-11.md`, **sem nenhum passo remoto**.
+  Branch `tarefa/mac-criptografia-registros-20261211`, worktree própria. O D1
+  remoto não foi consultado.
+- **Migração `drizzle/0009_record_cipher_limits.sql`** (não aplicada no remoto):
+  reconstrói `entry_thought_reviews`, `patient_notices`,
+  `patient_map_draft_fields` e `patient_map_shares` só para alargar os CHECK,
+  porque a cifra é até ~4 vezes maior que o texto. Novos limites do banco:
+  revisão 8.192 por campo (pensamento escolhido de 1 a 8.192); aviso título
+  1–1.024 e corpo 1–8.192 (apagado continua `''`); campo do mapa 8.192; cópia
+  2–131.072. Os limites de quem digita não mudaram e continuam no servidor
+  (1.500, 100/2.000, 4.096 bytes, 65.536 bytes). Ordem: cria a tabela nova,
+  copia, apaga a antiga, renomeia, recria índices; os três gatilhos de `0006`
+  só voltam depois da cópia e ficam idênticos (comparados no teste). Nenhuma
+  outra tabela aponta para estas quatro. `db/schema.ts` e
+  `drizzle/meta/0009_snapshot.json` acompanham; `drizzle-kit generate` diz
+  "No schema changes".
+- **Cifra nas quatro tabelas**, mesmo formato `enc:v1:` e mesma chave da etapa 1,
+  cada valor preso à linha e ao campo (`entry_thought_reviews:<registro>:<campo>`,
+  `patient_map_draft_fields:<paciente>:<versão>:<tipo>:<campo>`,
+  `patient_map_shares:<paciente>:<mapa>`, `patient_notices:<aviso>:<campo>`).
+  Leitura dos dois formatos em todas as telas: listas do paciente e do
+  profissional, Meu mapa, cópias vistas pelo profissional, avisos dos dois lados
+  e exportação. Comparações de repetição (mesmo envio, mesmo campo do mapa)
+  usam o texto já decifrado.
+- **Falha por item**: revisão que não abre vira aviso ("Esta revisão não pôde ser
+  aberta... Ela não foi apagada") e a edição é recusada (409); campo do mapa que
+  não abre some da tela e a gravação nele é recusada (409); cópia que não abre
+  aparece sem respostas (`content_unavailable`); aviso que não abre mostra
+  "Aviso que não pôde ser aberto". Nada disso derruba a lista. Sem texto, cifra
+  ou chave em log.
+- **Conversão do que já existe** (`lib/record-conversion.ts`), pela rota
+  `POST /api/portal/professional/maintenance/record-encryption`: só conta
+  profissional, CSRF, limite de reautenticação e **código novo do
+  autenticador** no corpo (`{"totp": "123456"}`). Roda no Worker legado
+  (`registros`), o único com o `APP_SECRET`; nenhum texto nem segredo sai dele.
+  Antes de mexer, confere pelo texto do esquema se a 0009 foi aplicada (se não,
+  409 e nada muda). Lotes de 25, até 400 linhas por tabela por chamada, só
+  valores sem o prefixo, cada linha com compare-and-set (se o paciente mudou a
+  linha no meio, ela fica para a próxima chamada). Não muda `updated_at`,
+  `revision`, `generation`, `shared_at` nem `read_at`. Nas revisões, o gatilho
+  `AFTER UPDATE` de `0006` adiantaria `entries.updated_at` quando há
+  visualização mais nova; a conversão devolve a data lida na mesma transação
+  (`changes() = 1`) e só regrava se `entries.updated_at` não mudou desde a
+  leitura. Resposta e log do Worker: só contagens
+  (`converted`, `remaining`, `done`); auditoria `convert_legacy_records` sem
+  identificador de paciente. Idempotente: a segunda chamada converte 0.
+- **Como desligar ou remover depois de usada**: quando `remaining` estiver todo
+  em zero, uma publicação seguinte apaga o bloco da rota em
+  `app/api/portal/[...segments]/route.ts`, `lib/record-conversion.ts`, o
+  arquivo `tests/record-encryption-stage2.test.mjs` (só a parte da conversão) e
+  o bloco "conversão única" de `tests/portal.integration.mjs`. Até lá ela é
+  inofensiva: exige o código do autenticador e não faz nada se não houver texto
+  antigo.
+- Testes, todos com dados sintéticos:
+  - novo `tests/record-encryption-stage2.test.mjs` (6): 0009 reconstrói sem
+    perder linhas, gatilhos iguais, índices recriados, CHECK novo valendo
+    (cifra de 1.500 caracteres acentuados cabe; acima de 8.192 não) e gatilho
+    funcionando depois; conversão recusa banco sem 0009; conversão cifra tudo,
+    nada legível sobra, datas/revisões/gerações iguais, data do registro não
+    adiantada pelo gatilho (o teste falha se a proteção for tirada; conferido),
+    segunda rodada converte 0, nada em log; linha alterada no meio não é
+    sobrescrita (cópia do mapa e revisão); contextos distintos;
+  - `tests/patient-notices.test.mjs`: +1 (aviso gravado cifrado, antigo legível,
+    aviso quebrado não derruba a lista, exportação sem cifra, repetição do mesmo
+    envio idempotente, auditoria sem texto, apagar deixa `''`); limites do
+    CHECK ajustados aos novos valores e o "banco antigo" do teste agora para
+    antes da 0008;
+  - integração: revisão, campo do mapa e cópia gravados com `enc:v1:` e sem o
+    texto; revisão, campo e cópia antigos legíveis aparecem iguais; cifra
+    quebrada em cada um vira aviso sem derrubar a tela e sem sobrescrita;
+    exportação sem `enc:v1:`; rota de conversão (paciente 403, sem CSRF 403,
+    código errado 400 sem mudar nada, código certo converte sem mudar a data,
+    texto volta igual na lista, auditoria sem texto, segunda rodada 0);
+  - `scripts/rehearse-local-restore.mjs`: aplica a 0009 sobre dados sintéticos e
+    confere as quatro tabelas, `entries`, os três gatilhos e as chaves
+    estrangeiras;
+  - quatro testes que leem o código-fonte ajustados às assinaturas novas
+    (`APP_SECRET` passado adiante) e à contagem de 10 migrações.
+- Resultados: `pnpm lint` ok; `pnpm test` **351/351**; integração isolada ok
+  (**345** verificações, **10** migrações, restart e relogin preservados);
+  `test:restore-local` ok (15 tabelas); `build:worker` ok, sem `.dev.vars`, a
+  rota nova está no bundle.
+- Não rodado: telas `PORTAL_*_UI_*` em Chromium e WebKit (nenhuma tela mudou) e
+  iPhone. Limitação: as telas não sabem de `content_unavailable` nas revisões,
+  no mapa e nos avisos; mostram o texto do aviso e o servidor recusa a gravação.
+- **Ordem obrigatória no ar: migração 0009 antes do código.** O código novo
+  grava cifra maior que os CHECK antigos (ex.: um título de aviso de 60
+  caracteres vira ~130); sem a 0009, essas gravações falhariam. O código
+  publicado hoje (etapa 1) funciona igual com os CHECK maiores.
+- **Retorno de código depois da etapa 2**: voltar para a etapa 1
+  (`registros` `73b31eb0-…`, `area-do-paciente` `7bbcbb3d-…`) deixaria ilegível,
+  até a versão nova voltar: revisões e avisos gravados cifrados aparecem como
+  texto embaralhado; o Meu mapa do paciente que tiver campo cifrado **dá erro ao
+  abrir** (a versão antiga tenta ler o campo como JSON), e a exportação desse
+  paciente e a lista de cópias do mapa vista pelo profissional também dão erro.
+  Depois da conversão isso vale para todos. Nada se perde: a versão nova lê
+  tudo de volta. Restauração de banco nunca é automática.
+- **Passos remotos, em ordem, cada um com o "sim" do Matt** (nenhum foi feito):
+  1. *Anotar o bookmark do Time Travel* (só leitura):
+     `pnpm exec wrangler d1 time-travel info psico-mateus-registros -c wrangler.legacy.jsonc`.
+     Guardar o bookmark e a hora fora do repositório. É último recurso manual:
+     restaurar volta o banco inteiro e apaga tudo o que foi gravado depois.
+     Nada a desfazer.
+  2. *Migração 0009 no D1 remoto*: primeiro
+     `pnpm exec wrangler d1 migrations list psico-mateus-registros --remote -c wrangler.legacy.jsonc`
+     (deve mostrar só a 0009 pendente); depois
+     `pnpm exec wrangler d1 migrations apply psico-mateus-registros --remote -c wrangler.legacy.jsonc`.
+     Só alarga limites; o código no ar continua funcionando igual. Conferência
+     opcional, só contagens: `SELECT COUNT(*)` das quatro tabelas antes e depois.
+     Desfazer: não é preciso (a etapa 1 funciona com os limites maiores). Se a
+     aplicação falhar no meio, parar, conferir `migrations list` e as contagens;
+     o bookmark do passo 1 é o último recurso, manual.
+  3. *Publicar o código* (seção 9: versões atuais dos dois, snapshot fora do
+     checkout, dry-run dos dois, legado primeiro). A partir daqui revisões,
+     mapa e avisos novos são gravados cifrados. Desfazer: voltar às versões
+     anteriores, com o efeito descrito em "Retorno de código" acima.
+  4. *Rodar a conversão*, com o Matt logado como profissional na Área. Não há
+     botão: na página aberta, buscar o `csrf` em `/api/portal/session` e fazer
+     `POST /api/portal/professional/maintenance/record-encryption` com o
+     cabeçalho `x-csrf-token` e o corpo `{"totp": "<código>"}`. **O código do
+     autenticador é digitado pelo Matt.** Repetir (com código novo) até `done`
+     ser `true`. Desfazer: não há volta automática; o texto continua o mesmo,
+     só que cifrado, e qualquer versão a partir desta o lê.
+  5. *Conferir*: uma chamada a mais deve converter 0; `test:smoke-public`; o
+     Matt abre um registro, uma revisão, o Meu mapa e um aviso de conta de teste.
+  6. *Remover a rota de conversão* numa publicação seguinte (ver acima).
+  7. *Aviso de privacidade*: só se o Matt pedir (proposta abaixo).
+- **Aviso de privacidade — proposta, NÃO aplicada.** `app/privacidade/page.tsx`
+  (o parágrafo de "Onde os dados ficam", hoje "Os textos ... ficam guardados em
+  formato legível no banco de dados", e a versão no topo) segue igual. Proposta
+  para depois da conversão:
+  > Os textos dos registros, das revisões, do "Meu mapa" e dos avisos ficam
+  > guardados de forma cifrada no banco de dados: quem tivesse uma cópia do banco
+  > não conseguiria lê-los. A chave fica no mesmo serviço de nuvem, então essa
+  > proteção não vale contra quem administra a conta do sistema. No uso normal,
+  > Mateus só vê o que você compartilha, como descrito acima. Como administrador
+  > técnico do sistema, porém, ele tem meios de acessar os dados para
+  > manutenção. Ele se compromete a não usar esse acesso para ler conteúdo que
+  > você não compartilhou.
+
+  O que muda se a data e a versão forem trocadas: `PRIVACY_VERSION` em
+  `lib/portal.ts` (hoje `2026-11-14`) e a linha "Versão de 14 de novembro de
+  2026" da página mudam juntas. Cada paciente cujo `users.privacy_version` for
+  diferente passa a ver, ao entrar, o aviso de que a privacidade mudou
+  (`privacyNoticePending`), e a ciência atualiza o campo. Sem trocar a versão, o
+  texto muda para quem lê a página, mas quem aceitou antes não é avisado. Como a
+  mudança só aumenta a proteção, as duas formas são defensáveis; decisão do Matt.
+- **Não publicado e sem passo remoto.**
+
 #### 11/12/2026 — Mac, Claude Code: criptografia dos registros, etapa 1 (não publicada)
 
 - Pedido do Matt (repassado pela sessão da proposta visual): etapa 1 da
@@ -898,6 +1050,10 @@ a 13/11 estão no arquivo de histórico.
 
 - **Criptografia dos registros, etapa 1** (11/12/2026): publicada no mesmo dia
   com o aceite do Matt ("Aceito, publica"). Ver o registro de 11/12.
+- **Criptografia, etapa 2** (11/12/2026): só no código, na branch
+  `tarefa/mac-criptografia-registros-20261211`. Migração 0009, conversão e
+  publicação dependem do "sim" do Matt, um passo de cada vez, na ordem do
+  registro de 11/12 ("Passos remotos").
 
 Fora isso, nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
 - página inicial mais enxuta: `main` `b8d214d` (cópia da main: 190 passaram,
