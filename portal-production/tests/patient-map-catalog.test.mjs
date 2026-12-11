@@ -171,10 +171,15 @@ test("mantém a estrutura editorial integral auditada da planilha", () => {
     .update(JSON.stringify(removeOrderingMetadata(PATIENT_MAP_CATALOG.maps)))
     .digest("hex");
 
+  // 11/12/2026: dois travessões viraram "? E" em duas perguntas (Energia e
+  // descanso; Ritmo e organização). Só pontuação, mesmo sentido: as respostas
+  // já salvas continuam valendo para o texto, então a contentVersion ficou.
+  // Trocar a versão esconderia as respostas salvas de todos os pacientes.
+  // Mudança de sentido continua exigindo nova contentVersion e migração.
   assert.equal(
     editorialDigest,
-    "bc87892a86b517735a501ca420b52871af147741773b5f5d696d0115941c4ca2",
-    "qualquer mudança editorial exige revisão e nova contentVersion",
+    "318967c7ccd2ac5661a51aac88143c3b3ccce78ea993c4fb989e5ed023a3ec6e",
+    "mudança de sentido exige revisão e nova contentVersion; só pontuação pode manter a versão, registrada aqui",
   );
 
   assert.equal(

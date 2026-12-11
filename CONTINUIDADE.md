@@ -57,10 +57,12 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - Tratar por "Matt". Linguagem simples e direta: ele é psicólogo, não programador.
   Fazer o que as permissões permitem em vez de devolver tarefas; perguntar só o
   indispensável. Dizer sempre o que foi alterado, testado, enviado e publicado.
-- **Textos podem mudar, com base** (07/12/2026): o Matt autoriza melhorar os
-  textos dos três sites, inclusive os clínicos, desde que com fundamento
-  verificado e referências. Nas palavras dele: "nunca te limitei... só não quero
-  que você escreva qualquer coisa".
+- **Textos podem mudar, com base** (07/12/2026, reforçado em 11/12/2026): o Matt
+  autoriza, de forma permanente, arrumar qualquer conteúdo dos três sites,
+  inclusive o clínico. Condição: base científica, de preferência da psicologia,
+  com referência bibliográfica guardada. Nas palavras dele: "te dei autorização
+  pra isso antes e sempre vou dar". Ajuste só de pontuação não precisa de fonte.
+  A publicação continua precisando do "sim" dele para cada lote.
 - **Referência visual: a Área do paciente** (07/12/2026). O Matt gosta da "vibe"
   dela e quer personalidade com funcionalidade, lembrando que há pacientes de
   todos os tipos. Na prática:
@@ -187,11 +189,25 @@ a 13/11 estão no arquivo de histórico.
     consultar quando quiser" (troca de hoje) se repetiam. A frase virou
     "Ferramentas para o dia a dia e textos sobre temas da terapia."
     (`app/PatientResources.tsx`). Precisa de nova publicação da Área.
-  - Mapa: duas perguntas têm travessão ("O que realmente recupera você — e o
-    que parece descanso...", "Que tipo de estrutura facilita sua vida — e o
-    que começa a apertar demais?"). Não mudou: o catálogo é conferido contra a
-    planilha revisada (`tests/patient-map-catalog.test.mjs`) e qualquer
-    mudança exige nova `contentVersion`. Decisão do Matt, se quiser.
+  - Mapa: duas perguntas tinham travessão. Com a autorização do Matt ("pode
+    arrumar o conteúdo que precisar"), viraram "O que realmente recupera você?
+    E o que parece descanso, mas não ajuda?" e "Que tipo de estrutura facilita
+    sua vida? E o que começa a apertar demais?" (`content/patient-map-catalog.ts`,
+    campos `question` e `heading`). A `contentVersion` ficou
+    (`mapa-pessoal-refinado-ouro-v1`): o servidor só lê rascunhos da versão
+    atual, então trocá-la esconderia as respostas salvas de todos os pacientes.
+    Como é só pontuação, com o mesmo sentido, o resumo conferido em
+    `tests/patient-map-catalog.test.mjs` foi atualizado e a regra ficou
+    escrita ali: mudança de sentido continua exigindo versão nova e migração.
+  - Ferramentas: "O que mudou — ou não mudou — enquanto você respirava desse
+    jeito?" virou "O que mudou, ou não mudou, enquanto você respirava desse
+    jeito?" (`content/patient-tools-catalog.ts`).
+  - Busca de vícios de texto nos conteúdos longos da Área (leituras, mapa,
+    ferramentas): só usos legítimos ("dupla jornada", "no seu ritmo" na
+    respiração, "essencial" no sentido literal). Nada mais a trocar.
+  - Área com tudo isso: `pnpm lint` ok, `pnpm test` 336/336, integração isolada
+    ok (318 checagens, 9 migrações), ensaio de recuperação ok (15 tabelas),
+    `build:worker` ok.
   - Testes: raiz 222 passaram, 0 falharam, 66 pulados; Área `pnpm lint` ok e
     `pnpm test` 336/336.
 
@@ -811,8 +827,8 @@ a 13/11 estão no arquivo de histórico.
 ### Preparado, mas NÃO publicado
 
 Desde 11/12/2026, aguardando o aceite do Matt: página inicial mais enxuta
-(`index.html`) e, na Área, a frase de Recursos sem repetição
-(`app/PatientResources.tsx`, precisa do procedimento da seção 9). As famílias de emoções e os textos revisados de 11/12/2026 foram
+(`index.html`) e, na Área, a frase de Recursos sem repetição e três perguntas
+sem travessão (mapa e ferramentas; precisa do procedimento da seção 9). As famílias de emoções e os textos revisados de 11/12/2026 foram
 publicados nesse dia (Guia, site e Área; ver o registro de 11/12).
 
 Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:

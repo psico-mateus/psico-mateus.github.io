@@ -156,9 +156,9 @@ export const PATIENT_MAP_CATALOG = {
           "order": 1,
           "active": true,
           "localId": "01",
-          "heading": "ENERGIA E DESCANSO  —  O que realmente recupera você — e o que parece descanso, mas não ajuda?",
+          "heading": "ENERGIA E DESCANSO  —  O que realmente recupera você? E o que parece descanso, mas não ajuda?",
           "title": "ENERGIA E DESCANSO",
-          "question": "O que realmente recupera você — e o que parece descanso, mas não ajuda?",
+          "question": "O que realmente recupera você? E o que parece descanso, mas não ajuda?",
           "items": [
             {
               "id": "meu-jeito.01.1",
@@ -215,9 +215,9 @@ export const PATIENT_MAP_CATALOG = {
           "order": 2,
           "active": true,
           "localId": "02",
-          "heading": "RITMO E ORGANIZAÇÃO  —  Que tipo de estrutura facilita sua vida — e o que começa a apertar demais?",
+          "heading": "RITMO E ORGANIZAÇÃO  —  Que tipo de estrutura facilita sua vida? E o que começa a apertar demais?",
           "title": "RITMO E ORGANIZAÇÃO",
-          "question": "Que tipo de estrutura facilita sua vida — e o que começa a apertar demais?",
+          "question": "Que tipo de estrutura facilita sua vida? E o que começa a apertar demais?",
           "items": [
             {
               "id": "meu-jeito.02.1",

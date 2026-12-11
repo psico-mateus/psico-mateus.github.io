@@ -105,7 +105,7 @@ export const patientTools = [
       "Pare se sentir tontura, falta de ar, dor, formigamento ou piora do desconforto.",
     safetyNote:
       "Não force a respiração. Sintomas físicos importantes não devem ser presumidos como ansiedade; procure avaliação adequada quando necessário.",
-    recordPrompt: "O que mudou — ou não mudou — enquanto você respirava desse jeito?",
+    recordPrompt: "O que mudou, ou não mudou, enquanto você respirava desse jeito?",
     referenceIds: ["nhs-breathing"],
   },
   {
