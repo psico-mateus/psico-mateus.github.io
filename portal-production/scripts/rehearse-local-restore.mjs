@@ -14,6 +14,7 @@ const migrationNames = [
   "0006_entry_thought_reviews.sql",
   "0007_professional_mfa_recovery.sql",
   "0008_patient_notices.sql",
+  "0009_record_cipher_limits.sql",
 ];
 const tableNames = [
   "users",
@@ -267,16 +268,34 @@ try {
     insertSyntheticThoughtReview(source);
     const preserved = source.prepare("SELECT * FROM users ORDER BY id").all().map((row) => ({ ...row }));
     const recordsBefore = source.prepare("SELECT * FROM entries ORDER BY id").all();
-    await applyMigrations(source, migrationNames.slice(7));
+    await applyMigrations(source, migrationNames.slice(7, 9));
+    source.exec(`
+      INSERT INTO patient_notices (id, patient_id, therapist_id, title, body, created_at)
+      VALUES ('notice_synthetic', 'patient_synthetic', 'therapist_synthetic',
+        'Aviso sintético', 'Conteúdo neutro do ensaio.', '2026-01-03T10:00:00.000Z');
+    `);
+    // 0009 reconstrói quatro tabelas só para alargar os CHECK: nenhuma linha
+    // pode mudar, e a data do registro não pode ser tocada pelos gatilhos.
+    const rebuiltTables = ["entry_thought_reviews", "patient_map_draft_fields", "patient_map_shares", "patient_notices"];
+    const rebuiltBefore = Object.fromEntries(rebuiltTables.map((table) =>
+      [table, source.prepare(`SELECT * FROM ${table} ORDER BY 1, 2, 3, 4`).all()]));
+    const entriesBeforeRebuild = source.prepare("SELECT * FROM entries ORDER BY id").all();
+    await applyMigration(source, migrationNames[9]);
+    for (const table of rebuiltTables) {
+      assert.deepEqual(source.prepare(`SELECT * FROM ${table} ORDER BY 1, 2, 3, 4`).all(), rebuiltBefore[table],
+        `a migração 0009 preserva todas as linhas de ${table}`);
+    }
+    assert.deepEqual(source.prepare("SELECT * FROM entries ORDER BY id").all(), entriesBeforeRebuild,
+      "a migração 0009 não mexe em entries.updated_at");
+    assert.equal(source.prepare("SELECT COUNT(*) AS total FROM sqlite_schema WHERE type = 'trigger' AND tbl_name = 'entry_thought_reviews'").get().total, 3,
+      "os três gatilhos das revisões continuam existindo");
+    assert.deepEqual(source.prepare("PRAGMA foreign_key_check").all(), []);
     assert.deepEqual(source.prepare("SELECT * FROM users ORDER BY id").all()
       .map(({ mfa_recovery_set_id, ...user }) => { assert.equal(mfa_recovery_set_id, null); return user; }), preserved,
     "as novas migrações preservam contas e credenciais existentes");
     assert.deepEqual(source.prepare("SELECT * FROM entries ORDER BY id").all(), recordsBefore,
       "as novas migrações preservam registros existentes");
     source.exec(`
-      INSERT INTO patient_notices (id, patient_id, therapist_id, title, body, created_at)
-      VALUES ('notice_synthetic', 'patient_synthetic', 'therapist_synthetic',
-        'Aviso sintético', 'Conteúdo neutro do ensaio.', '2026-01-03T10:00:00.000Z');
       INSERT INTO professional_mfa_recovery_codes (id, user_id, set_id, position, code_hash, created_at)
       VALUES ('mfa_synthetic', 'therapist_synthetic', 'set_synthetic', 1,
         'hash-synthetic-only-not-real', '2026-01-03T10:00:00.000Z');

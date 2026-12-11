@@ -70,7 +70,7 @@ export const patientNotices = sqliteTable(
     uniqueIndex("patient_notices_request_idx").on(table.therapistId, table.patientId, table.clientRequestId),
     index("patient_notices_patient_created_idx").on(table.patientId, table.deletedAt, table.createdAt, table.id),
     index("patient_notices_therapist_patient_created_idx").on(table.therapistId, table.patientId, table.createdAt),
-    check("patient_notices_content_check", sql`(${table.deletedAt} IS NULL AND length(${table.title}) BETWEEN 1 AND 100 AND length(${table.body}) BETWEEN 1 AND 2000) OR (${table.deletedAt} IS NOT NULL AND ${table.title} = '' AND ${table.body} = '')`),
+    check("patient_notices_content_check", sql`(${table.deletedAt} IS NULL AND length(${table.title}) BETWEEN 1 AND 1024 AND length(${table.body}) BETWEEN 1 AND 8192) OR (${table.deletedAt} IS NOT NULL AND ${table.title} = '' AND ${table.body} = '')`),
     check("patient_notices_request_id_check", sql`${table.clientRequestId} IS NULL OR length(${table.clientRequestId}) BETWEEN 16 AND 80`),
   ],
 );
@@ -141,23 +141,23 @@ export const entryThoughtReviews = sqliteTable(
   (table) => [
     check(
       "entry_thought_reviews_source_thought_check",
-      sql`length(${table.sourceThought}) BETWEEN 1 AND 1500`,
+      sql`length(${table.sourceThought}) BETWEEN 1 AND 8192`,
     ),
     check(
       "entry_thought_reviews_supporting_context_check",
-      sql`length(${table.supportingContext}) <= 1500`,
+      sql`length(${table.supportingContext}) <= 8192`,
     ),
     check(
       "entry_thought_reviews_missing_context_check",
-      sql`length(${table.missingContext}) <= 1500`,
+      sql`length(${table.missingContext}) <= 8192`,
     ),
     check(
       "entry_thought_reviews_alternative_view_check",
-      sql`length(${table.alternativeView}) <= 1500`,
+      sql`length(${table.alternativeView}) <= 8192`,
     ),
     check(
       "entry_thought_reviews_current_view_check",
-      sql`length(${table.currentView}) <= 1500`,
+      sql`length(${table.currentView}) <= 8192`,
     ),
     check("entry_thought_reviews_revision_check", sql`${table.revision} >= 1`),
   ],
@@ -220,7 +220,7 @@ export const patientMapDraftFields = sqliteTable(
     check("patient_map_draft_generation_check", sql`${table.generation} >= 1`),
     check(
       "patient_map_draft_value_check",
-      sql`${table.value} IS NULL OR length(${table.value}) <= 4096`,
+      sql`${table.value} IS NULL OR length(${table.value}) <= 8192`,
     ),
     check("patient_map_draft_revision_check", sql`${table.revision} >= 0`),
     check(
@@ -276,7 +276,7 @@ export const patientMapShares = sqliteTable(
     ),
     check(
       "patient_map_shares_snapshot_check",
-      sql`length(${table.snapshot}) BETWEEN 2 AND 65536`,
+      sql`length(${table.snapshot}) BETWEEN 2 AND 131072`,
     ),
   ],
 );

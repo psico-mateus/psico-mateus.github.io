@@ -201,7 +201,7 @@ test("SQLite discovery is confined to the fresh D1 directory and rejects symboli
 
 test("all versioned migrations work in a new isolated SQLite and state summaries omit row values", async t => {
   const f = await fixture(t);
-  assert.equal(await applyLocalMigrations(f.root, f.path, migrationsDirectory), 9);
+  assert.equal(await applyLocalMigrations(f.root, f.path, migrationsDirectory), 10);
   const database = new DatabaseSync(f.path);
   try {
     assert.ok(database.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'patient_notices'").get());
@@ -221,7 +221,7 @@ test("compatibility bootstrap is skipped only when every legacy migration object
       database.exec(await readFile(new URL(`../drizzle/${name}`, import.meta.url), "utf8"));
     }
   } finally { database.close(); }
-  assert.equal(await applyLocalMigrations(f.root, f.path, migrationsDirectory), 9);
+  assert.equal(await applyLocalMigrations(f.root, f.path, migrationsDirectory), 10);
 });
 
 test("actual runtime bootstrap accepts only the two equivalent inline UNIQUE autoindexes", async t => {
@@ -237,7 +237,7 @@ test("actual runtime bootstrap accepts only the two equivalent inline UNIQUE aut
         .get(table));
     }
   } finally { database.close(); }
-  assert.equal(await applyLocalMigrations(f.root, f.path, migrationsDirectory), 9);
+  assert.equal(await applyLocalMigrations(f.root, f.path, migrationsDirectory), 10);
 });
 
 test("inline UNIQUE compatibility fails closed for absent, different, partial, or non-inline constraints", async t => {
