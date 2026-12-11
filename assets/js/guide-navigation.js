@@ -4,6 +4,100 @@
   const PDF_PATH = "/assets/downloads/Guia_Pratico_para_Reconhecer_Emocoes.pdf";
   const PORTAL_PATH = "https://area-do-paciente.psico-mateus.workers.dev";
 
+  // Famílias de emoções (11/12/2026). A cor de cada cartão passa a dizer a que
+  // família a emoção pertence, em vez de seguir a ordem da lista. Base:
+  // Shaver, Schwartz, Kirson e O'Connor (1987), hierarquia de protótipos
+  // (medo, raiva, tristeza, alegria/amor, surpresa); Tracy e Robins (2004),
+  // emoções autoconscientes (vergonha, culpa, orgulho) como grupo próprio.
+  const EMOTION_FAMILIES = [
+    ["alerta", "Alerta e ameaça", ["Ansiedade", "Medo", "Insegurança", "Surpresa"]],
+    ["limite", "Raiva e limites", ["Raiva", "Frustração", "Nojo", "Ciúme", "Inveja"]],
+    ["perda", "Tristeza e perda", ["Tristeza", "Decepção", "Solidão", "Rejeição", "Desânimo", "Mágoa", "Saudade"]],
+    ["autoavaliacao", "Autoavaliação", ["Vergonha", "Culpa", "Orgulho"]],
+    ["vinculo", "Alegria e vínculo", ["Alegria", "Alívio", "Esperança", "Amor", "Gratidão", "Empatia"]],
+  ];
+  const familyOfEmotion = new Map(
+    EMOTION_FAMILIES.flatMap(([id, , emotions]) => emotions.map((emotion) => [emotion, id])),
+  );
+  const familyName = new Map(EMOTION_FAMILIES.map(([id, name]) => [id, name]));
+
+  // Textos revisados em 11/12/2026: soavam escritos por IA ("isto, não aquilo",
+  // "com mais consciência", "genuíno"). O Guia é compilado sem fonte neste
+  // repositório, então a troca acontece na tela, só quando o texto antigo aparece.
+  const REVISED_TEXTS = new Map([
+    ["A diferença costuma aparecer no foco, não só na intensidade.", "O que muda entre elas costuma ser o foco."],
+    ["Um mapa para a conversa, não uma prova.", "Um mapa para levar à conversa."],
+    [
+      "Este guia é um recurso de apoio, não um teste ou instrumento diagnóstico. Use as páginas como hipóteses de compreensão, não para provar o que você deveria sentir. Sinais físicos também podem ter outras causas. Conteúdo revisado em novembro de 2026.",
+      "Este guia é um recurso de apoio e não serve como teste nem como instrumento diagnóstico. Leia o que encontrar aqui como hipóteses para compreender o que sente. Ele não diz o que você deveria sentir. Sinais físicos também podem ter outras causas. Conteúdo revisado em dezembro de 2026.",
+    ],
+    [
+      "Comece pelo que está mais fácil de observar. O nome só precisa ajudar você a compreender melhor o momento e escolher o próximo passo com mais consciência.",
+      "Comece pelo que está mais fácil de observar. O nome serve para ajudar você a entender o momento e decidir o próximo passo.",
+    ],
+    [
+      "Envolve vínculo, cuidado, interesse genuíno e proximidade sem apagar a individualidade.",
+      "Envolve vínculo, cuidado, interesse pelo outro e proximidade, sem apagar a individualidade de cada um.",
+    ],
+    ["Uma hipótese para levar à conversa, não uma conclusão definitiva.", "Uma hipótese para levar à conversa e rever com o tempo."],
+    ["Não é um checklist", "Poucos sinais bastam"],
+  ]);
+
+  const reviseGuideTexts = () => {
+    document.querySelectorAll("main h2, main p, main small, main strong, .emotion-modal p").forEach((element) => {
+      if (element.childElementCount) return;
+      const revised = REVISED_TEXTS.get(element.textContent);
+      if (revised) element.textContent = revised;
+    });
+  };
+
+  const markEmotionFamilies = () => {
+    document.querySelectorAll(".emotion-card").forEach((card) => {
+      const family = familyOfEmotion.get(card.querySelector(".card-content strong")?.textContent.trim());
+      if (family && card.dataset.familia !== family) card.dataset.familia = family;
+    });
+
+    const modalAccent = document.querySelector(".emotion-modal .modal-accent");
+    const modalTitle = document.getElementById("emotion-modal-title");
+    const family = familyOfEmotion.get(modalTitle?.textContent.trim());
+    if (modalAccent && family) {
+      if (modalAccent.dataset.familia !== family) modalAccent.dataset.familia = family;
+      let label = modalAccent.parentElement.querySelector(".guide-family-label");
+      if (!label) {
+        label = document.createElement("p");
+        label.className = "guide-family-label";
+        modalAccent.insertAdjacentElement("afterend", label);
+      }
+      const text = `Família: ${familyName.get(family).toLowerCase()}`;
+      if (label.textContent !== text) label.textContent = text;
+      if (label.dataset.familia !== family) label.dataset.familia = family;
+    }
+
+    // A legenda fica logo acima dos cartões, longe das bolinhas dos filtros,
+    // que usam cores parecidas com outro sentido (o caminho escolhido).
+    let legend = document.querySelector(".guide-families");
+    if (!legend) {
+      legend = document.createElement("div");
+      legend.className = "guide-families";
+      const title = document.createElement("p");
+      title.id = "guide-families-title";
+      title.textContent = "Cores por família:";
+      const list = document.createElement("ul");
+      list.setAttribute("aria-labelledby", title.id);
+      EMOTION_FAMILIES.forEach(([id, name]) => {
+        const item = document.createElement("li");
+        item.dataset.familia = id;
+        item.textContent = name;
+        list.append(item);
+      });
+      legend.append(title, list);
+    }
+    const grid = document.querySelector("main .emotion-grid");
+    if (grid && legend.nextElementSibling !== grid) grid.before(legend);
+    const hidden = !grid?.querySelector(".emotion-card");
+    if (legend.hidden !== hidden) legend.hidden = hidden;
+  };
+
   const hashTarget = (hash) => {
     if (!hash || hash === "#") return document.documentElement;
 
@@ -241,6 +335,8 @@
     ensureMobileSectionNavigation(header);
     ensureNavigationGeometry(header);
     ensureComparisonToggle();
+    reviseGuideTexts();
+    markEmotionFamilies();
 
     if (main) {
       main.setAttribute("aria-label", "Conteúdo principal do Guia de Emoções");
