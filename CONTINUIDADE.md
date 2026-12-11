@@ -173,6 +173,27 @@ a 13/11 estão no arquivo de histórico.
   atualizado. axe 0 em WebKit e Chromium, 390 e 1366; âncoras `#guia` e
   `#espaco` existem; 0 rolagem lateral; 0 erro.
 - Ainda não publicado: aguarda o aceite do Matt.
+- Revisão pedida pelo Matt ("revise tudo"), antes de publicar:
+  - Página inicial: tinha sumido "sem dar dados pessoais" do Guia; voltou
+    ("Você não precisa ser meu paciente, criar conta nem dar dados pessoais.").
+    Links do topo levam a `#guia` e `#espaco`; ordem do teclado certa no
+    Chromium (o WebKit pula links no Tab por padrão); PDF responde 200.
+  - Guia (com famílias): em WebKit e Chromium, 390 px, os cinco filtros, o
+    atalho "Corpo", a busca, quatro detalhes, "Usar na exploração guiada" e a
+    exploração até o resumo funcionam, com 0 erro. O mesmo fluxo foi comparado
+    com a versão de antes de hoje (`3e140dc`): igual.
+  - Área, telas com API simulada (WebKit): recursos 13/13 e mapa 38/38. Achado:
+    em Recursos, o selo "Para consultar quando precisar" e a frase "textos para
+    consultar quando quiser" (troca de hoje) se repetiam. A frase virou
+    "Ferramentas para o dia a dia e textos sobre temas da terapia."
+    (`app/PatientResources.tsx`). Precisa de nova publicação da Área.
+  - Mapa: duas perguntas têm travessão ("O que realmente recupera você — e o
+    que parece descanso...", "Que tipo de estrutura facilita sua vida — e o
+    que começa a apertar demais?"). Não mudou: o catálogo é conferido contra a
+    planilha revisada (`tests/patient-map-catalog.test.mjs`) e qualquer
+    mudança exige nova `contentVersion`. Decisão do Matt, se quiser.
+  - Testes: raiz 222 passaram, 0 falharam, 66 pulados; Área `pnpm lint` ok e
+    `pnpm test` 336/336.
 
 #### 11/12/2026 — Mac, Claude Code: famílias de emoções e textos que soavam IA
 
@@ -789,8 +810,9 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Desde 11/12/2026: página inicial mais enxuta (`index.html`), aguardando o
-aceite do Matt. As famílias de emoções e os textos revisados de 11/12/2026 foram
+Desde 11/12/2026, aguardando o aceite do Matt: página inicial mais enxuta
+(`index.html`) e, na Área, a frase de Recursos sem repetição
+(`app/PatientResources.tsx`, precisa do procedimento da seção 9). As famílias de emoções e os textos revisados de 11/12/2026 foram
 publicados nesse dia (Guia, site e Área; ver o registro de 11/12).
 
 Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:

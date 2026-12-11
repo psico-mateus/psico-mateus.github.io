@@ -36,7 +36,7 @@ test("site principal mantém textos, contatos e marcadores consistentes", async 
     .toBeVisible();
   // Cada recurso é explicado uma vez, no seu cartão (sem o seletor que repetia tudo).
   await expect(page.locator(".resource-chooser")).toHaveCount(0);
-  await expect(page.getByText(/O que você escreve fica só no seu\s+aparelho/i))
+  await expect(page.getByText(/O que você\s+escreve fica só no seu\s+aparelho/i))
     .toBeVisible();
   await expect(page.getByText("Eu não vejo o conteúdo enquanto o registro estiver privado.")).toBeVisible();
   await expect(

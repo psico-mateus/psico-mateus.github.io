@@ -69,7 +69,7 @@ export function PatientResources({
         <p className="eyebrow">PARA CONSULTAR QUANDO PRECISAR</p>
         <h1 id="patient-resources-title" tabIndex={-1}>Recursos</h1>
         <p className="patient-module-lead">
-          Ferramentas para o dia a dia e textos para consultar quando quiser.
+          Ferramentas para o dia a dia e textos sobre temas da terapia.
         </p>
         <p className="patient-module-privacy">
           <span aria-hidden="true" />
