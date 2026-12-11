@@ -375,6 +375,16 @@ a 13/11 estão no arquivo de histórico.
   - Retorno de código, se preciso: voltar às versões anteriores acima deixa os
     registros gravados com `enc:v1:` aparecendo como texto embaralhado até a
     versão nova voltar. Nada se perde.
+- **Conferido no ar em 11/12/2026**, com a aprovação do Matt ("Pode rodar"):
+  pela sessão da proposta visual, uma única consulta só de leitura no D1 remoto
+  (`psico-mateus-registros`, `--config wrangler.legacy.jsonc`). Ela devolveu só
+  contagens, sem texto e sem IDs, comparadas com a publicação
+  (2026-12-11T20:28:49Z):
+  - registros criados depois: 1, e todos cifrados (título começando por
+    `enc:v1:`). É o registro que o Matt fez com a conta de teste dele;
+  - registros antigos alterados depois: 0.
+
+  Conclusão: no ar, a gravação cifra. Nenhuma outra consulta remota foi feita.
 
 #### 11/12/2026 — Mac, Claude Code: página inicial mais enxuta
 
