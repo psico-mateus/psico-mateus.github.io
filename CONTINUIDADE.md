@@ -201,6 +201,28 @@ a 13/11 estão no arquivo de histórico.
   primeiro). Depois de publicado, a mudança não tem volta simples: um retorno
   de código para a versão anterior deixaria os registros gravados com `enc:v1:`
   aparecendo como texto embaralhado até a versão nova voltar. Nada se perde.
+- **Publicado em 11/12/2026** com o aceite do Matt ("Aceito, publica"), pela
+  sessão da proposta visual, a partir de `da1855e`:
+  - antes: conferência do código (todas as leituras de texto de `entries` passam
+    por `decryptEntryRows`: lista do paciente, duas listas do profissional e
+    exportação; as outras consultas só contam ou checam acesso); `pnpm lint` ok,
+    `pnpm test` 344/344 e integração isolada ok (327) rodados de novo;
+  - versões anteriores: `registros` `6fd3721e-e070-4517-85fd-d14268789d75`,
+    `area-do-paciente` `f16e395e-59e0-4c63-824f-433bba7492a0`;
+  - `build:worker` ok (a rotina com `portal-records:v1:` está no bundle);
+    snapshot fora do checkout igual ao `dist`, 0 links, 0 arquivos proibidos;
+    ensaios dos dois ok (D1 `psico-mateus-registros`, modos `local`/`proxy`,
+    `LEGACY_PORTAL` = `registros`);
+  - legado primeiro: `registros` nova `73b31eb0-1e64-4948-b9c6-68133a0500cb`;
+    depois `area-do-paciente` nova `7bbcbb3d-aec1-4569-a895-a787cc2128e7`;
+  - nos dois: `/`, `/privacidade`, `/sw.js` e `/api/portal/session` 200, sessão
+    anônima `{"user":null}` com `no-store`; `test:smoke-public` ok;
+  - sem migração, segredo ou mudança no banco. Não foi gravado registro de teste
+    em produção (exigiria conta real): a cifra no ar só aparece quando um
+    paciente salvar ou editar um registro.
+  - Retorno de código, se preciso: voltar às versões anteriores acima deixa os
+    registros gravados com `enc:v1:` aparecendo como texto embaralhado até a
+    versão nova voltar. Nada se perde.
 
 #### 11/12/2026 — Mac, Claude Code: página inicial mais enxuta
 
@@ -874,9 +896,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-- **Criptografia dos registros, etapa 1** (11/12/2026): na branch
-  `tarefa/mac-criptografia-registros-20261211`, enviada à branch de trabalho.
-  Aguarda o "sim" do Matt. Ver o registro de 11/12.
+- **Criptografia dos registros, etapa 1** (11/12/2026): publicada no mesmo dia
+  com o aceite do Matt ("Aceito, publica"). Ver o registro de 11/12.
 
 Fora isso, nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
 - página inicial mais enxuta: `main` `b8d214d` (cópia da main: 190 passaram,
