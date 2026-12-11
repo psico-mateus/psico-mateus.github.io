@@ -154,6 +154,54 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 11/12/2026 — Mac, Claude Code: criptografia dos registros, etapa 1 (não publicada)
+
+- Pedido do Matt (repassado pela sessão da proposta visual): etapa 1 da
+  prioridade 2 de `docs/plano-revisao-2026-11.md`. Branch
+  `tarefa/mac-criptografia-registros-20261211`, em worktree própria.
+- `lib/record-crypto.ts`: AES-GCM, formato `enc:v1:` + IV + `.` + cifra
+  (base64url). Chave derivada do `APP_SECRET` existente com rótulo próprio
+  (`portal-records:v1:`), diferente da usada no segredo do autenticador. Cada
+  valor fica preso ao registro e ao campo: uma cifra copiada para outro registro
+  não abre. Sem segredo novo e sem mudança no Cloudflare.
+- Gravação cifrada (POST e PATCH de `/entries`): título, aconteceu, corpo,
+  pensamentos, vontade, emoção e mensagem. Campo vazio continua vazio.
+  Intensidade, datas e compartilhamento continuam legíveis.
+- Leitura dos dois formatos: lista do paciente, as duas listas do profissional
+  e a exportação. Texto sem o prefixo é registro antigo e passa direto. Nada do
+  que já está no banco foi convertido.
+- Registro que não abre vira um aviso só naquele item ("Registro que não pôde
+  ser aberto... Ele não foi apagado"), sem derrubar a lista. A edição dele é
+  recusada (409), para não apagar o original. Nada vai para log: nem texto, nem
+  cifra, nem chave.
+- `entries` não tem CHECK de tamanho (`drizzle/0000`, `db/runtime.ts` e as
+  migrações seguintes conferidas): não precisou de migração. Revisões, Meu mapa,
+  cópias do mapa e avisos têm CHECK e ficaram para a etapa 2 (plano em
+  `docs/plano-revisao-2026-11.md`).
+- **Atenção permanente:** se o `APP_SECRET` de produção for trocado ou perdido,
+  os registros cifrados ficam ilegíveis. Nenhum procedimento do projeto prevê
+  trocá-lo; `docs/recuperacao-acesso-profissional.md` já manda não trocar e
+  guardar uma cópia offline segura. Isso agora vale também para os registros.
+- Busca e filtros do histórico rodam no aparelho, depois de decifrar; não há
+  `LIKE` nem `length()` sobre esses campos no servidor.
+- Testes, primeiro falhando: `tests/record-crypto.test.mjs` (8: ida e volta,
+  prefixo, IV novo, texto antigo, adulteração/contexto/segredo, acentos e
+  emoji, chave diferente da do autenticador, aviso por item). Integração:
+  linha gravada com `enc:v1:` e sem o texto, registro antigo legível na lista e
+  na exportação, edição de antigo passa a cifrar, registro corrompido com aviso
+  e protegido contra sobrescrita, auditoria sem texto. Dois testes que leem o
+  código-fonte foram ajustados às funções novas, sem mudar o que conferem.
+- Resultados: `pnpm lint` ok; `pnpm test` **344/344**; integração isolada ok
+  (**327** verificações, 9 migrações, restart e relogin preservados);
+  `test:restore-local` ok (15 tabelas); `build:worker` ok, sem `.dev.vars`.
+- Não rodado: as telas `PORTAL_*_UI_*` em Chromium e WebKit (usam API simulada
+  e nenhuma tela mudou) e o iPhone. A tela ainda mostra o botão Editar no
+  registro que não abre; o servidor recusa a gravação.
+- **Não publicado.** Publicar exige o "sim" do Matt e segue a seção 9 (legado
+  primeiro). Depois de publicado, a mudança não tem volta simples: um retorno
+  de código para a versão anterior deixaria os registros gravados com `enc:v1:`
+  aparecendo como texto embaralhado até a versão nova voltar. Nada se perde.
+
 #### 11/12/2026 — Mac, Claude Code: página inicial mais enxuta
 
 - Pedido do Matt: enxugar a página inicial (item 8 das pendências, "repetição
@@ -826,7 +874,11 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
+- **Criptografia dos registros, etapa 1** (11/12/2026): na branch
+  `tarefa/mac-criptografia-registros-20261211`, enviada à branch de trabalho.
+  Aguarda o "sim" do Matt. Ver o registro de 11/12.
+
+Fora isso, nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
 - página inicial mais enxuta: `main` `b8d214d` (cópia da main: 190 passaram,
   0 falharam, 65 pulados); Pages montou `b8d214d`;
 - Área (fonte `dcd2abc`): `registros` nova `6fd3721e-e070-4517-85fd-d14268789d75`

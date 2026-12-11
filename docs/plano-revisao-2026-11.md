@@ -57,6 +57,35 @@ Cloudflare ainda consegue decifrar, porque a chave fica lá. É o item de maior
 risco técnico: migração dos dados existentes, ensaio completo local, rollback e
 aprovação específica do Matt para a migração remota. Sem custo.
 
+**Etapa 1 feita em 11/12/2026, sem publicar** (branch
+`tarefa/mac-criptografia-registros-20261211`): os registros novos e editados
+(`entries`: título, aconteceu, corpo, pensamentos, vontade, emoção, mensagem)
+são gravados com `enc:v1:`. Os antigos continuam legíveis. Sem migração. A
+intensidade (0 a 10), as datas e o estado de compartilhamento seguem legíveis.
+
+**Plano da etapa 2** (precisa de um "sim" específico do Matt para cada passo remoto):
+
+1. Migração versionada (`drizzle/0009_...`) que reconstrói as tabelas com
+   CHECK de tamanho, porque o SQLite não altera CHECK no lugar. Hoje o texto
+   cifrado não cabe nelas:
+   - `entry_thought_reviews`: 1.500 por campo (a cifra de 1.500 caracteres
+     acentuados passa de 6.000). Cuidado com os gatilhos de `0006`, que
+     atualizam `entries.updated_at`: recriá-los iguais.
+   - `patient_notices`: título 1–100 e corpo 1–2.000; apagado continua `''`.
+   - `patient_map_draft_fields.value`: até 4.096.
+   - `patient_map_shares.snapshot`: até 65.536 (conferir a maior cópia possível).
+   O limite de quem digita continua no servidor, antes de cifrar
+   (`validateEntry`, `cleanText`), e o CHECK passa a limitar a cifra.
+2. Cifrar ao gravar e decifrar ao ler revisões, rascunho e cópias do Meu mapa
+   e avisos, no mesmo formato `enc:v1:` e com o contexto de cada linha.
+3. Converter o que já existe: um script que lê, cifra e regrava em lotes
+   pequenos, só onde falta o prefixo, sem mudar `updated_at` nem `revision`.
+   Ensaio completo em banco local sintético e em uma cópia restaurada por Time
+   Travel, nunca exportando dados de pacientes. Antes disso, anotar o
+   bookmark do Time Travel para poder voltar.
+4. Depois da conversão: o aviso de privacidade diz hoje que os registros ficam
+   legíveis no banco. Ajustar a redação só com o pedido do Matt.
+
 ## Prioridade 3 — rede de proteção automática
 
 4. **FEITO em 14/11/2026** (`.github/workflows/testes.yml`). Texto original:
