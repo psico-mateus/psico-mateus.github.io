@@ -98,7 +98,7 @@ export function PatientMapThemeBrowser({
       {canResume ? (
         <section className="patient-map-resume" aria-labelledby="patient-map-resume-title">
           <div>
-            <h2 id="patient-map-resume-title">Continuar no seu ritmo</h2>
+            <h2 id="patient-map-resume-title">Você parou aqui</h2>
             <p>{rememberedItem.title}</p>
             <small>{sentenceCase(rememberedSection.title)}</small>
           </div>

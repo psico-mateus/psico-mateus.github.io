@@ -152,6 +152,44 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 11/12/2026 — Mac, Claude Code: famílias de emoções e textos que soavam IA
+
+- Pedido do Matt: "arrume" (revisar textos que soam IA nos três sites e dar
+  sentido às cores das emoções do Guia). Nada foi publicado: aguarda o aceite dele.
+- Guia, cor por família em vez de cor pela ordem da lista
+  (`assets/js/guide-navigation.js` marca `data-familia` em cada cartão e no
+  detalhe; `assets/css/guide-brand.css` dá a cor):
+  - Alerta e ameaça (ameixa): Ansiedade, Medo, Insegurança, Surpresa;
+  - Raiva e limites (rosado): Raiva, Frustração, Nojo, Ciúme, Inveja;
+  - Tristeza e perda (azul): Tristeza, Decepção, Solidão, Rejeição, Desânimo,
+    Mágoa, Saudade;
+  - Autoavaliação (sálvia): Vergonha, Culpa, Orgulho;
+  - Alegria e vínculo (dourado): Alegria, Alívio, Esperança, Amor, Gratidão, Empatia.
+  - Legenda "Cores por família" logo acima dos cartões (some quando a busca não
+    acha nada) e "Família: ..." no detalhe de cada emoção.
+  - Base: Shaver, Schwartz, Kirson e O'Connor (1987), JPSP 52(6):1061-1086;
+    Tracy e Robins (2004), Psychological Inquiry 15(2):103-125. Adaptações a
+    conferir com o Matt: Surpresa e Insegurança em "Alerta"; Saudade em "Perda".
+- Guia, textos trocados na tela pelo mesmo script (o Guia não tem fonte aqui):
+  "A diferença costuma aparecer no foco, não só na intensidade.", "Um mapa para
+  a conversa, não uma prova.", o parágrafo de cuidados (agora "revisado em
+  dezembro de 2026"), "...com mais consciência", "interesse genuíno" (Amor),
+  "...não uma conclusão definitiva" e o princípio "Não é um checklist" (agora
+  "Poucos sinais bastam"). O texto copiado/compartilhado do registro e o PDF
+  continuam como estavam: não dá para mudá-los sem a fonte.
+- Site (`index.html`): "é construído a partir", "A compreensão é construída",
+  "Respostas diretas para as dúvidas", "alinhamento inicial" e "utilizar e-mail".
+- Área: "PARA LER NO SEU TEMPO" (agora "QUANDO QUISER"), "consultar no seu tempo"
+  e "Continuar no seu ritmo" (agora "Você parou aqui"). O título de entrada "Use
+  este espaço no seu tempo" ficou, por ser a versão B escolhida pelo Matt.
+- Versões do Guia: CSS e JS `?v=20261211-familias`, cache `guia-emocoes-scoped-v46`.
+- Testes: raiz `pnpm test` 222 passaram, 0 falharam, 66 pulados (condicionais);
+  Área `pnpm lint` ok e `pnpm test` 336/336. Chromium 390 e 1366: axe 0 na
+  página e no detalhe, 0 rolagem lateral. WebKit 390: a legenda some sem
+  resultado e volta acima dos cartões. Faltam, antes de publicar a Área:
+  integração isolada, ensaio de recuperação e build do Worker.
+- Não verificado: iPhone de verdade.
+
 #### 07/12/2026 — Mac, Claude Code: Área sem travessões que soam IA
 
 - O Matt perguntou se algo nos três sites ainda soava IA. Uma busca automática
@@ -710,7 +748,12 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
+Desde 11/12/2026, aguardando o aceite do Matt (ver o registro de 11/12):
+- Guia: cores por família de emoções e textos revisados;
+- site profissional: cinco frases revisadas;
+- Área: três frases revisadas (precisa do procedimento completo da seção 9).
+
+Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
 - Início B;
 - tela de entrada;
 - setinha em "Como esta área funciona";

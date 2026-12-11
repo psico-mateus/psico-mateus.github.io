@@ -187,8 +187,11 @@ test("visual da Área: o bloco 'O que chamou sua atenção?' continua escuro e l
 
 test("cor com sentido: cada emoção e cada caminho do bloco ganham o brilho da sua cor", async ({ page }) => {
   await openGuide(page);
+  await expect(page.locator(".emotion-card[data-familia]").first()).toBeVisible();
   const result = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll(".emotion-card")].slice(0, 5);
+    // Um representante de cada família: Ansiedade, Raiva, Tristeza, Vergonha, Alegria.
+    const cards = ["alerta", "limite", "perda", "autoavaliacao", "vinculo"].map((family) =>
+      document.querySelector(`.emotion-card[data-familia="${family}"]`));
     const tiles = [...document.querySelectorAll(".cue-grid button")];
     return {
       cards: cards.map((card) => getComputedStyle(card).backgroundImage),
@@ -218,4 +221,55 @@ test("princípios aparecem como quatro cartões, e o número da etapa é dourado
   });
   expect(badge.background).toBe("rgb(121, 90, 35)");
   expect(contrastRatio(badge.background, badge.foreground)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("famílias de emoções: a cor diz a família, com legenda e nome no detalhe", async ({ page }) => {
+  await openGuide(page);
+  await expect(page.locator(".emotion-card[data-familia]").first()).toBeVisible();
+  const families = await page.evaluate(() => {
+    const byName = {};
+    document.querySelectorAll(".emotion-card").forEach((card) => {
+      byName[card.querySelector(".card-content strong").textContent.trim()] = {
+        family: card.dataset.familia,
+        badge: getComputedStyle(card.querySelector(".card-number")).backgroundColor,
+      };
+    });
+    return byName;
+  });
+  const shown = Object.keys(families);
+  for (const name of shown) expect(families[name].family, name).toBeTruthy();
+  expect(families.Tristeza.family).toBe("perda");
+  expect(families.Tristeza.badge).toBe(families.Saudade?.badge ?? families.Tristeza.badge);
+  expect(families.Raiva.family).toBe("limite");
+  expect(families.Raiva.badge).not.toBe(families.Alegria?.badge ?? families.Tristeza.badge);
+  expect(families.Vergonha.family).toBe("autoavaliacao");
+
+  const legend = page.locator(".guide-families li");
+  await expect(legend).toHaveText([
+    "Alerta e ameaça",
+    "Raiva e limites",
+    "Tristeza e perda",
+    "Autoavaliação",
+    "Alegria e vínculo",
+  ]);
+
+  await page.getByRole("button", { name: "Abrir detalhes de Tristeza" }).click();
+  const label = page.locator(".emotion-modal .guide-family-label");
+  await expect(label).toHaveText("Família: tristeza e perda");
+  const contrast = await label.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { foreground: style.color, background: getComputedStyle(element.closest(".emotion-modal")).backgroundColor };
+  });
+  expect(contrastRatio(contrast.background, contrast.foreground)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("textos revisados: sem o formato 'isto, não aquilo' nos títulos", async ({ page }) => {
+  await openGuide(page);
+  await expect(page.getByRole("heading", { name: "O que muda entre elas costuma ser o foco." })).toBeAttached();
+  await expect(page.getByRole("heading", { name: "Um mapa para levar à conversa." })).toBeAttached();
+  await expect(page.locator(".principles strong").first()).toHaveText("Poucos sinais bastam");
+  const body = await page.locator("main").innerText();
+  expect(body).not.toContain("não uma prova");
+  expect(body).not.toContain("com mais consciência");
+  expect(body).not.toContain("interesse genuíno");
 });

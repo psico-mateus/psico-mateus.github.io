@@ -386,7 +386,7 @@ export function PatientEducation({
   return (
     <section className="education-library" aria-labelledby="education-title">
       <header className="education-library-header">
-        <p className="eyebrow">PARA LER NO SEU TEMPO</p>
+        <p className="eyebrow">PARA LER QUANDO QUISER</p>
         <h1 id="education-title" ref={libraryTitleRef} tabIndex={-1}>
           Leitura complementar
         </h1>
