@@ -826,9 +826,17 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Desde 11/12/2026, aguardando o aceite do Matt: página inicial mais enxuta
-(`index.html`) e, na Área, a frase de Recursos sem repetição e três perguntas
-sem travessão (mapa e ferramentas; precisa do procedimento da seção 9). As famílias de emoções e os textos revisados de 11/12/2026 foram
+Nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
+- página inicial mais enxuta: `main` `b8d214d` (cópia da main: 190 passaram,
+  0 falharam, 65 pulados); Pages montou `b8d214d`;
+- Área (fonte `dcd2abc`): `registros` nova `6fd3721e-e070-4517-85fd-d14268789d75`
+  (anterior `bdedf81e-2f87-43dd-84de-89ad4441cdcf`); `area-do-paciente` nova
+  `f16e395e-59e0-4c63-824f-433bba7492a0` (anterior
+  `0d479e1b-c6a6-451c-8d44-ce0ff81ef043`). Snapshot sem links nem arquivos
+  proibidos, ensaios ok, legado primeiro; `/`, `/privacidade`, `/sw.js` 200
+  nos dois; sessão anônima `{"user":null}`; `test:smoke-public` ok. Sem
+  migração, segredo ou mudança no banco. Não conferido ainda na tela publicada
+  (o limite de uso acabou): abrir a Área e a página inicial na próxima sessão. As famílias de emoções e os textos revisados de 11/12/2026 foram
 publicados nesse dia (Guia, site e Área; ver o registro de 11/12).
 
 Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
