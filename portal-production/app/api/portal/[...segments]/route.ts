@@ -20,11 +20,16 @@ import {
 import {
   EntryThoughtReviewConflictError,
   attachThoughtReviews,
+  decryptJoinedThoughtReview,
   deleteEntryThoughtReview,
   entryThoughtReviewSelectColumns,
   patchEntryThoughtReview,
   type EntryThoughtReviewJoinedColumns,
 } from "@/lib/entry-thought-review";
+import {
+  convertLegacyRecords,
+  recordCipherLimitsApplied,
+} from "@/lib/record-conversion";
 import {
   decryptEntryRows,
   encryptEntryFields,
@@ -1376,7 +1381,9 @@ async function recoverAccount(request: Request, input: Input): Promise<Response>
 
 async function readableEntryRows<T extends Record<string, unknown>>(rows: T[]) {
   const { APP_SECRET } = getPortalEnv();
-  return decryptEntryRows(APP_SECRET, rows as Array<T & { id: string }>);
+  const entries = await decryptEntryRows(APP_SECRET, rows as Array<T & { id: string }>);
+  // Revisões vêm na mesma linha (colunas thought_review_*), com cifra própria.
+  return Promise.all(entries.map((row) => decryptJoinedThoughtReview(APP_SECRET, row)));
 }
 
 async function listEntries(session: Awaited<ReturnType<typeof requireSession>>) {
@@ -1634,7 +1641,7 @@ async function listSharedEntriesForPatient(
 }
 
 async function handleGet(request: Request, path: string): Promise<Response> {
-  const { DB, PUBLIC_SITE_URL, GUIDE_URL } = getPortalEnv();
+  const { DB, APP_SECRET, PUBLIC_SITE_URL, GUIDE_URL } = getPortalEnv();
   if (path === "/health") return json({ ok: true, mode: "production" });
   if (path === "/config") {
     const publicSiteUrl =
@@ -1674,7 +1681,7 @@ async function handleGet(request: Request, path: string): Promise<Response> {
   }
   if (path === "/map-draft") {
     const session = await requireSession(request, "patient");
-    return json(await readPatientMapDraft(DB, session.userId));
+    return json(await readPatientMapDraft(DB, session.userId, APP_SECRET));
   }
   if (path === "/map-sharing") {
     const session = await requireSession(request, "patient");
@@ -1710,6 +1717,7 @@ async function handleGet(request: Request, path: string): Promise<Response> {
       DB,
       session.userId,
       professionalMapShares[1],
+      APP_SECRET,
     );
     await audit(
       session.userId,
@@ -1782,9 +1790,9 @@ async function handleGet(request: Request, path: string): Promise<Response> {
         )
           .bind(session.userId)
           .all<PatientExportEntryDatabaseRow>(),
-        readPatientMapDraft(DB, session.userId),
-        listPatientMapShareCopies(DB, session.userId),
-        exportPatientNotices(DB, session.userId),
+        readPatientMapDraft(DB, session.userId, APP_SECRET),
+        listPatientMapShareCopies(DB, session.userId, APP_SECRET),
+        exportPatientNotices(DB, session.userId, APP_SECRET),
       ]);
     if (!account) throw new PortalError(404, "Conta não encontrada.");
     const exportedAt = now();
@@ -1910,6 +1918,47 @@ async function handlePost(request: Request, path: string): Promise<Response> {
     }
     await audit(user.id, "confirm_professional_mfa_transfer", "account");
     return json({ ok: true });
+  }
+  if (path === "/professional/maintenance/record-encryption") {
+    // Conversão única dos textos antigos (etapa 2 da criptografia). Só a
+    // conta profissional, com CSRF e um código novo do autenticador. Devolve
+    // apenas contagens. Pode ser removida depois que "remaining" zerar.
+    const session = await requireSession(request, "therapist");
+    requireCsrf(request, session);
+    await checkReauthenticationRateLimit(session);
+    const user = await DB.prepare("SELECT * FROM users WHERE id = ?")
+      .bind(session.userId)
+      .first<UserRow>();
+    if (!user) throw new PortalError(401, "Faça login para continuar.");
+    if (!user.totp_secret || !user.totp_enabled) {
+      throw new PortalError(400, "O MFA profissional não está configurado.");
+    }
+    const verification = await verifyTotp(
+      await decrypt(APP_SECRET, user.totp_secret),
+      String(input.totp ?? ""),
+      user.last_totp_counter,
+    );
+    if (
+      !verification.valid ||
+      verification.counter === null ||
+      !(await consumeActiveTherapistTotpCounter(user, verification.counter))
+    ) {
+      throw new PortalError(400, "O código do autenticador não confere.");
+    }
+    if (!(await recordCipherLimitsApplied(DB))) {
+      throw new PortalError(
+        409,
+        "A atualização do banco (migração 0009) ainda não foi aplicada. Nada foi alterado.",
+      );
+    }
+    const result = await convertLegacyRecords(DB, APP_SECRET);
+    await audit(user.id, "convert_legacy_records", "maintenance");
+    // Só contagens: nenhum texto, cifra, nome ou identificador de paciente.
+    console.log(JSON.stringify({ event: "record_encryption_conversion", ...result }));
+    return json({
+      ...result,
+      done: Object.values(result.remaining).every((count) => count === 0),
+    });
   }
   const viewedEntry = path.match(
     /^\/professional\/entries\/([A-Za-z0-9_-]+)\/viewed$/u,
@@ -2156,7 +2205,7 @@ async function handlePatch(request: Request, path: string): Promise<Response> {
   if (path === "/map-draft") {
     const session = await requireSession(request, "patient");
     requireCsrf(request, session);
-    const result = await patchPatientMapDraft(DB, session.userId, input);
+    const result = await patchPatientMapDraft(DB, session.userId, input, APP_SECRET);
     return result.ok ? json(result.payload) : json(result.payload, 409);
   }
   const mapSharing = path.match(/^\/map-sharing\/([a-z0-9-]+)$/u);
@@ -2167,7 +2216,7 @@ async function handlePatch(request: Request, path: string): Promise<Response> {
       throw new PortalError(400, "Informe o estado do compartilhamento.");
     }
     if (input.shared) {
-      const share = await sharePatientMap(DB, session.userId, mapSharing[1]);
+      const share = await sharePatientMap(DB, session.userId, mapSharing[1], APP_SECRET);
       await audit(session.userId, "share_patient_map", "patient_map", mapSharing[1]);
       return json({ ok: true, share });
     }
@@ -2240,6 +2289,7 @@ async function handlePatch(request: Request, path: string): Promise<Response> {
       session.userId,
       thoughtReview[1],
       input,
+      APP_SECRET,
     );
     return json({
       thought_review: result.thoughtReview,
@@ -2502,6 +2552,7 @@ async function handleDelete(request: Request, path: string): Promise<Response> {
       session.userId,
       thoughtReview[1],
       input,
+      APP_SECRET,
     );
     return json({
       deleted: true,

@@ -379,6 +379,30 @@ async function overwriteStoredEntryColumn(entryId, column, value) {
   }
 }
 
+// Etapa 2: leitura e escrita direta no banco local sintético, só para
+// conferir o que fica gravado e simular linhas antigas ou cifra quebrada.
+async function readStoredRow(sql, ...params) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(databasePath, { readOnly: true });
+  try {
+    return database.prepare(sql).get(...params);
+  } finally {
+    database.close();
+  }
+}
+
+async function writeStoredRow(sql, ...params) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(databasePath);
+  try {
+    assert.equal(database.prepare(sql).run(...params).changes, 1);
+  } finally {
+    database.close();
+  }
+}
+
+const BROKEN_CIPHER = "enc:v1:AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAA";
+
 async function serializedAccessLogs() {
   const { DatabaseSync } = await import("node:sqlite");
   const database = new DatabaseSync(databasePath, { readOnly: true });
@@ -1296,6 +1320,17 @@ const firstMapAnswer = await api("/map-draft", {
   auth: patientA,
 });
 expectStatus(firstMapAnswer, 200, "primeiro campo do Meu mapa");
+{
+  const storedMapField = await readStoredRow(
+    `SELECT value FROM patient_map_draft_fields
+     WHERE patient_id = ? AND field_type = 'answer' AND field_id = ?`,
+    patientA.user.id,
+    mapItemId,
+  );
+  assert.ok(String(storedMapField.value).startsWith("enc:v1:"), "campo do Meu mapa gravado cifrado");
+  assert.equal(String(storedMapField.value).includes("Observação inteiramente"), false);
+  assert.equal(firstMapAnswer.payload.field.value.note, "Observação inteiramente sintética e privada.");
+}
 assert.equal(firstMapAnswer.payload.field.revision, 1);
 assert.equal(firstMapAnswer.payload.idempotent, false);
 
@@ -1666,6 +1701,58 @@ assert.equal(
   "",
   "as respostas complementares continuam opcionais",
 );
+{
+  const storedReview = await readStoredRow(
+    "SELECT * FROM entry_thought_reviews WHERE entry_id = ?",
+    sharedEntryA,
+  );
+  assert.ok(String(storedReview.source_thought).startsWith("enc:v1:"), "revisão gravada cifrada");
+  assert.equal(String(storedReview.source_thought).includes("Pensamento sint"), false);
+  assert.equal(storedReview.missing_context, "", "campo vazio da revisão continua vazio");
+
+  // Revisão antiga, gravada legível antes da etapa 2, continua aparecendo.
+  await writeStoredRow(
+    "UPDATE entry_thought_reviews SET source_thought = ? WHERE entry_id = ?",
+    "Pensamento antigo sintético legível.",
+    sharedEntryA,
+  );
+  const legacyReviewEntry = (await api("/entries", { auth: patientA })).payload.entries
+    .find((entry) => entry.id === sharedEntryA);
+  assert.equal(legacyReviewEntry.thought_review.source_thought, "Pensamento antigo sintético legível.");
+
+  // Cifra quebrada: a lista abre, a revisão vira aviso e não pode ser sobrescrita.
+  await writeStoredRow(
+    "UPDATE entry_thought_reviews SET supporting_context = ? WHERE entry_id = ?",
+    BROKEN_CIPHER,
+    sharedEntryA,
+  );
+  const brokenReviewList = await api("/entries", { auth: patientA });
+  expectStatus(brokenReviewList, 200, "lista com revisão que não abre");
+  const brokenReviewEntry = brokenReviewList.payload.entries.find((entry) => entry.id === sharedEntryA);
+  assert.equal(brokenReviewEntry.thought_review.content_unavailable, true);
+  assert.equal(JSON.stringify(brokenReviewList.payload).includes("enc:v1:"), false);
+  expectStatus(
+    await api(`/entries/${sharedEntryA}/thought-review`, {
+      method: "PATCH",
+      body: { ...thoughtReviewBody, expected_revision: 1 },
+      auth: patientA,
+    }),
+    409,
+    "revisão que não abre não pode ser sobrescrita",
+  );
+  assert.equal(
+    (await readStoredRow("SELECT supporting_context FROM entry_thought_reviews WHERE entry_id = ?", sharedEntryA))
+      .supporting_context,
+    BROKEN_CIPHER,
+  );
+  // Volta a linha cifrada original para os testes seguintes.
+  await writeStoredRow(
+    `UPDATE entry_thought_reviews SET source_thought = ?, supporting_context = ?, missing_context = ?,
+       alternative_view = ?, current_view = ? WHERE entry_id = ?`,
+    storedReview.source_thought, storedReview.supporting_context, storedReview.missing_context,
+    storedReview.alternative_view, storedReview.current_view, sharedEntryA,
+  );
+}
 
 const entryBeforeCreateConflict = (
   await api("/entries", { auth: patientA })
@@ -2247,6 +2334,100 @@ assert.equal(
   (await api("/map-sharing", { auth: patientA })).payload.shares[0].viewed_at,
   markMapViewed.payload.viewed_at,
 );
+{
+  const sharedAnswers = professionalMapA.payload.shares[0].answers;
+  const storedShare = await readStoredRow(
+    "SELECT snapshot FROM patient_map_shares WHERE patient_id = ? AND map_id = 'meu-jeito'",
+    patientA.user.id,
+  );
+  assert.ok(String(storedShare.snapshot).startsWith("enc:v1:"), "cópia do mapa gravada cifrada");
+  assert.equal(String(storedShare.snapshot).includes("Ainda não sei"), false);
+  assert.equal(JSON.stringify(professionalMapA.payload).includes("enc:v1:"), false);
+
+  // Cópia antiga, gravada legível, continua aparecendo igual para o profissional.
+  const share = professionalMapA.payload.shares[0];
+  await writeStoredRow(
+    "UPDATE patient_map_shares SET snapshot = ? WHERE patient_id = ? AND map_id = 'meu-jeito'",
+    JSON.stringify({
+      content_version: mapContentVersion,
+      map_id: share.map_id,
+      map_title: share.map_title,
+      map_description: share.map_description,
+      answers: sharedAnswers,
+    }),
+    patientA.user.id,
+  );
+  const legacyShareView = await api(`/professional/patients/${patientA.user.id}/map-shares`, { auth: therapist });
+  expectStatus(legacyShareView, 200, "cópia antiga legível do mapa");
+  assert.deepEqual(legacyShareView.payload.shares[0].answers, sharedAnswers);
+
+  // Cópia com cifra quebrada: aparece sem respostas, sem derrubar a lista.
+  await writeStoredRow(
+    "UPDATE patient_map_shares SET snapshot = ? WHERE patient_id = ? AND map_id = 'meu-jeito'",
+    BROKEN_CIPHER,
+    patientA.user.id,
+  );
+  const brokenShareView = await api(`/professional/patients/${patientA.user.id}/map-shares`, { auth: therapist });
+  expectStatus(brokenShareView, 200, "cópia do mapa que não abre");
+  assert.equal(brokenShareView.payload.shares[0].content_unavailable, true);
+  assert.deepEqual(brokenShareView.payload.shares[0].answers, []);
+  const exportWithBrokenShare = await api("/export", { auth: patientA });
+  expectStatus(exportWithBrokenShare, 200, "exportação com cópia que não abre");
+  assert.equal(JSON.stringify(exportWithBrokenShare.payload).includes("enc:v1:"), false);
+
+  // Campo do rascunho: antigo legível continua; cifra quebrada some da tela
+  // e não pode ser sobrescrita.
+  const draftBefore = await api("/map-draft", { auth: patientA });
+  const answerField = draftBefore.payload.fields.find((field) => field.type === "answer" && field.id === mapItemId);
+  const storedAnswer = await readStoredRow(
+    "SELECT value FROM patient_map_draft_fields WHERE patient_id = ? AND field_type = 'answer' AND field_id = ?",
+    patientA.user.id,
+    mapItemId,
+  );
+  await writeStoredRow(
+    "UPDATE patient_map_draft_fields SET value = ? WHERE patient_id = ? AND field_type = 'answer' AND field_id = ?",
+    JSON.stringify(answerField.value),
+    patientA.user.id,
+    mapItemId,
+  );
+  const legacyDraft = await api("/map-draft", { auth: patientA });
+  expectStatus(legacyDraft, 200, "rascunho com campo antigo legível");
+  assert.deepEqual(
+    legacyDraft.payload.fields.find((field) => field.type === "answer" && field.id === mapItemId).value,
+    answerField.value,
+  );
+  await writeStoredRow(
+    "UPDATE patient_map_draft_fields SET value = ? WHERE patient_id = ? AND field_type = 'answer' AND field_id = ?",
+    BROKEN_CIPHER,
+    patientA.user.id,
+    mapItemId,
+  );
+  const brokenDraft = await api("/map-draft", { auth: patientA });
+  expectStatus(brokenDraft, 200, "rascunho com campo que não abre");
+  assert.equal(brokenDraft.payload.fields.some((field) => field.type === "answer" && field.id === mapItemId), false);
+  expectStatus(
+    await api("/map-draft", {
+      method: "PATCH",
+      body: {
+        content_version: mapContentVersion,
+        generation: brokenDraft.payload.generation,
+        base_revision: answerField.revision,
+        request_id: "map-request-sintetico-quebrado-0001",
+        field: { type: "answer", id: mapItemId, value: { response: "curious", note: "" } },
+      },
+      auth: patientA,
+    }),
+    409,
+    "campo do mapa que não abre não pode ser sobrescrito",
+  );
+  await writeStoredRow(
+    "UPDATE patient_map_draft_fields SET value = ? WHERE patient_id = ? AND field_type = 'answer' AND field_id = ?",
+    storedAnswer.value,
+    patientA.user.id,
+    mapItemId,
+  );
+  assert.equal(JSON.stringify(await serializedAccessLogs()).includes("Observação"), false);
+}
 
 const revokeMapShare = await api("/map-sharing/meu-jeito", {
   method: "PATCH",
@@ -3525,6 +3706,90 @@ for (const [target, suffix] of [
 }
 
 await clearSyntheticAuthWindows();
+{
+  // Etapa 2: conversão única dos textos antigos, dentro do Worker.
+  const conversionPatient = session();
+  expectStatus(
+    await api("/login", {
+      method: "POST",
+      body: { email: synthetic.patientEmailA, password: "SenhaPacienteNova123" },
+      auth: conversionPatient,
+      clientIp: "203.0.113.95",
+    }),
+    200,
+    "sessão de paciente para a conversão",
+  );
+  const conversionEntryId = "entry_conversao_sintetica_legivel";
+  const conversionValues = {
+    title: "Conversão antiga sintética",
+    happened: "Texto sintético que ainda estava legível.",
+    body: "",
+    thoughts: "Pensamento sintético para converter.",
+    urge: "",
+    emotion: "Calma",
+    intensity: 2,
+    message: "",
+  };
+  await insertLegacyPlainEntry(conversionPatient.user.id, conversionEntryId, conversionValues);
+  const entryBeforeConversion = await storedEntryRow(conversionEntryId);
+  const path = "/professional/maintenance/record-encryption";
+  expectStatus(
+    await api(path, { method: "POST", body: { totp: "000000" }, auth: conversionPatient }),
+    403,
+    "paciente não pode rodar a conversão",
+  );
+  expectStatus(
+    await api(path, { method: "POST", body: { totp: "000000" }, auth: therapist, includeCsrf: false }),
+    403,
+    "conversão sem CSRF",
+  );
+  expectStatus(
+    await api(path, { method: "POST", body: { totp: "000000" }, auth: therapist }),
+    400,
+    "conversão com código errado",
+  );
+  assert.equal((await storedEntryRow(conversionEntryId)).title, conversionValues.title, "código errado não converte nada");
+  await clearSyntheticAuthWindows();
+  const conversionTime = Date.now();
+  await setProfessionalTotpCounter(therapist.user.id, Math.floor(conversionTime / 30_000) - 2);
+  const conversion = await api(path, {
+    method: "POST",
+    body: { totp: totp(setup.payload.totp_secret, conversionTime) },
+    auth: therapist,
+  });
+  expectStatus(conversion, 200, "conversão dos textos antigos");
+  assert.ok(conversion.payload.converted.entries >= 1);
+  assert.equal(conversion.payload.done, true);
+  assert.ok(Object.values(conversion.payload.remaining).every((count) => count === 0));
+  assert.deepEqual(Object.keys(conversion.payload).sort(), ["converted", "done", "remaining"]);
+  const entryAfterConversion = await storedEntryRow(conversionEntryId);
+  assertStoredEntryEncrypted(entryAfterConversion, conversionValues, "registro convertido");
+  assert.equal(entryAfterConversion.updated_at, entryBeforeConversion.updated_at, "a conversão não muda a data");
+  const convertedRead = (await api("/entries", { auth: conversionPatient })).payload.entries
+    .find((entry) => entry.id === conversionEntryId);
+  assert.equal(convertedRead.title, conversionValues.title);
+  assert.equal(convertedRead.thoughts, conversionValues.thoughts);
+  const logs = await serializedAccessLogs();
+  assert.match(logs, /convert_legacy_records/u);
+  assert.equal(logs.includes("Conversão antiga") || logs.includes("ainda estava legível"), false);
+  // Segunda rodada: nada a fazer.
+  await clearSyntheticAuthWindows();
+  const again = await api(path, {
+    method: "POST",
+    body: { totp: totp(setup.payload.totp_secret, conversionTime + 30_000) },
+    auth: therapist,
+  });
+  expectStatus(again, 200, "segunda rodada da conversão");
+  assert.ok(Object.values(again.payload.converted).every((count) => count === 0));
+  assert.equal(again.payload.done, true);
+  expectStatus(
+    await api(`/entries/${conversionEntryId}`, { method: "DELETE", auth: conversionPatient }),
+    204,
+    "limpeza do registro convertido",
+  );
+}
+
+await clearSyntheticAuthWindows();
 const anonymousMfaTransfer = await api("/account/mfa-transfer", {
   method: "POST",
   body: { current_password: synthetic.therapistPassword, totp: "000000" },
@@ -4021,7 +4286,7 @@ for (const secretValue of [
 console.log(
   JSON.stringify({
     ok: true,
-    checks: 327,
+    checks: 345,
     data: "synthetic-only",
     production_requests: 0,
   }),

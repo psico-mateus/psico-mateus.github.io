@@ -914,8 +914,8 @@ test("patient view state is server-derived and the complete export uses explicit
   assert.match(privacy, /Essa informação também aparece[\s\S]*?para você/u);
   assert.match(exportHandler, /createPatientDataExport/);
   assert.match(exportHandler, /SELECT display_name, role, status, privacy_version/);
-  assert.match(exportHandler, /readPatientMapDraft\(DB, session\.userId\)/);
-  assert.match(exportHandler, /listPatientMapShareCopies\(DB, session\.userId\)/);
+  assert.match(exportHandler, /readPatientMapDraft\(DB, session\.userId, APP_SECRET\)/);
+  assert.match(exportHandler, /listPatientMapShareCopies\(DB, session\.userId, APP_SECRET\)/);
   assert.match(exportHandler, /viewing_link\.status = 'active'/);
   assert.doesNotMatch(exportHandler, /SELECT \*/u);
   assert.match(patientExport, /PATIENT_DATA_EXPORT_VERSION = 4/);
@@ -1907,7 +1907,7 @@ test("Meu mapa persistence is migration-gated, patient-only and conflict-safe", 
     route,
     /path === "\/map-draft"[\s\S]*?requireSession\(request, "patient"\)/u,
   );
-  assert.match(route, /patchPatientMapDraft\(DB, session\.userId, input\)/u);
+  assert.match(route, /patchPatientMapDraft\(DB, session\.userId, input, APP_SECRET\)/u);
   assert.match(route, /resetPatientMapDraft\(DB, session\.userId, input\)/u);
   assert.match(route, /requireCsrf\(request, session\)/u);
   assert.doesNotMatch(route, /patient_map_draft_fields/u);

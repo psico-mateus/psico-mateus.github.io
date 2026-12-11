@@ -185,3 +185,60 @@ export function decryptEntryRows<T extends EntryRowLike>(
 ): Promise<Array<T & { content_unavailable?: true }>> {
   return Promise.all(rows.map((row) => decryptEntryRow(appSecret, row)));
 }
+
+/** Lê um valor e devolve `null` se a cifra não abrir (falha por item). */
+export async function tryDecryptRecordText(
+  appSecret: string,
+  value: string,
+  context: string,
+): Promise<string | null> {
+  try {
+    return await decryptRecordText(appSecret, value, context);
+  } catch {
+    return null;
+  }
+}
+
+// Etapa 2 (dezembro de 2026): revisões, Meu mapa e avisos. Cada contexto
+// prende a cifra à linha (chave primária) e ao campo.
+
+export const THOUGHT_REVIEW_TEXT_FIELDS = [
+  "source_thought",
+  "supporting_context",
+  "missing_context",
+  "alternative_view",
+  "current_view",
+] as const;
+export type ThoughtReviewTextField = (typeof THOUGHT_REVIEW_TEXT_FIELDS)[number];
+export const THOUGHT_REVIEW_UNAVAILABLE_TEXT =
+  "Esta revisão não pôde ser aberta agora. Ela não foi apagada. Não edite nem copie este aviso: fale com Mateus para verificar.";
+
+export function thoughtReviewFieldContext(
+  entryId: string,
+  field: ThoughtReviewTextField,
+): string {
+  return `entry_thought_reviews:${entryId}:${field}`;
+}
+
+export function mapDraftFieldContext(
+  patientId: string,
+  contentVersion: string,
+  fieldType: string,
+  fieldId: string,
+): string {
+  return `patient_map_draft_fields:${patientId}:${contentVersion}:${fieldType}:${fieldId}`;
+}
+
+export function mapShareContext(patientId: string, mapId: string): string {
+  return `patient_map_shares:${patientId}:${mapId}`;
+}
+
+export const NOTICE_TEXT_FIELDS = ["title", "body"] as const;
+export type NoticeTextField = (typeof NOTICE_TEXT_FIELDS)[number];
+export const NOTICE_UNAVAILABLE_TITLE = "Aviso que não pôde ser aberto";
+export const NOTICE_UNAVAILABLE_TEXT =
+  "Este aviso não pôde ser aberto agora. Ele não foi apagado. Fale com Mateus para verificar.";
+
+export function noticeFieldContext(noticeId: string, field: NoticeTextField): string {
+  return `patient_notices:${noticeId}:${field}`;
+}

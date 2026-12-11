@@ -8,6 +8,14 @@ import {
   requireSession,
   requireTrustedOrigin,
 } from "@/lib/portal";
+import {
+  NOTICE_TEXT_FIELDS,
+  NOTICE_UNAVAILABLE_TEXT,
+  NOTICE_UNAVAILABLE_TITLE,
+  encryptRecordText,
+  noticeFieldContext,
+  tryDecryptRecordText,
+} from "@/lib/record-crypto";
 
 type NoticeDatabase = PortalEnv["DB"];
 
@@ -17,6 +25,8 @@ export type PatientNotice = {
   body: string;
   created_at: string;
   read_at: string | null;
+  /** A cifra não abriu: título e texto são um aviso honesto, não o original. */
+  content_unavailable?: true;
 };
 
 type StoredNotice = PatientNotice & { deleted_at: string | null };
@@ -53,6 +63,19 @@ const noticeColumns = "n.id, n.title, n.body, n.created_at, n.read_at";
 
 function json(payload: unknown, status = 200): Response {
   return Response.json(payload, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/** Abre título e texto (cifrados ou antigos legíveis). Falha só neste aviso. */
+async function openNotice<T extends PatientNotice>(appSecret: string, notice: T): Promise<T> {
+  const opened = { ...notice };
+  for (const field of NOTICE_TEXT_FIELDS) {
+    const value = await tryDecryptRecordText(appSecret, notice[field], noticeFieldContext(notice.id, field));
+    if (value === null) {
+      return { ...notice, title: NOTICE_UNAVAILABLE_TITLE, body: NOTICE_UNAVAILABLE_TEXT, content_unavailable: true };
+    }
+    opened[field] = value;
+  }
+  return opened;
 }
 
 function missingNotice(): PortalError {
@@ -130,12 +153,15 @@ function encodeCursor(notice: PatientNotice): string {
  * An older database may not have the additive notices migration yet; only
  * this compatibility helper treats that specific missing table as empty.
  */
-export async function exportPatientNotices(database: NoticeDatabase, patientId: string): Promise<PatientNotice[]> {
+export async function exportPatientNotices(database: NoticeDatabase, patientId: string, appSecret: string): Promise<PatientNotice[]> {
   try {
     const { results } = await database.prepare(`SELECT ${noticeColumns} FROM patient_notices AS n
       WHERE n.patient_id = ? AND n.deleted_at IS NULL
       ORDER BY n.created_at DESC, n.id DESC`).bind(patientId).all<PatientNotice>();
-    return results.map(({ id, title, body, created_at, read_at }) => ({ id, title, body, created_at, read_at }));
+    return Promise.all(results.map(async (row: PatientNotice) => {
+      const { id, title, body, created_at, read_at, content_unavailable } = await openNotice(appSecret, row);
+      return { id, title, body, created_at, read_at, ...(content_unavailable ? { content_unavailable } : {}) };
+    }));
   } catch (error) {
     if (isMissingNoticeTable(error)) return [];
     throw error;
@@ -154,7 +180,7 @@ function scopeBindings(scope: NoticeScope): string[] {
   return scope.therapistId ? [scope.patientId, scope.therapistId] : [scope.patientId];
 }
 
-async function listNotices(database: NoticeDatabase, scope: NoticeScope, url: URL) {
+async function listNotices(database: NoticeDatabase, appSecret: string, scope: NoticeScope, url: URL) {
   const { limit, cursor } = pagination(url);
   const where = `${scopeWhere(scope)} AND n.deleted_at IS NULL`;
   const bindings = scopeBindings(scope);
@@ -168,7 +194,7 @@ async function listNotices(database: NoticeDatabase, scope: NoticeScope, url: UR
       WHERE ${where} AND n.read_at IS NULL`).bind(...bindings),
   ]);
   const rows = results[0].results as PatientNotice[];
-  const notices = rows.slice(0, limit);
+  const notices = await Promise.all(rows.slice(0, limit).map((row) => openNotice(appSecret, row)));
   return {
     notices,
     unread_count: Number((results[1].results[0] as { unread_count: number }).unread_count),
@@ -176,10 +202,11 @@ async function listNotices(database: NoticeDatabase, scope: NoticeScope, url: UR
   };
 }
 
-async function findNotice(database: NoticeDatabase, scope: NoticeScope, noticeId: string) {
-  return database.prepare(`SELECT ${noticeColumns} FROM patient_notices AS n
+async function findNotice(database: NoticeDatabase, appSecret: string, scope: NoticeScope, noticeId: string) {
+  const notice = await database.prepare(`SELECT ${noticeColumns} FROM patient_notices AS n
     WHERE ${scopeWhere(scope)} AND n.id = ? AND n.deleted_at IS NULL`)
     .bind(...scopeBindings(scope), noticeId).first<PatientNotice>();
+  return notice ? openNotice(appSecret, notice) : null;
 }
 
 function auditChangedNotice(database: NoticeDatabase, actorId: string, action: string, noticeId: string, timestamp: string) {
@@ -190,15 +217,19 @@ function auditChangedNotice(database: NoticeDatabase, actorId: string, action: s
     .bind(identifier("log"), actorId, action, noticeId, timestamp);
 }
 
-async function findRequest(database: NoticeDatabase, scope: Required<NoticeScope>, requestId: string) {
-  return database.prepare(`SELECT ${noticeColumns}, n.deleted_at FROM patient_notices AS n
+async function findRequest(database: NoticeDatabase, appSecret: string, scope: Required<NoticeScope>, requestId: string) {
+  const notice = await database.prepare(`SELECT ${noticeColumns}, n.deleted_at FROM patient_notices AS n
     WHERE ${scopeWhere(scope)} AND n.client_request_id = ?`)
     .bind(...scopeBindings(scope), requestId).first<StoredNotice>();
+  return notice ? openNotice(appSecret, notice) : null;
 }
 
 function replayNotice(notice: StoredNotice, input: NoticeInput): PatientNotice {
   if (notice.deleted_at !== null) {
     throw new PortalError(409, "Este envio já foi removido. Para um novo aviso, inicie um novo envio.");
+  }
+  if (notice.content_unavailable) {
+    throw new PortalError(409, "Este envio já existe, mas não pôde ser aberto. Atualize a lista antes de enviar novamente.");
   }
   if (notice.title !== input.title || notice.body !== input.body) {
     throw new PortalError(409, "Este envio já foi usado para outro texto. Atualize a lista antes de enviar novamente.");
@@ -207,15 +238,18 @@ function replayNotice(notice: StoredNotice, input: NoticeInput): PatientNotice {
   return { id, title, body, created_at, read_at };
 }
 
-async function createNotice(database: NoticeDatabase, scope: Required<NoticeScope>, input: NoticeInput) {
+async function createNotice(database: NoticeDatabase, appSecret: string, scope: Required<NoticeScope>, input: NoticeInput) {
   const { patientId, therapistId } = scope;
   if (input.client_request_id) {
-    const existing = await findRequest(database, scope, input.client_request_id);
+    const existing = await findRequest(database, appSecret, scope, input.client_request_id);
     if (existing) return { notice: replayNotice(existing, input), idempotent: true };
   }
   const timestamp = now();
   const cutoff = new Date(Date.parse(timestamp) - 24 * 60 * 60 * 1_000).toISOString();
   const noticeId = identifier("notice");
+  // O limite de tamanho já valeu para o texto; o banco recebe a cifra.
+  const storedTitle = await encryptRecordText(appSecret, input.title, noticeFieldContext(noticeId, "title"));
+  const storedBody = await encryptRecordText(appSecret, input.body, noticeFieldContext(noticeId, "body"));
   // Limits are guarded by the INSERT, so simultaneous sends cannot overrun
   // them. Redacted tombstones count toward the daily limit after deletion.
   const results = await database.batch([
@@ -226,26 +260,26 @@ async function createNotice(database: NoticeDatabase, scope: Required<NoticeScop
         AND (SELECT COUNT(*) FROM patient_notices WHERE patient_id = ? AND therapist_id = ? AND created_at > ?) < ?
         AND (SELECT COUNT(*) FROM patient_notices WHERE patient_id = ? AND therapist_id = ? AND deleted_at IS NULL) < ?
       ON CONFLICT(therapist_id, patient_id, client_request_id) DO NOTHING`)
-      .bind(noticeId, patientId, therapistId, input.title, input.body, timestamp, input.client_request_id,
+      .bind(noticeId, patientId, therapistId, storedTitle, storedBody, timestamp, input.client_request_id,
         patientId, therapistId, patientId, therapistId, cutoff, PATIENT_NOTICE_DAILY_MAX,
         patientId, therapistId, PATIENT_NOTICE_ACTIVE_MAX),
     auditChangedNotice(database, therapistId, "create_patient_notice", noticeId, timestamp),
   ]);
   if (results[0].meta.changes === 1) {
-    const notice = await findNotice(database, scope, noticeId);
+    const notice = await findNotice(database, appSecret, scope, noticeId);
     if (!notice) throw missingNotice();
     return { notice, idempotent: false };
   }
   // A concurrent retry may have won the unique key after our first lookup.
   if (input.client_request_id) {
-    const existing = await findRequest(database, scope, input.client_request_id);
+    const existing = await findRequest(database, appSecret, scope, input.client_request_id);
     if (existing) return { notice: replayNotice(existing, input), idempotent: true };
   }
   await requireActiveLink(database, patientId, therapistId);
   throw new PortalError(429, "O limite de avisos deste paciente foi atingido. Aguarde 24 horas ou remova avisos antigos se o histórico estiver cheio.");
 }
 
-async function markNoticeRead(database: NoticeDatabase, patientId: string, noticeId: string) {
+async function markNoticeRead(database: NoticeDatabase, appSecret: string, patientId: string, noticeId: string) {
   const timestamp = now();
   await database.batch([
     database.prepare(`UPDATE patient_notices AS n SET read_at = ?
@@ -253,7 +287,7 @@ async function markNoticeRead(database: NoticeDatabase, patientId: string, notic
       .bind(timestamp, patientId, noticeId),
     auditChangedNotice(database, patientId, "read_patient_notice", noticeId, timestamp),
   ]);
-  const notice = await findNotice(database, { patientId }, noticeId);
+  const notice = await findNotice(database, appSecret, { patientId }, noticeId);
   if (!notice) throw missingNotice();
   return notice;
 }
@@ -292,16 +326,16 @@ export async function handlePatientNotices(request: Request, path: string): Prom
     requireTrustedOrigin(request);
     requireCsrf(request, session);
   }
-  const { DB } = getPortalEnv();
+  const { DB, APP_SECRET } = getPortalEnv();
   try {
-    if (patientList) return json(await listNotices(DB, { patientId: session.userId }, new URL(request.url)));
-    if (patientRead) return json({ notice: await markNoticeRead(DB, session.userId, patientRead[1]) });
+    if (patientList) return json(await listNotices(DB, APP_SECRET, { patientId: session.userId }, new URL(request.url)));
+    if (patientRead) return json({ notice: await markNoticeRead(DB, APP_SECRET, session.userId, patientRead[1]) });
     if (professional) {
       const scope = { patientId: professional[1], therapistId: session.userId };
       await requireActiveLink(DB, scope.patientId, scope.therapistId);
-      if (request.method === "GET") return json(await listNotices(DB, scope, new URL(request.url)));
+      if (request.method === "GET") return json(await listNotices(DB, APP_SECRET, scope, new URL(request.url)));
       if (request.method === "POST") {
-        const result = await createNotice(DB, scope, validatePatientNotice(await readJson(request)));
+        const result = await createNotice(DB, APP_SECRET, scope, validatePatientNotice(await readJson(request)));
         return json(result, result.idempotent ? 200 : 201);
       }
       await removeNotice(DB, scope, professional[2]);

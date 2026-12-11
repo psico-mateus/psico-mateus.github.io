@@ -1,6 +1,13 @@
 import type { PortalEnv } from "@/db/runtime";
 import { identifier } from "@/lib/crypto";
 import { PortalError, now } from "@/lib/portal";
+import {
+  THOUGHT_REVIEW_TEXT_FIELDS,
+  THOUGHT_REVIEW_UNAVAILABLE_TEXT,
+  encryptRecordText,
+  thoughtReviewFieldContext,
+  tryDecryptRecordText,
+} from "@/lib/record-crypto";
 
 const MAXIMUM_FIELD_LENGTH = 1_500;
 const MAXIMUM_REVISION = 2_147_483_647;
@@ -28,7 +35,103 @@ export type EntryThoughtReview = {
   revision: number;
   created_at: string;
   updated_at: string;
+  /** Presente só quando a cifra não abriu: o texto mostrado é um aviso. */
+  content_unavailable?: true;
 };
+
+/**
+ * Devolve a revisão com o texto legível. Linha antiga sem prefixo passa
+ * direto. Se algum campo não abrir, a revisão vira um aviso honesto, sem
+ * expor a cifra e sem derrubar o restante da tela.
+ */
+export async function decryptThoughtReview(
+  appSecret: string,
+  entryId: string,
+  review: EntryThoughtReview,
+): Promise<EntryThoughtReview> {
+  const readable: EntryThoughtReview = { ...review };
+  for (const field of THOUGHT_REVIEW_TEXT_FIELDS) {
+    const value = await tryDecryptRecordText(
+      appSecret,
+      review[field],
+      thoughtReviewFieldContext(entryId, field),
+    );
+    if (value === null) {
+      return {
+        ...review,
+        source_thought: THOUGHT_REVIEW_UNAVAILABLE_TEXT,
+        supporting_context: "",
+        missing_context: "",
+        alternative_view: "",
+        current_view: "",
+        content_unavailable: true,
+      };
+    }
+    readable[field] = value;
+  }
+  return readable;
+}
+
+const joinedReviewColumns = {
+  source_thought: "thought_review_source_thought",
+  supporting_context: "thought_review_supporting_context",
+  missing_context: "thought_review_missing_context",
+  alternative_view: "thought_review_alternative_view",
+  current_view: "thought_review_current_view",
+} as const;
+
+/**
+ * Decifra as colunas `thought_review_*` de uma linha de registro já lida
+ * (antes de `attachThoughtReviews`). Linhas sem revisão passam intactas.
+ */
+export async function decryptJoinedThoughtReview<
+  T extends { id: string } & Partial<EntryThoughtReviewJoinedColumns>,
+>(appSecret: string, row: T): Promise<T & { thought_review_unavailable?: true }> {
+  if (row.thought_review_revision === null || row.thought_review_revision === undefined) {
+    return row;
+  }
+  const readable: Record<string, unknown> = { ...row };
+  for (const field of THOUGHT_REVIEW_TEXT_FIELDS) {
+    const column = joinedReviewColumns[field];
+    const value = row[column];
+    if (typeof value !== "string") continue;
+    const opened = await tryDecryptRecordText(
+      appSecret,
+      value,
+      thoughtReviewFieldContext(row.id, field),
+    );
+    if (opened === null) {
+      const unavailable: Record<string, unknown> = {
+        ...row,
+        thought_review_unavailable: true,
+      };
+      for (const otherField of THOUGHT_REVIEW_TEXT_FIELDS) {
+        unavailable[joinedReviewColumns[otherField]] = "";
+      }
+      unavailable.thought_review_source_thought = THOUGHT_REVIEW_UNAVAILABLE_TEXT;
+      return unavailable as T & { thought_review_unavailable: true };
+    }
+    readable[column] = opened;
+  }
+  return readable as T;
+}
+
+async function encryptThoughtReviewValues(
+  appSecret: string,
+  entryId: string,
+  values: ReturnType<typeof validateThoughtReview>,
+) {
+  const encrypt = (value: string, field: (typeof THOUGHT_REVIEW_TEXT_FIELDS)[number]) =>
+    encryptRecordText(appSecret, value, thoughtReviewFieldContext(entryId, field));
+  return {
+    ...values,
+    sourceThought: await encrypt(values.sourceThought, "source_thought"),
+    supportingContext: await encrypt(values.supportingContext, "supporting_context"),
+    missingContext: await encrypt(values.missingContext, "missing_context"),
+    alternativeView: await encrypt(values.alternativeView, "alternative_view"),
+    currentView: await encrypt(values.currentView, "current_view"),
+  };
+}
 
 export class EntryThoughtReviewConflictError extends PortalError {
   currentReview: EntryThoughtReview | null;
@@ -84,6 +187,8 @@ export function attachThoughtReviews<T extends EntryThoughtReviewJoinedColumns>(
       thought_review_updated_at: updatedAt,
       ...entry
     } = row;
+    const { thought_review_unavailable: reviewUnavailable, ...entryFields } =
+      entry as typeof entry & { thought_review_unavailable?: true };
     const thoughtReview: EntryThoughtReview | null =
       revision === null
         ? null
@@ -96,8 +201,9 @@ export function attachThoughtReviews<T extends EntryThoughtReviewJoinedColumns>(
             revision,
             created_at: createdAt ?? "",
             updated_at: updatedAt ?? "",
+            ...(reviewUnavailable ? { content_unavailable: true as const } : {}),
           };
-    return { ...entry, thought_review: thoughtReview };
+    return { ...(entryFields as unknown as typeof entry), thought_review: thoughtReview };
   });
 }
 
@@ -279,14 +385,32 @@ export async function patchEntryThoughtReview(
   patientId: string,
   entryId: string,
   input: Record<string, unknown>,
+  appSecret: string,
 ): Promise<{
   thoughtReview: EntryThoughtReview;
   created: boolean;
   entryUpdatedAt: string;
 }> {
-  const values = validateThoughtReview(input);
+  const plainValues = validateThoughtReview(input);
+  const created = plainValues.expectedRevision === 0;
+  if (!created) {
+    // Não sobrescrever uma revisão cuja cifra não abre: o original fica guardado.
+    const current = ownedEntryState(
+      await prepareOwnedEntryState(database, patientId, entryId).first(),
+    );
+    if (
+      current?.currentReview &&
+      (await decryptThoughtReview(appSecret, entryId, current.currentReview))
+        .content_unavailable
+    ) {
+      throw new PortalError(
+        409,
+        "Esta revisão não pôde ser aberta e por isso não pode ser editada agora. Nada foi apagado.",
+      );
+    }
+  }
+  const values = await encryptThoughtReviewValues(appSecret, entryId, plainValues);
   const timestamp = now();
-  const created = values.expectedRevision === 0;
   const mutation = created
     ? database
         .prepare(
@@ -356,10 +480,21 @@ export async function patchEntryThoughtReview(
   const state = ownedEntryState(stateResult.results[0]);
   const returnedRow = result.results[0];
   if (!returnedRow) {
+    if (state?.currentReview) {
+      state.currentReview = await decryptThoughtReview(
+        appSecret,
+        entryId,
+        state.currentReview,
+      );
+    }
     return throwMutationConflictOrNotFound(state);
   }
   if (!state) throw new Error("Thought review mutation lost its owning entry.");
-  const thoughtReview = returnedThoughtReview(returnedRow);
+  const thoughtReview = await decryptThoughtReview(
+    appSecret,
+    entryId,
+    returnedThoughtReview(returnedRow),
+  );
   return {
     thoughtReview,
     created,
@@ -372,6 +507,7 @@ export async function deleteEntryThoughtReview(
   patientId: string,
   entryId: string,
   input: Record<string, unknown>,
+  appSecret: string,
 ): Promise<{ updatedAt: string }> {
   assertExactKeys(
     input,
@@ -405,6 +541,13 @@ export async function deleteEntryThoughtReview(
   ]);
   const state = ownedEntryState(stateResult.results[0]);
   if (!result.results[0]) {
+    if (state?.currentReview) {
+      state.currentReview = await decryptThoughtReview(
+        appSecret,
+        entryId,
+        state.currentReview,
+      );
+    }
     return throwMutationConflictOrNotFound(state);
   }
   if (!state) throw new Error("Thought review deletion lost its owning entry.");

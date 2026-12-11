@@ -7,6 +7,11 @@ import {
 } from "@/content/patient-map-catalog";
 import type { PortalEnv } from "@/db/runtime";
 import { PortalError, now } from "@/lib/portal";
+import {
+  encryptRecordText,
+  mapDraftFieldContext,
+  tryDecryptRecordText,
+} from "@/lib/record-crypto";
 
 type MapDatabase = PortalEnv["DB"];
 
@@ -85,6 +90,8 @@ type StoredMapRow = {
   revision: number;
   request_id: string;
   updated_at: string;
+  /** A cifra deste campo não abriu: não mostrar nem sobrescrever. */
+  unreadable?: true;
 };
 
 type NormalizedField = {
@@ -297,7 +304,7 @@ function parseStoredValue(row: StoredMapRow): PatientMapDraftValue {
 }
 
 function publicField(row: StoredMapRow): PatientMapDraftField | null {
-  if (row.field_type === "state") return null;
+  if (row.field_type === "state" || row.unreadable) return null;
   const value = parseStoredValue(row);
   return {
     type: row.field_type,
@@ -365,13 +372,34 @@ async function ensureState(database: MapDatabase, patientId: string): Promise<St
   return state;
 }
 
+function draftContext(patientId: string, row: Pick<StoredMapRow, "field_type" | "field_id">) {
+  return mapDraftFieldContext(
+    patientId,
+    PATIENT_MAP_CONTENT_VERSION,
+    row.field_type,
+    row.field_id,
+  );
+}
+
+/** Abre o valor gravado (cifrado ou antigo legível). Falha só neste campo. */
+async function openRow(
+  appSecret: string,
+  patientId: string,
+  row: StoredMapRow | null,
+): Promise<StoredMapRow | null> {
+  if (!row || row.value === null || row.field_type === STATE_TYPE) return row;
+  const value = await tryDecryptRecordText(appSecret, row.value, draftContext(patientId, row));
+  return value === null ? { ...row, value: null, unreadable: true } : { ...row, value };
+}
+
 async function storedField(
   database: MapDatabase,
   patientId: string,
   type: PatientMapDraftFieldType,
   id: string,
+  appSecret: string,
 ): Promise<StoredMapRow | null> {
-  return (
+  return openRow(appSecret, patientId,
     (await database
       .prepare(
         `SELECT field_type, field_id, generation, value, revision, request_id, updated_at
@@ -380,7 +408,7 @@ async function storedField(
            AND field_type = ? AND field_id = ?`,
       )
       .bind(patientId, PATIENT_MAP_CONTENT_VERSION, type, id)
-      .first<StoredMapRow>()) ?? null
+      .first<StoredMapRow>()) ?? null,
   );
 }
 
@@ -389,8 +417,9 @@ async function rowForRequest(
   patientId: string,
   generation: number,
   requestId: string,
+  appSecret: string,
 ): Promise<StoredMapRow | null> {
-  return (
+  return openRow(appSecret, patientId,
     (await database
       .prepare(
         `SELECT field_type, field_id, generation, value, revision, request_id, updated_at
@@ -400,7 +429,7 @@ async function rowForRequest(
          LIMIT 1`,
       )
       .bind(patientId, PATIENT_MAP_CONTENT_VERSION, generation, requestId)
-      .first<StoredMapRow>()) ?? null
+      .first<StoredMapRow>()) ?? null,
   );
 }
 
@@ -440,6 +469,7 @@ async function purgeFieldsFromClearedGeneration(
 export async function readPatientMapDraft(
   database: MapDatabase,
   patientId: string,
+  appSecret: string,
 ): Promise<PatientMapDraftPayload> {
   const state = await stateRow(database, patientId);
   if (!state) {
@@ -459,11 +489,14 @@ export async function readPatientMapDraft(
     )
     .bind(patientId, PATIENT_MAP_CONTENT_VERSION, state.generation, STATE_TYPE)
     .all<StoredMapRow>();
+  const rows = await Promise.all(
+    result.results.map((row: StoredMapRow) => openRow(appSecret, patientId, row)),
+  );
   return {
     content_version: PATIENT_MAP_CONTENT_VERSION,
     generation: state.generation,
-    fields: result.results
-      .map((row: StoredMapRow) => publicField(row))
+    fields: rows
+      .map((row) => (row ? publicField(row) : null))
       .filter(
         (field: PatientMapDraftField | null): field is PatientMapDraftField =>
           field !== null,
@@ -475,6 +508,7 @@ export async function patchPatientMapDraft(
   database: MapDatabase,
   patientId: string,
   input: Record<string, unknown>,
+  appSecret: string,
 ): Promise<PatientMapDraftPatchResult> {
   assertExactKeys(
     input,
@@ -496,6 +530,7 @@ export async function patchPatientMapDraft(
     patientId,
     expectedGeneration,
     requestId,
+    appSecret,
   );
   if (previousRequest) {
     const sameField =
@@ -519,7 +554,13 @@ export async function patchPatientMapDraft(
     };
   }
 
-  const currentRow = await storedField(database, patientId, field.type, field.id);
+  const currentRow = await storedField(database, patientId, field.type, field.id, appSecret);
+  if (currentRow?.unreadable && currentRow.generation === expectedGeneration) {
+    throw new PortalError(
+      409,
+      "Este campo do Meu mapa não pôde ser aberto e por isso não pode ser alterado agora. Nada foi apagado.",
+    );
+  }
   const currentRevision =
     currentRow?.generation === expectedGeneration ? currentRow.revision : 0;
   if (currentRevision !== baseRevision) {
@@ -532,6 +573,15 @@ export async function patchPatientMapDraft(
     };
   }
 
+  // O texto continua comparado legível; só o valor gravado vai cifrado.
+  const storedCipher =
+    field.storedValue === null
+      ? null
+      : await encryptRecordText(
+          appSecret,
+          field.storedValue,
+          draftContext(patientId, { field_type: field.type, field_id: field.id }),
+        );
   const timestamp = now();
   let writeChanges = 0;
   try {
@@ -562,7 +612,7 @@ export async function patchPatientMapDraft(
           field.type,
           field.id,
           expectedGeneration,
-          field.storedValue,
+          storedCipher,
           requestId,
           timestamp,
           patientId,
@@ -589,7 +639,7 @@ export async function patchPatientMapDraft(
              )`,
         )
         .bind(
-          field.storedValue,
+          storedCipher,
           requestId,
           timestamp,
           patientId,
@@ -613,6 +663,7 @@ export async function patchPatientMapDraft(
       patientId,
       expectedGeneration,
       requestId,
+      appSecret,
     );
     if (!racedRequest) throw error;
     const visible = publicField(racedRequest);
@@ -643,7 +694,7 @@ export async function patchPatientMapDraft(
     if (state.generation !== expectedGeneration) {
       return { ok: false, payload: generationConflict(state.generation) };
     }
-    const racedField = await storedField(database, patientId, field.type, field.id);
+    const racedField = await storedField(database, patientId, field.type, field.id, appSecret);
     const visibleRacedField = racedField ? publicField(racedField) : null;
     if (
       racedField?.generation === expectedGeneration &&
@@ -670,7 +721,7 @@ export async function patchPatientMapDraft(
     };
   }
 
-  const savedRow = await storedField(database, patientId, field.type, field.id);
+  const savedRow = await storedField(database, patientId, field.type, field.id, appSecret);
   const savedField = savedRow ? publicField(savedRow) : null;
   if (!savedField || savedRow?.generation !== expectedGeneration) {
     throw new Error("Patient map draft write could not be confirmed.");

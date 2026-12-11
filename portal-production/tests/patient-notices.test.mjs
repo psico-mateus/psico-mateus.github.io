@@ -5,6 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 import { identifier, sha256 } from "../lib/crypto.ts";
 import { parseCookies, SESSION_COOKIE } from "../lib/session-cookie.ts";
+import * as recordCrypto from "../lib/record-crypto.ts";
 
 // Exercise the actual TypeScript handler, validators, authorization helpers,
 // and generated SQL against ephemeral SQLite. No Worker, network, or real data.
@@ -44,13 +45,15 @@ const validInput = (clientRequestId = "synthetic_request_0001") => ({
   ...(clientRequestId === null ? {} : { client_request_id: clientRequestId }),
 });
 const publicKeys = ["body", "created_at", "id", "read_at", "title"];
+const APP_SECRET = "segredo-sintetico-de-teste-dos-avisos";
 
 async function fixture(t, { withoutNotices = false } = {}) {
   const database = new DatabaseSync(":memory:");
   t.after(() => database.close());
   database.exec("PRAGMA foreign_keys = ON");
   for (const migration of migrations) {
-    if (!withoutNotices || !migration.name.includes("patient_notices")) database.exec(migration.sql);
+    // Um banco antigo para antes de 0008 (avisos) e de 0009 (que depende dela).
+    if (!withoutNotices || migration.name < "0008") database.exec(migration.sql);
   }
   let clock = INITIAL_TIME;
   const db = {
@@ -79,7 +82,15 @@ async function fixture(t, { withoutNotices = false } = {}) {
       }
     },
   };
-  const dependencies = { getPortalEnv: () => ({ DB: db }), identifier, sha256, parseCookies, SESSION_COOKIE, now: () => clock };
+  const dependencies = {
+    getPortalEnv: () => ({ DB: db, APP_SECRET }), identifier, sha256, parseCookies, SESSION_COOKIE, now: () => clock,
+    NOTICE_TEXT_FIELDS: recordCrypto.NOTICE_TEXT_FIELDS,
+    NOTICE_UNAVAILABLE_TEXT: recordCrypto.NOTICE_UNAVAILABLE_TEXT,
+    NOTICE_UNAVAILABLE_TITLE: recordCrypto.NOTICE_UNAVAILABLE_TITLE,
+    encryptRecordText: recordCrypto.encryptRecordText,
+    noticeFieldContext: recordCrypto.noticeFieldContext,
+    tryDecryptRecordText: recordCrypto.tryDecryptRecordText,
+  };
   const functions = new Function(...Object.keys(dependencies), `${actualFunctions}\nreturn {
     handlePatientNotices, exportPatientNotices, validatePatientNotice, PortalError,
     PATIENT_NOTICE_TITLE_MAX, PATIENT_NOTICE_BODY_MAX, PATIENT_NOTICE_PAGE_MAX,
@@ -187,7 +198,7 @@ test("client request IDs deduplicate retries, reject changed payloads, and canno
   await f.call(removePath(notice), { method: "DELETE", actor: THERAPIST });
   assert.equal((await f.call(composePath(), { method: "POST", actor: THERAPIST, input })).status, 409);
   assert.equal(f.rows().length, 1);
-  assert.deepEqual(await f.functions.exportPatientNotices(f.db, PATIENT), []);
+  assert.deepEqual(await f.functions.exportPatientNotices(f.db, PATIENT, APP_SECRET), []);
   const independent = await f.create(validInput(null));
   const another = await f.create(validInput(null));
   assert.notEqual(independent.id, another.id);
@@ -286,7 +297,7 @@ for (const mutation of [
   assert.equal(f.rows()[0].deleted_at, null);
   assert.equal(f.logs().length, 1);
   // Owner data export remains complete even after care access is closed.
-  assert.deepEqual(await f.functions.exportPatientNotices(f.db, PATIENT), [notice]);
+  assert.deepEqual(await f.functions.exportPatientNotices(f.db, PATIENT, APP_SECRET), [notice]);
 });
 
 for (const action of ["create", "read", "remove"]) test(`live SQL authorization blocks ${action} if the link closes after session checks`, async (t) => {
@@ -419,20 +430,20 @@ test("patient export includes every current notice regardless of active link, wi
   f.insert({ id: "notice_other_patient", patient: OTHER_PATIENT, therapist: OTHER_THERAPIST });
   await f.call(removePath({ id: "notice_export_0" }), { method: "DELETE", actor: THERAPIST });
   f.database.exec("UPDATE patient_links SET status = 'closed'");
-  const exported = await f.functions.exportPatientNotices(f.db, PATIENT);
+  const exported = await f.functions.exportPatientNotices(f.db, PATIENT, APP_SECRET);
   assert.equal(exported.length, 119);
   assert.ok(exported.every((notice) => Object.keys(notice).sort().join() === publicKeys.join()));
   assert.ok(exported.every(({ id }) => !["notice_export_0", "notice_other_patient"].includes(id)));
   assert.equal(JSON.stringify(exported).includes("private_request"), false);
-  assert.deepEqual(await f.functions.exportPatientNotices(f.db, "missing_patient"), []);
+  assert.deepEqual(await f.functions.exportPatientNotices(f.db, "missing_patient", APP_SECRET), []);
   // Even a DB adapter returning extra columns cannot broaden the export.
   const broadAdapter = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [{ ...exported[0], therapist_id: "secret", client_request_id: "secret" }] }) }) }) };
-  assert.deepEqual(Object.keys((await f.functions.exportPatientNotices(broadAdapter, PATIENT))[0]).sort(), publicKeys);
+  assert.deepEqual(Object.keys((await f.functions.exportPatientNotices(broadAdapter, PATIENT, APP_SECRET))[0]).sort(), publicKeys);
 });
 
 test("only the export helper treats an absent notices migration as empty; routes fail clearly without bootstrapping", async (t) => {
   const f = await fixture(t, { withoutNotices: true });
-  assert.deepEqual(await f.functions.exportPatientNotices(f.db, PATIENT), []);
+  assert.deepEqual(await f.functions.exportPatientNotices(f.db, PATIENT, APP_SECRET), []);
   for (const [path, options] of [["/notices", {}], [composePath(), { actor: THERAPIST }],
     [composePath(), { method: "POST", actor: THERAPIST, input: validInput() }],
     ["/notices/notice_missing/read", { method: "POST" }],
@@ -445,9 +456,9 @@ test("only the export helper treats an absent notices migration as empty; routes
   assert.equal(await f.call("/entries", { actor: null }), null);
   assert.equal(f.logs().length, 0);
   const brokenAdapter = (message, cause) => ({ prepare() { throw new Error(message, cause ? { cause } : undefined); } });
-  assert.deepEqual(await f.functions.exportPatientNotices(brokenAdapter("D1_ERROR", new Error("no such table: main.patient_notices")), PATIENT), []);
+  assert.deepEqual(await f.functions.exportPatientNotices(brokenAdapter("D1_ERROR", new Error("no such table: main.patient_notices")), PATIENT, APP_SECRET), []);
   for (const message of ["no such table: users", "no such column: deleted_at", "database is locked"]) {
-    await assert.rejects(f.functions.exportPatientNotices(brokenAdapter(message), PATIENT), { message });
+    await assert.rejects(f.functions.exportPatientNotices(brokenAdapter(message), PATIENT, APP_SECRET), { message });
   }
 });
 
@@ -479,8 +490,10 @@ test("additive migration creates only the notices table and indexes and enforces
   const beforeMigration = previousState();
   older.database.exec(migration);
   assert.deepEqual(previousState(), beforeMigration);
-  for (const values of [{ id: "bad_empty", title: "" }, { id: "bad_title", title: "x".repeat(101) },
-    { id: "bad_body", body: "x".repeat(2001) }, { id: "bad_request", requestId: "short" },
+  // Depois de 0009 o CHECK limita a cifra (1.024 e 8.192); o limite de quem
+  // digita (100 e 2.000) é do servidor, testado no validador.
+  for (const values of [{ id: "bad_empty", title: "" }, { id: "bad_title", title: "x".repeat(1025) },
+    { id: "bad_body", body: "x".repeat(8193) }, { id: "bad_request", requestId: "short" },
     { id: "bad_patient", patient: "nonexistent" }, { id: "bad_therapist", therapist: "nonexistent" }]) {
     assert.throws(() => f.insert(values), /constraint failed/iu);
   }
@@ -488,4 +501,42 @@ test("additive migration creates only the notices table and indexes and enforces
   assert.throws(() => f.database.exec("UPDATE patient_notices SET deleted_at = '2026-10-08' WHERE id = 'notice_valid'"), /constraint failed/iu);
   f.database.exec("UPDATE patient_notices SET title = '', body = '', deleted_at = '2026-10-08' WHERE id = 'notice_valid'");
   assert.equal(f.rows().length, 1);
+});
+
+test("avisos são gravados cifrados, os antigos legíveis continuam e um aviso quebrado não derruba a lista", async (t) => {
+  const f = await fixture(t);
+  const created = await f.create();
+  const stored = f.rows().find(({ id }) => id === created.id);
+  for (const field of ["title", "body"]) {
+    assert.ok(stored[field].startsWith("enc:v1:"), `${field} gravado cifrado`);
+    assert.equal(stored[field].includes("sintético") || stored[field].includes("sem dados"), false);
+  }
+  assert.equal(created.title, validInput().title);
+  // Aviso antigo, gravado legível antes da etapa 2.
+  f.insert({ id: "notice_antigo", title: "Aviso antigo legível", body: "Texto antigo legível." });
+  // Aviso com cifra quebrada (ou levada de outra linha).
+  f.insert({ id: "notice_quebrado", title: stored.title, body: stored.body, at: "2026-10-08T11:00:00.000Z" });
+  const response = await f.call("/notices");
+  assert.equal(response.status, 200);
+  const { notices } = await response.json();
+  const byId = Object.fromEntries(notices.map((notice) => [notice.id, notice]));
+  assert.equal(byId[created.id].body, validInput().body);
+  assert.equal(byId.notice_antigo.title, "Aviso antigo legível");
+  assert.equal(byId.notice_quebrado.content_unavailable, true);
+  assert.equal(byId.notice_quebrado.title, recordCrypto.NOTICE_UNAVAILABLE_TITLE);
+  assert.equal(JSON.stringify(notices).includes("enc:v1:"), false);
+  const exported = await f.functions.exportPatientNotices(f.db, PATIENT, APP_SECRET);
+  assert.equal(JSON.stringify(exported).includes("enc:v1:"), false);
+  assert.equal(exported.find(({ id }) => id === "notice_antigo").body, "Texto antigo legível.");
+  // Repetir o mesmo envio continua idempotente (o texto é comparado decifrado).
+  const replay = await f.call(composePath(), { method: "POST", actor: THERAPIST, input: validInput() });
+  assert.equal(replay.status, 200);
+  assert.equal((await replay.json()).notice.id, created.id);
+  // Nada do texto vai para a auditoria.
+  assert.equal(JSON.stringify(f.logs()).includes("sintético"), false);
+  // Apagar um aviso cifrado deixa o mesmo marcador vazio de antes.
+  const removed = await f.call(removePath(created), { method: "DELETE", actor: THERAPIST });
+  assert.equal(removed.status, 204);
+  const tombstone = f.rows().find(({ id }) => id === created.id);
+  assert.deepEqual([tombstone.title, tombstone.body], ["", ""]);
 });

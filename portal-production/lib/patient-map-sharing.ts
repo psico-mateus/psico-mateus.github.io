@@ -13,6 +13,11 @@ import {
   readPatientMapDraft,
   type PatientMapDraftAnswer,
 } from "@/lib/patient-map-draft";
+import {
+  encryptRecordText,
+  mapShareContext,
+  tryDecryptRecordText,
+} from "@/lib/record-crypto";
 
 type MapDatabase = PortalEnv["DB"];
 
@@ -36,6 +41,8 @@ export type SharedPatientMap = PatientMapShareStatus & {
   map_description: string;
   answers: SharedPatientMapAnswer[];
   is_unread: number;
+  /** A cópia existe, mas a cifra não abriu: mostrada sem respostas. */
+  content_unavailable?: true;
 };
 
 export type PatientMapShareCopy = {
@@ -47,6 +54,7 @@ export type PatientMapShareCopy = {
   shared_at: string;
   viewed_at: string | null;
   viewed_at_meaning: string;
+  content_unavailable?: true;
 };
 
 type StoredShare = PatientMapShareStatus & {
@@ -95,6 +103,7 @@ export async function sharePatientMap(
   database: MapDatabase,
   patientId: string,
   mapId: string,
+  appSecret: string,
 ): Promise<PatientMapShareStatus> {
   const map = mapOrThrow(mapId);
   const link = await database
@@ -127,7 +136,7 @@ export async function sharePatientMap(
         .map((item) => [item.id, { item, section }] as const),
     ),
   );
-  const draft = await readPatientMapDraft(database, patientId);
+  const draft = await readPatientMapDraft(database, patientId, appSecret);
   const answers: SharedPatientMapAnswer[] = [];
   for (const field of draft.fields) {
     if (field.type !== "answer" || field.value === null) continue;
@@ -163,6 +172,12 @@ export async function sharePatientMap(
   if (new TextEncoder().encode(snapshot).byteLength > 65_536) {
     throw new PortalError(400, "Esta parte do mapa ficou grande demais para compartilhar.");
   }
+  // O limite acima vale para o texto; a cópia é gravada cifrada.
+  const storedSnapshot = await encryptRecordText(
+    appSecret,
+    snapshot,
+    mapShareContext(patientId, map.id),
+  );
   const sharedAt = now();
   const writeResult = await database
     .prepare(
@@ -197,7 +212,7 @@ export async function sharePatientMap(
       link.therapist_id,
       map.id,
       PATIENT_MAP_CONTENT_VERSION,
-      snapshot,
+      storedSnapshot,
       sharedAt,
       patientId,
       PATIENT_MAP_CONTENT_VERSION,
@@ -291,6 +306,35 @@ function parseStoredShareSnapshot(
   };
 }
 
+/**
+ * Abre a cópia gravada (cifrada ou antiga legível). Se a cifra não abrir,
+ * devolve `null` e a cópia aparece sem respostas, sem derrubar a lista.
+ */
+async function openSnapshot<T extends { map_id: string; snapshot: string }>(
+  appSecret: string,
+  patientId: string,
+  row: T,
+): Promise<T | null> {
+  const snapshot = await tryDecryptRecordText(
+    appSecret,
+    row.snapshot,
+    mapShareContext(patientId, row.map_id),
+  );
+  return snapshot === null ? null : { ...row, snapshot };
+}
+
+function unavailableSnapshot(mapId: string) {
+  const map = mapsById.get(mapId);
+  if (!map) throw new Error("Stored patient map share is invalid.");
+  return {
+    map_id: mapId,
+    map_title: map.navigationTitle,
+    map_description: map.description,
+    answers: [] as SharedPatientMapAnswer[],
+    content_unavailable: true as const,
+  };
+}
+
 function parseStoredShare(row: StoredShare): SharedPatientMap {
   return {
     ...parseStoredShareSnapshot(row),
@@ -303,6 +347,7 @@ function parseStoredShare(row: StoredShare): SharedPatientMap {
 export async function listPatientMapShareCopies(
   database: MapDatabase,
   patientId: string,
+  appSecret: string,
 ): Promise<PatientMapShareCopy[]> {
   const result = await database
     .prepare(
@@ -313,13 +358,16 @@ export async function listPatientMapShareCopies(
     )
     .bind(patientId)
     .all<StoredPatientMapShareCopy>();
-  return result.results.map((row: StoredPatientMapShareCopy) => ({
+  return Promise.all(result.results.map(async (row: StoredPatientMapShareCopy) => {
+    const opened = await openSnapshot(appSecret, patientId, row);
+    return {
     content_version: row.content_version,
-    ...parseStoredShareSnapshot(row),
+    ...(opened ? parseStoredShareSnapshot(opened) : unavailableSnapshot(row.map_id)),
     shared_at: row.shared_at,
     viewed_at: row.viewed_at,
     viewed_at_meaning:
       "Data em que Mateus marcou esta cópia compartilhada como visualizada; não significa resposta nem acompanhamento em tempo real.",
+    };
   }));
 }
 
@@ -327,6 +375,7 @@ export async function listSharedPatientMaps(
   database: MapDatabase,
   therapistId: string,
   patientId: string,
+  appSecret: string,
 ): Promise<SharedPatientMap[]> {
   const result = await database
     .prepare(
@@ -347,7 +396,18 @@ export async function listSharedPatientMaps(
     )
     .bind(therapistId, patientId)
     .all<StoredShare>();
-  return result.results.map(parseStoredShare);
+  return Promise.all(
+    result.results.map(async (row: StoredShare) => {
+      const opened = await openSnapshot(appSecret, patientId, row);
+      if (opened) return parseStoredShare(opened);
+      return {
+        ...unavailableSnapshot(row.map_id),
+        shared_at: row.shared_at,
+        viewed_at: row.viewed_at,
+        is_unread: !row.viewed_at || row.viewed_at < row.shared_at ? 1 : 0,
+      };
+    }),
+  );
 }
 
 export async function markPatientMapShareViewed(
