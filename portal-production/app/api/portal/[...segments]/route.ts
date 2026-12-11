@@ -26,6 +26,11 @@ import {
   type EntryThoughtReviewJoinedColumns,
 } from "@/lib/entry-thought-review";
 import {
+  decryptEntryRows,
+  encryptEntryFields,
+  entryRowIsReadable,
+} from "@/lib/record-crypto";
+import {
   PRIVACY_VERSION,
   PortalError,
   SESSION_SECONDS,
@@ -1369,6 +1374,11 @@ async function recoverAccount(request: Request, input: Input): Promise<Response>
   return json({ ok: true, recovery_code: newRecoveryCode });
 }
 
+async function readableEntryRows<T extends Record<string, unknown>>(rows: T[]) {
+  const { APP_SECRET } = getPortalEnv();
+  return decryptEntryRows(APP_SECRET, rows as Array<T & { id: string }>);
+}
+
 async function listEntries(session: Awaited<ReturnType<typeof requireSession>>) {
   const { DB } = getPortalEnv();
   if (session.role === "patient") {
@@ -1392,7 +1402,7 @@ async function listEntries(session: Awaited<ReturnType<typeof requireSession>>) 
     )
       .bind(session.userId)
       .all<EntryQueryRow>();
-    return attachThoughtReviews(result.results);
+    return attachThoughtReviews(await readableEntryRows(result.results));
   }
   await audit(session.userId, "view_shared_entries", "entry_list");
   const result = await DB.prepare(
@@ -1412,7 +1422,7 @@ async function listEntries(session: Awaited<ReturnType<typeof requireSession>>) 
   )
     .bind(session.userId)
     .all<EntryQueryRow>();
-  return attachThoughtReviews(result.results);
+  return attachThoughtReviews(await readableEntryRows(result.results));
 }
 
 async function listSharedPatients(
@@ -1620,7 +1630,7 @@ async function listSharedEntriesForPatient(
     .bind(session.userId, session.userId, patientId, patientId)
     .all<EntryQueryRow>();
   await audit(session.userId, "view_shared_entries", "patient_entries", patientId);
-  return attachThoughtReviews(result.results);
+  return attachThoughtReviews(await readableEntryRows(result.results));
 }
 
 async function handleGet(request: Request, path: string): Promise<Response> {
@@ -1783,7 +1793,7 @@ async function handleGet(request: Request, path: string): Promise<Response> {
       account,
       careAccess: careAccess ?? null,
       entries: attachThoughtReviews<PatientExportEntryDatabaseRow>(
-        entryResult.results,
+        await readableEntryRows(entryResult.results),
       ),
       patientMapDraft,
       patientMapShares,
@@ -2037,8 +2047,8 @@ async function handlePost(request: Request, path: string): Promise<Response> {
   if (path === "/entries") {
     const session = await requireSession(request, "patient");
     requireCsrf(request, session);
-    const entry = validateEntry(input);
     const entryId = identifier("entry");
+    const entry = await encryptEntryFields(APP_SECRET, entryId, validateEntry(input));
     const timestamp = now();
     await DB.prepare(
       `INSERT INTO entries
@@ -2328,9 +2338,12 @@ async function handlePatch(request: Request, path: string): Promise<Response> {
   if (entryMatch) {
     const session = await requireSession(request, "patient");
     requireCsrf(request, session);
-    const entry = await DB.prepare("SELECT id, updated_at FROM entries WHERE id = ? AND patient_id = ?")
+    const entry = await DB.prepare(
+      `SELECT id, updated_at, title, happened, body, thoughts, urge, emotion, message
+       FROM entries WHERE id = ? AND patient_id = ?`,
+    )
       .bind(entryMatch[1], session.userId)
-      .first<{ id: string; updated_at: string }>();
+      .first<{ id: string; updated_at: string } & Record<string, unknown>>();
     if (!entry) throw new PortalError(404, "Registro não encontrado.");
     // Older installed clients omit this field. Preserve their existing request
     // contract while new clients protect the version they actually opened.
@@ -2348,7 +2361,14 @@ async function handlePatch(request: Request, path: string): Promise<Response> {
     if (expectedUpdatedAt !== entry.updated_at) {
       throw new PortalError(409, conflictMessage);
     }
-    const values = validateEntry(input);
+    // Um registro que não abre nunca é sobrescrito: o texto original seria perdido.
+    if (!(await entryRowIsReadable(APP_SECRET, entry))) {
+      throw new PortalError(
+        409,
+        "Este registro não pôde ser aberto e por isso não pode ser editado agora. Nada foi apagado.",
+      );
+    }
+    const values = await encryptEntryFields(APP_SECRET, entry.id, validateEntry(input));
     // Always advance the version, including two saves in the same millisecond.
     const previousTime = Date.parse(entry.updated_at);
     const timestamp = new Date(Math.max(Date.now(), Number.isFinite(previousTime) ? previousTime + 1 : 0)).toISOString();

@@ -316,6 +316,69 @@ async function entryThoughtReviewRowCount(entryId) {
   }
 }
 
+const ENTRY_TEXT_COLUMNS = ["title", "happened", "body", "thoughts", "urge", "emotion", "message"];
+
+async function storedEntryRow(entryId) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(databasePath, { readOnly: true });
+  try {
+    return database.prepare("SELECT * FROM entries WHERE id = ?").get(entryId);
+  } finally {
+    database.close();
+  }
+}
+
+function assertStoredEntryEncrypted(row, plainValues, label) {
+  assert.ok(row, `${label}: o registro sintético deve existir no banco local`);
+  for (const column of ENTRY_TEXT_COLUMNS) {
+    const plain = plainValues[column] ?? "";
+    if (!plain) {
+      assert.equal(row[column], "", `${label}: campo vazio continua vazio (${column})`);
+      continue;
+    }
+    assert.ok(
+      String(row[column]).startsWith("enc:v1:"),
+      `${label}: ${column} deve ser gravado cifrado`,
+    );
+    assert.equal(
+      String(row[column]).includes(plain.slice(0, 12)),
+      false,
+      `${label}: ${column} não pode conter o texto legível`,
+    );
+  }
+}
+
+async function insertLegacyPlainEntry(patientId, entryId, values) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(databasePath);
+  try {
+    const timestamp = new Date().toISOString();
+    database.prepare(
+      `INSERT INTO entries
+        (id, patient_id, title, happened, body, thoughts, urge, emotion, intensity,
+         message, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      entryId, patientId, values.title, values.happened, values.body, values.thoughts,
+      values.urge, values.emotion, values.intensity, values.message, timestamp, timestamp,
+    );
+  } finally {
+    database.close();
+  }
+}
+
+async function overwriteStoredEntryColumn(entryId, column, value) {
+  assert.ok(ENTRY_TEXT_COLUMNS.includes(column));
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(databasePath);
+  try {
+    const result = database.prepare(`UPDATE entries SET ${column} = ? WHERE id = ?`).run(value, entryId);
+    assert.equal(result.changes, 1);
+  } finally {
+    database.close();
+  }
+}
+
 async function serializedAccessLogs() {
   const { DatabaseSync } = await import("node:sqlite");
   const database = new DatabaseSync(databasePath, { readOnly: true });
@@ -1410,6 +1473,103 @@ const sharedEntryB = await createEntry(patientB, {
   intensity: 0,
   message: "",
 });
+
+// Etapa 1 da criptografia: texto novo gravado cifrado; texto antigo segue legível.
+assertStoredEntryEncrypted(
+  await storedEntryRow(sharedEntryA),
+  {
+    title: "Título sintético muito longo ".repeat(4).trim(),
+    happened: "Primeiro parágrafo sintético.",
+    body: "Tensão sintética.",
+    thoughts: "Pensamento sintético.",
+    urge: "Ação sintética.",
+    emotion: "Ansiedade / Alívio",
+    message: "Conteúdo sintético para retomar.",
+  },
+  "registro novo",
+);
+const legacyEntryId = "entry_legado_sintetico_texto_legivel";
+const legacyValues = {
+  title: "Registro antigo sintético",
+  happened: "Texto antigo sintético gravado legível.",
+  body: "",
+  thoughts: "Pensamento antigo sintético.",
+  urge: "",
+  emotion: "Saudade",
+  intensity: 3,
+  message: "",
+};
+await insertLegacyPlainEntry(patientA.user.id, legacyEntryId, legacyValues);
+const entriesWithLegacy = await api("/entries", { auth: patientA });
+expectStatus(entriesWithLegacy, 200, "lista com registro antigo legível");
+const legacyRead = entriesWithLegacy.payload.entries.find((entry) => entry.id === legacyEntryId);
+assert.equal(legacyRead?.title, legacyValues.title);
+assert.equal(legacyRead?.happened, legacyValues.happened);
+assert.equal(legacyRead?.thoughts, legacyValues.thoughts);
+assert.equal(legacyRead?.content_unavailable, undefined);
+const newRead = entriesWithLegacy.payload.entries.find((entry) => entry.id === sharedEntryA);
+assert.equal(newRead?.emotion, "Ansiedade / Alívio");
+assert.equal(newRead?.body, "Tensão sintética.");
+assert.match(newRead?.happened ?? "", /^Primeiro parágrafo sintético\./u);
+const exportWithLegacy = await api("/export", { auth: patientA });
+expectStatus(exportWithLegacy, 200, "exportação com registros dos dois formatos");
+assert.equal(
+  exportWithLegacy.payload.entries.find((entry) => entry.id === legacyEntryId)?.happened,
+  legacyValues.happened,
+);
+assert.equal(
+  exportWithLegacy.payload.entries.find((entry) => entry.id === sharedEntryA)?.message,
+  "Conteúdo sintético para retomar.",
+);
+assert.doesNotMatch(JSON.stringify(exportWithLegacy.payload), /enc:v1:/u);
+const legacyUpdatedAt = legacyRead.updated_at;
+expectStatus(
+  await api(`/entries/${legacyEntryId}`, {
+    method: "PATCH",
+    body: { ...legacyValues, happened: "Texto antigo sintético editado.", expected_updated_at: legacyUpdatedAt },
+    auth: patientA,
+  }),
+  200,
+  "edição de registro antigo",
+);
+assertStoredEntryEncrypted(
+  await storedEntryRow(legacyEntryId),
+  { ...legacyValues, happened: "Texto antigo sintético editado." },
+  "registro antigo depois de editado",
+);
+await overwriteStoredEntryColumn(legacyEntryId, "happened", "enc:v1:AAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBB");
+const entriesWithBroken = await api("/entries", { auth: patientA });
+expectStatus(entriesWithBroken, 200, "lista não cai com um registro ilegível");
+const brokenRead = entriesWithBroken.payload.entries.find((entry) => entry.id === legacyEntryId);
+assert.equal(brokenRead?.content_unavailable, true);
+assert.match(brokenRead?.happened ?? "", /não pôde ser aberto/u);
+assert.equal(
+  entriesWithBroken.payload.entries.find((entry) => entry.id === sharedEntryA)?.emotion,
+  "Ansiedade / Alívio",
+  "os outros registros continuam legíveis",
+);
+assert.doesNotMatch(JSON.stringify(entriesWithBroken.payload), /enc:v1:/u);
+const brokenStoredBefore = await storedEntryRow(legacyEntryId);
+expectStatus(
+  await api(`/entries/${legacyEntryId}`, {
+    method: "PATCH",
+    body: { ...legacyValues, expected_updated_at: brokenStoredBefore.updated_at },
+    auth: patientA,
+  }),
+  409,
+  "registro ilegível não pode ser sobrescrito por engano",
+);
+assert.deepEqual(await storedEntryRow(legacyEntryId), brokenStoredBefore);
+expectStatus(
+  await api(`/entries/${legacyEntryId}`, { method: "DELETE", auth: patientA }),
+  204,
+  "exclusão do registro sintético de compatibilidade",
+);
+assert.equal(await storedEntryRow(legacyEntryId), undefined);
+const recordLogs = await serializedAccessLogs();
+for (const plain of ["Texto antigo sintético", "Tensão sintética", "Pensamento sintético"]) {
+  assert.equal(recordLogs.includes(plain), false, "auditoria não pode conter texto de registro");
+}
 
 const initialEntriesWithReviewShape = await api("/entries", { auth: patientA });
 expectStatus(
@@ -2652,6 +2812,11 @@ const patientUpdate = await api(`/entries/${sharedEntryA}`, {
   auth: patientA,
 });
 expectStatus(patientUpdate, 200, "edição pelo proprietário");
+assertStoredEntryEncrypted(
+  await storedEntryRow(sharedEntryA),
+  { title: "Registro sintético atualizado", happened: updatedText, emotion: "Calma / Curiosidade" },
+  "registro compartilhado depois de editado",
+);
 const updatedProfessionalView = await api(
   `/professional/patients/${patientA.user.id}/entries`,
   { auth: therapist },
@@ -3856,7 +4021,7 @@ for (const secretValue of [
 console.log(
   JSON.stringify({
     ok: true,
-    checks: 318,
+    checks: 327,
     data: "synthetic-only",
     production_requests: 0,
   }),

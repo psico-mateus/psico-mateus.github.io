@@ -5,6 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 import { identifier, sha256 } from "../lib/crypto.ts";
 import { parseCookies, SESSION_COOKIE } from "../lib/session-cookie.ts";
+import { encryptEntryFields, entryRowIsReadable } from "../lib/record-crypto.ts";
 
 // Actual route branches, authorization helpers and SQL; ephemeral SQLite only.
 // No Worker, network, environment secrets or persistent/patient database.
@@ -30,7 +31,7 @@ assert.match(editBranch, /RETURNING updated_at/u);
 const compiled = ts.transpile([
   ...declarations.map((node) => node.getText(ast).replace(/^export /u, "")),
   `async function mark(request, path) { const input = await readJson(request); ${markBranch} }`,
-  `async function edit(request, path) { const { DB } = getPortalEnv(); const input = await readJson(request); ${editBranch} }`,
+  `async function edit(request, path) { const { DB, APP_SECRET } = getPortalEnv(); const input = await readJson(request); ${editBranch} }`,
 ].join("\n"), { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None });
 
 const PATIENT = "synthetic_patient";
@@ -62,7 +63,8 @@ async function fixture(t) {
     };
   } };
   class ClockDate extends Date { static now() { return Date.parse(clock); } }
-  const dependencies = { getPortalEnv: () => ({ DB: db }), identifier, sha256, parseCookies, SESSION_COOKIE,
+  const dependencies = { getPortalEnv: () => ({ DB: db, APP_SECRET: "segredo-sintetico-de-teste-dos-registros" }),
+    identifier, sha256, parseCookies, SESSION_COOKIE, encryptEntryFields, entryRowIsReadable,
     now: () => clock, Date: ClockDate, json: (payload) => Response.json(payload) };
   const functions = new Function(...Object.keys(dependencies), `${compiled}\nreturn { mark, edit, PortalError };`)(...Object.values(dependencies));
   const sessions = new Map();

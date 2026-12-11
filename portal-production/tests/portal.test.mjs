@@ -878,7 +878,7 @@ test("patient view state is server-derived and the complete export uses explicit
   ]);
   const patientList =
     route.match(
-      /if \(session\.role === "patient"\)[\s\S]*?return attachThoughtReviews\(result\.results\);/u,
+      /if \(session\.role === "patient"\)[\s\S]*?return attachThoughtReviews\(await readableEntryRows\(result\.results\)\);/u,
     )?.[0] ?? "";
   const exportHandler =
     route.match(
