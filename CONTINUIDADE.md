@@ -152,6 +152,28 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 11/12/2026 — Mac, Claude Code: página inicial mais enxuta
+
+- Pedido do Matt: enxugar a página inicial (item 8 das pendências, "repetição
+  Guia/Área"). A seção "Materiais de apoio" explicava o mesmo três vezes.
+- `index.html`:
+  - título "Dois recursos, com funções e acessos diferentes" virou "Guia de
+    Emoções e Área do paciente"; saíram o parágrafo abaixo dele e o seletor
+    `.resource-chooser` (o topo da página já leva a `#guia` e `#espaco`);
+  - Guia: "O acesso é livre..." e "Neste recurso: o rascunho..." viraram uma
+    frase só; selo "Aberto a qualquer pessoa · sem conta";
+  - Área: o parágrafo ficou só com convite e uso; a privacidade fica nos três
+    itens ao lado, agora na primeira pessoa ("Eu não vejo...", "Leitura
+    privada: Eu não fico sabendo o que você lê ou pesquisa nos materiais.");
+    selo "Só para pacientes atuais · com convite".
+  - `styles.css` não mudou (as regras do seletor ficaram sem uso; tirar quando
+    houver outra mudança no CSS, para não trocar o `?v=` só por isso).
+- Seção: 3.747 → 2.660 px no celular (390) e 2.692 → 1.939 px no computador.
+- Testes: `pnpm test` 222 passaram, 0 falharam, 66 pulados; `site-flows`
+  atualizado. axe 0 em WebKit e Chromium, 390 e 1366; âncoras `#guia` e
+  `#espaco` existem; 0 rolagem lateral; 0 erro.
+- Ainda não publicado: aguarda o aceite do Matt.
+
 #### 11/12/2026 — Mac, Claude Code: famílias de emoções e textos que soavam IA
 
 - Pedido do Matt: "arrume" (revisar textos que soam IA nos três sites e dar
@@ -767,7 +789,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Nada. As famílias de emoções e os textos revisados de 11/12/2026 foram
+Desde 11/12/2026: página inicial mais enxuta (`index.html`), aguardando o
+aceite do Matt. As famílias de emoções e os textos revisados de 11/12/2026 foram
 publicados nesse dia (Guia, site e Área; ver o registro de 11/12).
 
 Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
