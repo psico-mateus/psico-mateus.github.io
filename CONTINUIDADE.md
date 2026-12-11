@@ -189,6 +189,25 @@ a 13/11 estão no arquivo de histórico.
   resultado e volta acima dos cartões. Faltam, antes de publicar a Área:
   integração isolada, ensaio de recuperação e build do Worker.
 - Não verificado: iPhone de verdade.
+- **Publicado em 11/12/2026, com o aceite do Matt ("Aceito, publica tudo"):**
+  - Guia e site: commit `1d585bf` na `main` (só os arquivos públicos, aplicados
+    sobre `3e140dc`); cópia da `main` com `pnpm test` 190 passaram, 0 falharam,
+    65 pulados. Pages montou `1d585bf` às 12:50 UTC (09:50 de Brasília).
+    Conferido no ar em WebKit e Chromium, 390 e 1366: CSS `?v=20261211-familias`,
+    cache v46, 25 cartões com família, legenda com 5 itens, "Família: raiva e
+    limites" no detalhe, títulos novos, 0 rolagem lateral, 0 erro. Site: as
+    cinco frases novas presentes.
+  - Área: fonte `a795d3d`. Antes: integração isolada ok (318 checagens, 9
+    migrações), ensaio de recuperação ok (15 tabelas), build ok; snapshot fora do
+    checkout com `dist` idêntico, 0 links, 0 arquivo proibido; ensaios dos dois
+    com `--keep-vars` ok (mesmo D1, `local`/`proxy`, `LEGACY_PORTAL=registros`).
+    - `registros`: nova `bdedf81e-2f87-43dd-84de-89ad4441cdcf`; anterior
+      `eea35e92-2ea5-40e1-a8c0-bf8d3be4733d`.
+    - `area-do-paciente`: nova `0d479e1b-c6a6-451c-8d44-ce0ff81ef043`; anterior
+      `598d97a1-319d-4564-b55d-6af399775fb6`.
+    - Depois: nos dois, `/`, `/privacidade` e `/sw.js` 200; sessão anônima
+      `{"user":null}` com `no-store`; os três textos novos no código servido;
+      `pnpm test:smoke-public` ok. Sem migração, segredo ou mudança no banco.
 
 #### 07/12/2026 — Mac, Claude Code: Área sem travessões que soam IA
 
@@ -748,10 +767,8 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-Desde 11/12/2026, aguardando o aceite do Matt (ver o registro de 11/12):
-- Guia: cores por família de emoções e textos revisados;
-- site profissional: cinco frases revisadas;
-- Área: três frases revisadas (precisa do procedimento completo da seção 9).
+Nada. As famílias de emoções e os textos revisados de 11/12/2026 foram
+publicados nesse dia (Guia, site e Área; ver o registro de 11/12).
 
 Tudo o que foi feito em 07/12/2026 foi publicado nesse dia:
 - Início B;
