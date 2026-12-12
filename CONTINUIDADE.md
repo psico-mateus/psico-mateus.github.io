@@ -154,6 +154,37 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: fontes específicas nas 25 páginas de emoções (não publicado)
+
+- Pedido do Matt ("Sim, revise as emoções"). Branch
+  `tarefa/mac-fontes-emocoes-20261212`. Só `emocoes/*/index.html`, que estão
+  idênticos entre esta branch e `origin/main`.
+- Antes, as 25 páginas tinham a mesma lista "Base teórica" de 7 livros gerais.
+  Cada página ganhou **uma pesquisa específica** que sustenta o que ela diz,
+  em ordem alfabética na lista, com revista, volume, páginas e o link "Ler o
+  artigo" pelo DOI. **Nenhuma frase do Matt mudou.** A linha da data ficou
+  "Conteúdo revisado em novembro de 2026. Fontes ampliadas em dezembro de
+  2026." e o `dateModified` do JSON-LD passou a 2026-12-12. Sem ponto e
+  vírgula nem travessão no texto novo (intervalos de páginas com hífen).
+- Fontes: alegria Fredrickson 2001; alívio Sweeny e Vohs 2012; amor Hazan e
+  Shaver 1987; ansiedade Grupe e Nitschke 2013; ciúme Parrott e Smith 1993;
+  culpa e vergonha Tangney, Stuewig e Mashek 2007; decepção Zeelenberg et al.
+  2000; desânimo Nesse 2000; empatia Singer e Klimecki 2014; esperança Snyder
+  2002; frustração Berkowitz 1989; gratidão Wood, Froh e Geraghty 2010;
+  insegurança Leary e Baumeister 2000; inveja Smith e Kim 2007; mágoa Leary
+  et al. 1998; medo LeDoux 2014; nojo Olatunji e Sawchuk 2005; orgulho Tracy e
+  Robins 2007; raiva Averill 1983; rejeição Leary 2015; saudade Neto e Mullet
+  2014; solidão Hawkley e Cacioppo 2010; surpresa Reisenzein, Horstmann e
+  Schützwohl 2019; tristeza Arias et al. 2020.
+- Conferência: metadados no Crossref; os 25 DOIs registrados no doi.org
+  (API de handles). Ao abrir pelo navegador automático, as editoras devolvem
+  403 (bloqueio de robôs), o que é esperado.
+- Testes: `pnpm test` na raiz 222 passaram, 66 pulados pelos projetos
+  (0 falhas); revisão local das 25 páginas no Chromium e no WebKit, celular e
+  computador (100 visitas): 0 violações axe WCAG 2.2 AA, 0 rolagem lateral,
+  0 erros, todos os links locais 200.
+- Página de conferência para o Matt: ver o registro de publicação abaixo.
+
 #### 12/12/2026 — Mac, Claude Code: fontes científicas da Leitura complementar (publicada em 12/12)
 
 - **Publicada em 12/12/2026** com o "Sim, pode publicar" do Matt. Fonte
