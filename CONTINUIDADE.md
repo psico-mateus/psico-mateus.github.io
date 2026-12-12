@@ -154,7 +154,7 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 12/12/2026 — Mac, Claude Code: base técnica na página Cuidados (não publicado)
+#### 12/12/2026 — Mac, Claude Code: base técnica na página Cuidados (publicada em 12/12)
 
 - Pedido do Matt ("Sim, revise Cuidados"). Branch
   `tarefa/mac-fontes-cuidados-20261212`. `cuidados/index.html` estava idêntico
@@ -173,6 +173,14 @@ a 13/11 estão no arquivo de histórico.
 - Testes: `pnpm test` na raiz 222 passaram, 66 pulados, 0 falhas; Cuidados
   no Chromium e no WebKit, celular e computador: 0 violações axe, sem
   rolagem lateral, letra da lista nova 16 px, 0 erros.
+- Página de conferência para o Matt: https://claude.ai/artifact/DUE5e3mfAVuu3Vb2naMhBV
+- **Publicada em 12/12/2026** com o "Sim, pode publicar" do Matt. Só
+  `cuidados/index.html` foi à `main`, como patch de 3 vias sobre `3fdf03e`
+  numa cópia separada da `main`: commit `44a426a`. Na cópia, `pnpm test` deu
+  190 aprovados, 65 pulados e 0 falhas. Build do GitHub Pages `built`.
+- Conferido no ar: a seção "Base técnica" e o DOI estão na página publicada;
+  Chromium e WebKit, celular e computador: 0 violações axe, sem rolagem
+  lateral, 0 erros.
 
 #### 12/12/2026 — Mac, Claude Code: fontes específicas nas 25 páginas de emoções (publicada em 12/12)
 
