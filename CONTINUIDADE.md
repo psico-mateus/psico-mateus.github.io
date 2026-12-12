@@ -154,7 +154,24 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 11/12/2026 — Mac, Claude Code: layout profissional limpo e organizado (não publicado)
+#### 11/12/2026 — Mac, Claude Code: layout profissional limpo e organizado (publicado em 12/12)
+
+- **Publicado em 12/12/2026 (12:06–12:07 UTC)** com o "Sim, pode publicar" do
+  Matt. Fonte `d0afa13`. Só interface: sem migração, sem segredo, sem banco.
+  - Snapshot fora do repositório idêntico ao `dist` (117 arquivos, sem links;
+    os 10 `.sql` são as migrações em `dist/.openai/drizzle`, como antes).
+    Dry-run dos dois com modos e bindings preservados (`local` / `proxy`,
+    `LEGACY_PORTAL=registros`, mesmo D1), `--keep-vars`.
+  - `registros` nova `c2955582-16d2-446a-b33a-086ba65af857` (anterior
+    `1a658886-cbff-499a-b727-aeb177fc1cfc`); `area-do-paciente` nova
+    `19dd2309-5bcf-468c-8c6c-ca201e877aa3` (anterior
+    `db1b5271-2a18-4755-a1b4-555d960f1457`). Legado primeiro.
+  - `/`, `/privacidade`, `/api/portal/session` 200 com `no-store` e `/sw.js`
+    200 nos dois; `test:smoke-public` ok; o CSS no ar (`PortalApp.CxlxiaeY.css`)
+    é o da montagem e tem as regras novas.
+  - Retorno, se preciso: `rollback` para as versões anteriores acima (só código
+    e assets; nada de banco). Não verificado: a tela com login real no aparelho
+    do Matt.
 
 - Pedido do Matt: arrumar o layout profissional, que "ficou para trás", "clean
   igual do paciente" e "bem organizado", revisando tudo antes. Branch
