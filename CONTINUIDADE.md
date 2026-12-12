@@ -154,7 +154,38 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 11/12/2026 — Mac, Claude Code: criptografia, etapa 2 (só no código, não publicada)
+#### 11/12/2026 — Mac, Claude Code: criptografia, etapa 2 (publicada no mesmo dia)
+
+- **Publicada em 11/12/2026 (noite; 00:42–00:55 UTC de 12/12)**, com o "Sim,
+  pode fazer" do Matt e depois "pode aceitar tudo". Fonte `3a5780e`.
+  1. Bookmark do Time Travel anotado às 00:42:16 UTC (guardado fora do
+     repositório, na pasta de notas da sessão).
+  2. Migração 0009 aplicada (28 comandos). Antes e depois, iguais: 105
+     registros, 2 revisões, 453 campos do mapa, 1 cópia, 7 avisos; soma das
+     datas de `entries.updated_at` e das revisões idêntica; 3 gatilhos e 5
+     índices recriados; nenhuma tabela `_new` sobrando.
+  3. Snapshot igual ao `dist`, sem links (os 10 `.sql` são as migrações dentro
+     de `dist/.openai/drizzle`, já presentes em publicações anteriores);
+     dry-run dos dois com bindings e modos preservados (`local` / `proxy`,
+     `LEGACY_PORTAL=registros`, mesmo D1). `registros` nova
+     `1a658886-cbff-499a-b727-aeb177fc1cfc` (anterior `73b31eb0-1e64-4948-b9c6-68133a0500cb`);
+     `area-do-paciente` nova `db1b5271-2a18-4755-a1b4-555d960f1457` (anterior
+     `7bbcbb3d-aec1-4569-a895-a787cc2128e7`). `/`, `/privacidade`, `/sw.js` e
+     sessão anônima 200 nos dois, `no-store`; rota de conversão sem login 401;
+     `test:smoke-public` ok.
+  4. Conversão pelo botão, digitada pelo Matt. As duas primeiras tentativas não
+     chegaram ao servidor (o aparelho ainda mostrava a versão antiga; resolveu
+     fechando e reabrindo). 1ª chamada: 104 registros, 2 revisões, 400 campos
+     do mapa, 1 cópia, 7 avisos; 2ª: 43 campos do mapa; faltam 0. Duas linhas
+     `convert_legacy_records` no `access_logs`. `wrangler tail` sem erro.
+  5. Conferência só com contagens: nada sem prefixo em nenhuma das cinco
+     tabelas; datas dos registros antigos e das revisões idênticas às de antes
+     (ordem e "atualizado em" preservados). Não conferido: o Matt abrir na tela
+     um registro, uma revisão, o Meu mapa e um aviso.
+- **Retorno agora**: ver "Retorno de código depois da etapa 2" abaixo; depois da
+  conversão vale para todos os itens. Preferir corrigir para frente.
+- **Pendente (sem pressa):** tirar a rota e o botão de conversão (ver
+  "Como desligar ou remover depois de usada" abaixo), numa publicação futura.
 
 - Pedido do Matt (repassado pela sessão da proposta visual): etapa 2 da
   prioridade 2 de `docs/plano-revisao-2026-11.md`, **sem nenhum passo remoto**.
@@ -255,10 +286,9 @@ a 13/11 estão no arquivo de histórico.
   38, Meu mapa 38, avisos 40 (em cada motor).
 - Não rodado: iPhone. O botão novo da conta profissional não foi visto em
   captura de tela (as telas automáticas cobrem a conta do paciente).
-- **Pausa:** a assinatura do Claude do Matt acaba em 13/12/2026 e só volta
-  depois das férias. Combinado não começar nenhum passo remoto antes disso. O
-  portal no ar fica como está (etapa 1), estável. Na volta, começar pelo passo 1
-  dos "Passos remotos" abaixo.
+- **Pausa:** a assinatura do Claude do Matt acaba em 13/12/2026 e só volta em
+  janeiro. Ele pediu para usar tudo até lá; por isso a etapa 2 foi publicada no
+  mesmo dia (ver o topo deste registro).
 - **Ordem obrigatória no ar: migração 0009 antes do código.** O código novo
   grava cifra maior que os CHECK antigos (ex.: um título de aviso de 60
   caracteres vira ~130); sem a 0009, essas gravações falhariam. O código
@@ -271,7 +301,7 @@ a 13/11 estão no arquivo de histórico.
   paciente e a lista de cópias do mapa vista pelo profissional também dão erro.
   Depois da conversão isso vale para todos. Nada se perde: a versão nova lê
   tudo de volta. Restauração de banco nunca é automática.
-- **Passos remotos, em ordem, cada um com o "sim" do Matt** (nenhum foi feito):
+- **Passos remotos, em ordem, cada um com o "sim" do Matt** (todos feitos em 11/12; ver o topo):
   1. *Anotar o bookmark do Time Travel* (só leitura):
      `pnpm exec wrangler d1 time-travel info psico-mateus-registros -c wrangler.legacy.jsonc`.
      Guardar o bookmark e a hora fora do repositório. É último recurso manual:
@@ -1076,10 +1106,8 @@ a 13/11 estão no arquivo de histórico.
 
 - **Criptografia dos registros, etapa 1** (11/12/2026): publicada no mesmo dia
   com o aceite do Matt ("Aceito, publica"). Ver o registro de 11/12.
-- **Criptografia, etapa 2** (11/12/2026): só no código, na branch
-  `tarefa/mac-criptografia-registros-20261211`. Migração 0009, conversão e
-  publicação dependem do "sim" do Matt, um passo de cada vez, na ordem do
-  registro de 11/12 ("Passos remotos").
+- **Criptografia, etapa 2** (11/12/2026): migração 0009, publicação e conversão
+  feitas no mesmo dia com o "sim" do Matt. Ver o registro de 11/12.
 
 Fora isso, nada. Publicado em 11/12/2026 com o aceite do Matt ("Aceito, publica"):
 - página inicial mais enxuta: `main` `b8d214d` (cópia da main: 190 passaram,
