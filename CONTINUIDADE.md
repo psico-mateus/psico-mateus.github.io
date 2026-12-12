@@ -154,7 +154,23 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 12/12/2026 — Mac, Claude Code: fontes científicas da Leitura complementar (não publicado)
+#### 12/12/2026 — Mac, Claude Code: fontes científicas da Leitura complementar (publicada em 12/12)
+
+- **Publicada em 12/12/2026** com o "Sim, pode publicar" do Matt. Fonte
+  `2d19524`. Só conteúdo: sem migração, sem segredo, sem banco. Página de
+  conferência para o Matt: https://claude.ai/artifact/ULcwh5XNTG24AMPyfTocqU
+  - `build:worker` ok; snapshot fora do repositório idêntico ao `dist` (117
+    arquivos, sem links, nenhum arquivo sensível fora das 10 migrações).
+    Dry-run dos dois com modos e bindings preservados, `--keep-vars`.
+  - `registros` nova `2ac7414a-646b-4a03-83c4-38b47dcfe796` (anterior
+    `e0a33803-a58f-48da-8ab7-053dee694277`); `area-do-paciente` nova
+    `f292d2cd-d508-4b54-8249-cefe4e1a3769` (anterior
+    `360d6b41-a47b-4998-ae18-008af3544076`). Legado primeiro.
+  - `/`, `/privacidade`, `/api/portal/session` 200 com `no-store` e `/sw.js`
+    200 nos dois; `test:smoke-public` ok; as fontes novas estão no JavaScript
+    servido pelos dois endereços; painel novo mantido e botão retirado ausente.
+  - Retorno, se preciso: `rollback` para as versões anteriores acima (só código
+    e assets; nada de banco).
 
 - Pedido do Matt ("Sim, revise os textos"), com a autorização permanente de
   arrumar conteúdo com base científica e referência bibliográfica. Branch
