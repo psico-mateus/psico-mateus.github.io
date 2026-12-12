@@ -39,7 +39,6 @@ import {
   type PatientRoute,
 } from "./patient-navigation";
 import { ProfessionalDashboard } from "./ProfessionalDashboard";
-import { ProfessionalRecordEncryption } from "./ProfessionalRecordEncryption";
 import {
   ThoughtReviewEditor,
   ThoughtReviewReadOnly,
@@ -3885,7 +3884,6 @@ function AccountPanel({
           ) : null}
         </section>
       ) : null}
-      {role === "therapist" ? <ProfessionalRecordEncryption csrf={csrf} /> : null}
       {role === "therapist" ? <section className="account-sessions" aria-labelledby={`account-sessions-title-${role}`}>
         <div>
           <h3 id={`account-sessions-title-${role}`}>Sessões e dispositivos</h3>

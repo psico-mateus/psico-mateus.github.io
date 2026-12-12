@@ -27,10 +27,6 @@ import {
   type EntryThoughtReviewJoinedColumns,
 } from "@/lib/entry-thought-review";
 import {
-  convertLegacyRecords,
-  recordCipherLimitsApplied,
-} from "@/lib/record-conversion";
-import {
   decryptEntryRows,
   encryptEntryFields,
   entryRowIsReadable,
@@ -1918,47 +1914,6 @@ async function handlePost(request: Request, path: string): Promise<Response> {
     }
     await audit(user.id, "confirm_professional_mfa_transfer", "account");
     return json({ ok: true });
-  }
-  if (path === "/professional/maintenance/record-encryption") {
-    // Conversão única dos textos antigos (etapa 2 da criptografia). Só a
-    // conta profissional, com CSRF e um código novo do autenticador. Devolve
-    // apenas contagens. Pode ser removida depois que "remaining" zerar.
-    const session = await requireSession(request, "therapist");
-    requireCsrf(request, session);
-    await checkReauthenticationRateLimit(session);
-    const user = await DB.prepare("SELECT * FROM users WHERE id = ?")
-      .bind(session.userId)
-      .first<UserRow>();
-    if (!user) throw new PortalError(401, "Faça login para continuar.");
-    if (!user.totp_secret || !user.totp_enabled) {
-      throw new PortalError(400, "O MFA profissional não está configurado.");
-    }
-    const verification = await verifyTotp(
-      await decrypt(APP_SECRET, user.totp_secret),
-      String(input.totp ?? ""),
-      user.last_totp_counter,
-    );
-    if (
-      !verification.valid ||
-      verification.counter === null ||
-      !(await consumeActiveTherapistTotpCounter(user, verification.counter))
-    ) {
-      throw new PortalError(400, "O código do autenticador não confere.");
-    }
-    if (!(await recordCipherLimitsApplied(DB))) {
-      throw new PortalError(
-        409,
-        "A atualização do banco (migração 0009) ainda não foi aplicada. Nada foi alterado.",
-      );
-    }
-    const result = await convertLegacyRecords(DB, APP_SECRET);
-    await audit(user.id, "convert_legacy_records", "maintenance");
-    // Só contagens: nenhum texto, cifra, nome ou identificador de paciente.
-    console.log(JSON.stringify({ event: "record_encryption_conversion", ...result }));
-    return json({
-      ...result,
-      done: Object.values(result.remaining).every((count) => count === 0),
-    });
   }
   const viewedEntry = path.match(
     /^\/professional\/entries\/([A-Za-z0-9_-]+)\/viewed$/u,

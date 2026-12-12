@@ -3707,85 +3707,16 @@ for (const [target, suffix] of [
 
 await clearSyntheticAuthWindows();
 {
-  // Etapa 2: conversão única dos textos antigos, dentro do Worker.
-  const conversionPatient = session();
+  // A conversão única dos textos antigos rodou em produção em 11/12/2026 e foi
+  // retirada em 12/12/2026: a rota não existe mais, nem para a conta profissional.
   expectStatus(
-    await api("/login", {
+    await api("/professional/maintenance/record-encryption", {
       method: "POST",
-      body: { email: synthetic.patientEmailA, password: "SenhaPacienteNova123" },
-      auth: conversionPatient,
-      clientIp: "203.0.113.95",
+      body: { totp: "000000" },
+      auth: therapist,
     }),
-    200,
-    "sessão de paciente para a conversão",
-  );
-  const conversionEntryId = "entry_conversao_sintetica_legivel";
-  const conversionValues = {
-    title: "Conversão antiga sintética",
-    happened: "Texto sintético que ainda estava legível.",
-    body: "",
-    thoughts: "Pensamento sintético para converter.",
-    urge: "",
-    emotion: "Calma",
-    intensity: 2,
-    message: "",
-  };
-  await insertLegacyPlainEntry(conversionPatient.user.id, conversionEntryId, conversionValues);
-  const entryBeforeConversion = await storedEntryRow(conversionEntryId);
-  const path = "/professional/maintenance/record-encryption";
-  expectStatus(
-    await api(path, { method: "POST", body: { totp: "000000" }, auth: conversionPatient }),
-    403,
-    "paciente não pode rodar a conversão",
-  );
-  expectStatus(
-    await api(path, { method: "POST", body: { totp: "000000" }, auth: therapist, includeCsrf: false }),
-    403,
-    "conversão sem CSRF",
-  );
-  expectStatus(
-    await api(path, { method: "POST", body: { totp: "000000" }, auth: therapist }),
-    400,
-    "conversão com código errado",
-  );
-  assert.equal((await storedEntryRow(conversionEntryId)).title, conversionValues.title, "código errado não converte nada");
-  await clearSyntheticAuthWindows();
-  const conversionTime = Date.now();
-  await setProfessionalTotpCounter(therapist.user.id, Math.floor(conversionTime / 30_000) - 2);
-  const conversion = await api(path, {
-    method: "POST",
-    body: { totp: totp(setup.payload.totp_secret, conversionTime) },
-    auth: therapist,
-  });
-  expectStatus(conversion, 200, "conversão dos textos antigos");
-  assert.ok(conversion.payload.converted.entries >= 1);
-  assert.equal(conversion.payload.done, true);
-  assert.ok(Object.values(conversion.payload.remaining).every((count) => count === 0));
-  assert.deepEqual(Object.keys(conversion.payload).sort(), ["converted", "done", "remaining"]);
-  const entryAfterConversion = await storedEntryRow(conversionEntryId);
-  assertStoredEntryEncrypted(entryAfterConversion, conversionValues, "registro convertido");
-  assert.equal(entryAfterConversion.updated_at, entryBeforeConversion.updated_at, "a conversão não muda a data");
-  const convertedRead = (await api("/entries", { auth: conversionPatient })).payload.entries
-    .find((entry) => entry.id === conversionEntryId);
-  assert.equal(convertedRead.title, conversionValues.title);
-  assert.equal(convertedRead.thoughts, conversionValues.thoughts);
-  const logs = await serializedAccessLogs();
-  assert.match(logs, /convert_legacy_records/u);
-  assert.equal(logs.includes("Conversão antiga") || logs.includes("ainda estava legível"), false);
-  // Segunda rodada: nada a fazer.
-  await clearSyntheticAuthWindows();
-  const again = await api(path, {
-    method: "POST",
-    body: { totp: totp(setup.payload.totp_secret, conversionTime + 30_000) },
-    auth: therapist,
-  });
-  expectStatus(again, 200, "segunda rodada da conversão");
-  assert.ok(Object.values(again.payload.converted).every((count) => count === 0));
-  assert.equal(again.payload.done, true);
-  expectStatus(
-    await api(`/entries/${conversionEntryId}`, { method: "DELETE", auth: conversionPatient }),
-    204,
-    "limpeza do registro convertido",
+    404,
+    "rota de conversão retirada",
   );
 }
 
