@@ -183,7 +183,7 @@ a 13/11 estão no arquivo de histórico.
   (0 falhas); revisão local das 25 páginas no Chromium e no WebKit, celular e
   computador (100 visitas): 0 violações axe WCAG 2.2 AA, 0 rolagem lateral,
   0 erros, todos os links locais 200.
-- Página de conferência para o Matt: ver o registro de publicação abaixo.
+- Página de conferência para o Matt: https://claude.ai/artifact/VrRWzTKRbGyepUo9Jk4yGt
 
 #### 12/12/2026 — Mac, Claude Code: fontes científicas da Leitura complementar (publicada em 12/12)
 
