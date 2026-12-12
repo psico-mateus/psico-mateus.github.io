@@ -154,7 +154,7 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 12/12/2026 — Mac, Claude Code: fontes específicas nas 25 páginas de emoções (não publicado)
+#### 12/12/2026 — Mac, Claude Code: fontes específicas nas 25 páginas de emoções (publicada em 12/12)
 
 - Pedido do Matt ("Sim, revise as emoções"). Branch
   `tarefa/mac-fontes-emocoes-20261212`. Só `emocoes/*/index.html`, que estão
@@ -184,6 +184,15 @@ a 13/11 estão no arquivo de histórico.
   computador (100 visitas): 0 violações axe WCAG 2.2 AA, 0 rolagem lateral,
   0 erros, todos os links locais 200.
 - Página de conferência para o Matt: https://claude.ai/artifact/VrRWzTKRbGyepUo9Jk4yGt
+- **Publicada em 12/12/2026** com o "Sim, pode publicar" do Matt. Só as 25
+  páginas foram à `main`, como patch de 3 vias sobre `b8d214d` numa cópia
+  separada da `main`: commit `3fdf03e`. Na cópia, `pnpm test` deu 190
+  aprovados, 65 pulados e 0 falhas, e as 25 páginas ficaram idênticas às
+  testadas aqui. Build do GitHub Pages `built` para `3fdf03e`.
+- Conferido no ar: as 25 páginas trazem a fonte nova, a data nova e o
+  `dateModified` 2026-12-12. Revisão no ar (Chromium nas 25, WebKit em 3,
+  celular e computador, 56 visitas): 0 violações axe, 0 rolagem lateral,
+  0 erros, todos os links do site 200.
 
 #### 12/12/2026 — Mac, Claude Code: fontes científicas da Leitura complementar (publicada em 12/12)
 
