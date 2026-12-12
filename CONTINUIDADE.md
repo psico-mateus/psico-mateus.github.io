@@ -154,6 +154,47 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: fontes científicas da Leitura complementar (não publicado)
+
+- Pedido do Matt ("Sim, revise os textos"), com a autorização permanente de
+  arrumar conteúdo com base científica e referência bibliográfica. Branch
+  `tarefa/mac-fontes-leitura-20261212`.
+- Lidos os 30 artigos da Leitura complementar (`app/education-content.ts`).
+  Os textos estão corretos e coerentes com as fontes. **Nenhuma frase mudou.**
+  O ponto fraco eram as fontes: vários artigos do dia a dia citavam só o
+  manual geral de TCC (Beck, 2020) ou páginas gerais da OMS, que não sustentam
+  a afirmação específica do texto.
+- **16 fontes novas em 14 artigos**, todas conferidas no Crossref (autores,
+  ano, revista, volume e páginas), com link pelo DOI:
+  - emoções, pensamentos e comportamentos: Hofmann et al. (2012), revisão de
+    meta-análises da TCC;
+  - pensamentos automáticos, distorções e crenças: Beck (1976), livro clássico
+    (sem link);
+  - evitação: Salkovskis (1991), comportamentos de segurança;
+  - preocupação e ruminação: Watkins (2008), pensamento repetitivo construtivo
+    e improdutivo;
+  - regulação emocional: Gross (2015);
+  - procrastinação: Sirois e Pychyl (2013), alívio do humor no curto prazo;
+    Steel (2007), meta-análise;
+  - comunicação assertiva: Speed, Goldstein e Goldfried (2018);
+  - ativação comportamental: Dimidjian et al. (2006), ensaio clínico; Ekers et
+    al. (2014), meta-análise;
+  - sono: Harvey (2002), modelo cognitivo da insônia; Riemann et al. (2023),
+    diretriz europeia da insônia;
+  - raiva: Del Vecchio e O'Leary (2004), meta-análise;
+  - luto: Stroebe e Schut (1999), modelo do processo dual; Stroebe, Schut e
+    Boerner (2017), sobre a ideia de etapas do luto;
+  - psicose: Choe, Teplin e Abram (2008), sobre ser mais vítima do que autor
+    de violência.
+- Fontes antigas: as 36 conferidas; 33 abrem, Beck (2020) é livro sem link, e
+  as duas resoluções do CFP (que não aparecem para pacientes) ficam atrás da
+  verificação "Just a moment" do Cloudflare em atosoficiais.com.br. Não
+  contornada; conferir à mão quando houver tempo.
+- Testes: `tests/education.test.mjs` com o mapa novo de fontes por artigo e um
+  teste novo (artigo de revista abre pelo DOI e tem ano e revista). `pnpm lint`
+  ok; `pnpm test` **352/352**; recursos no WebKit e no Chromium 13/13 (lista de
+  fontes legível, links em nova aba); `build:worker` ok, fontes novas no build.
+
 #### 12/12/2026 — Mac, Claude Code: revisão antes das férias (publicada em 12/12)
 
 - **Publicada em 12/12/2026.** O Matt respondeu "continue" à pergunta "Posso

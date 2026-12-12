@@ -190,28 +190,65 @@ test("article references follow the reviewed clinical mapping", () => {
     "emocoes-pensamentos-comportamentos": [
       "BECK2020",
       "WHO_MENTAL_HEALTH_2025",
+      "HOFMANN2012",
     ],
-    "pensamentos-automaticos": ["BECK2020"],
-    "distorcoes-cognitivas": ["BECK2020"],
-    "crencas-e-padroes": ["BECK2020"],
-    "evitacao-e-alivio-imediato": ["BECK2020", "NICE_CG113", "NICE_CG159"],
-    "preocupacao-e-ruminacao": ["BECK2020", "NICE_NG222", "NICE_CG113"],
-    "regulacao-emocional": ["BECK2020", "WHO_MENTAL_HEALTH_2025"],
+    "pensamentos-automaticos": [
+      "BECK2020",
+      "BECK1976",
+    ],
+    "distorcoes-cognitivas": [
+      "BECK2020",
+      "BECK1976",
+    ],
+    "crencas-e-padroes": [
+      "BECK2020",
+      "BECK1976",
+    ],
+    "evitacao-e-alivio-imediato": [
+      "BECK2020",
+      "NICE_CG113",
+      "NICE_CG159",
+      "SALKOVSKIS1991",
+    ],
+    "preocupacao-e-ruminacao": [
+      "BECK2020",
+      "NICE_NG222",
+      "NICE_CG113",
+      "WATKINS2008",
+    ],
+    "regulacao-emocional": [
+      "BECK2020",
+      "WHO_MENTAL_HEALTH_2025",
+      "GROSS2015",
+    ],
     "procrastinacao-e-dificuldade-para-comecar": [
       "BECK2020",
       "NICE_NG87",
       "BR_PCDT_TDAH",
+      "SIROIS2013",
+      "STEEL2007",
     ],
-    "comunicacao-assertiva-e-limites": ["BECK2020"],
-    "ativacao-comportamental-rotina-e-energia": ["BECK2020", "NICE_NG222"],
+    "comunicacao-assertiva-e-limites": [
+      "BECK2020",
+      "SPEED2018",
+    ],
+    "ativacao-comportamental-rotina-e-energia": [
+      "BECK2020",
+      "NICE_NG222",
+      "DIMIDJIAN2006",
+      "EKERS2014",
+    ],
     "sono-e-saude-mental": [
       "WHO_MENTAL_HEALTH_2025",
       "NICE_NG222",
       "NICE_CG185",
+      "HARVEY2002",
+      "RIEMANN2023",
     ],
     "raiva-impulsividade-e-perda-de-controle": [
       "BECK2020",
       "WHO_MENTAL_DISORDERS_2025",
+      "DELVECCHIO2004",
     ],
     "estresse-sobrecarga-e-burnout": [
       "WHO_BURNOUT",
@@ -226,6 +263,8 @@ test("article references follow the reviewed clinical mapping", () => {
     "luto-perdas-e-mudancas-importantes": [
       "CID11_CDDR",
       "WHO_MENTAL_HEALTH_2025",
+      "STROEBE1999",
+      "STROEBE2017",
     ],
     "ansiedade-generalizada-e-preocupacao-excessiva": [
       "CID11_CDDR",
@@ -281,6 +320,7 @@ test("article references follow the reviewed clinical mapping", () => {
       "NICE_CG178",
       "BR_PCDT_ESQUIZOFRENIA",
       "NIMH_TOPICS",
+      "CHOE2008",
     ],
     "transtorno-personalidade-borderline": [
       "CID11_CDDR",
@@ -333,6 +373,22 @@ test("high-risk readings point to the dedicated immediate-help page", async () =
   assert.match(education, /href=\{careUrl\}/);
   assert.match(education, /Cuidados e ajuda imediata/);
   assert.doesNotMatch(education, /education-safety"[^>]*role="alert"/);
+});
+
+test("journal articles cite their DOI and dated verification", () => {
+  // Fontes acadêmicas (12/12/2026): cada artigo de revista abre pelo DOI.
+  const articles = Object.values(educationReferences).filter(
+    (reference) => reference.kind === "journal-article",
+  );
+  assert.ok(articles.length >= 15);
+  for (const reference of articles) {
+    assert.match(reference.url ?? "", /^https:\/\/doi\.org\/10\.\d{4,}\//u, reference.id);
+    assert.ok(reference.year, `${reference.id} precisa do ano`);
+    assert.ok(reference.note, `${reference.id} precisa da revista, volume e páginas`);
+  }
+  for (const id of ["WATKINS2008", "GROSS2015", "HARVEY2002", "STROEBE1999", "CHOE2008"]) {
+    assert.equal(educationReferences[id].lastVerified, "2026-12-12");
+  }
 });
 
 test("technical and legal references never appear in clinical articles", () => {

@@ -308,6 +308,198 @@ export const educationReferences = {
     lastVerified,
     note: "Guilford Press.",
   },
+  // Fontes acadêmicas acrescentadas em 12/12/2026; DOIs conferidos no Crossref.
+  HOFMANN2012: {
+    id: "HOFMANN2012",
+    institution: "Hofmann, S. G.; Asnaani, A.; Vonk, I. J. J.; Sawyer, A. T.; Fang, A.",
+    title: "The efficacy of cognitive behavioral therapy: a review of meta-analyses",
+    year: 2012,
+    url: "https://doi.org/10.1007/s10608-012-9476-1",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Cognitive Therapy and Research, 36(5), 427–440.",
+  },
+  BECK1976: {
+    id: "BECK1976",
+    institution: "Aaron T. Beck",
+    title: "Cognitive Therapy and the Emotional Disorders",
+    year: 1976,
+    jurisdiction: "international",
+    kind: "book",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "International Universities Press.",
+  },
+  SALKOVSKIS1991: {
+    id: "SALKOVSKIS1991",
+    institution: "Salkovskis, P. M.",
+    title: "The importance of behaviour in the maintenance of anxiety and panic: a cognitive account",
+    year: 1991,
+    url: "https://doi.org/10.1017/S0141347300011472",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Behavioural Psychotherapy, 19(1), 6–19.",
+  },
+  WATKINS2008: {
+    id: "WATKINS2008",
+    institution: "Watkins, E. R.",
+    title: "Constructive and unconstructive repetitive thought",
+    year: 2008,
+    url: "https://doi.org/10.1037/0033-2909.134.2.163",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Psychological Bulletin, 134(2), 163–206.",
+  },
+  GROSS2015: {
+    id: "GROSS2015",
+    institution: "Gross, J. J.",
+    title: "Emotion regulation: current status and future prospects",
+    year: 2015,
+    url: "https://doi.org/10.1080/1047840X.2014.940781",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Psychological Inquiry, 26(1), 1–26.",
+  },
+  SIROIS2013: {
+    id: "SIROIS2013",
+    institution: "Sirois, F.; Pychyl, T.",
+    title: "Procrastination and the priority of short-term mood regulation: consequences for future self",
+    year: 2013,
+    url: "https://doi.org/10.1111/spc3.12011",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Social and Personality Psychology Compass, 7(2), 115–127.",
+  },
+  STEEL2007: {
+    id: "STEEL2007",
+    institution: "Steel, P.",
+    title: "The nature of procrastination: a meta-analytic and theoretical review of quintessential self-regulatory failure",
+    year: 2007,
+    url: "https://doi.org/10.1037/0033-2909.133.1.65",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Psychological Bulletin, 133(1), 65–94.",
+  },
+  SPEED2018: {
+    id: "SPEED2018",
+    institution: "Speed, B. C.; Goldstein, B. L.; Goldfried, M. R.",
+    title: "Assertiveness training: a forgotten evidence-based treatment",
+    year: 2018,
+    url: "https://doi.org/10.1111/cpsp.12216",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Clinical Psychology: Science and Practice, 25(1), e12216.",
+  },
+  DIMIDJIAN2006: {
+    id: "DIMIDJIAN2006",
+    institution: "Dimidjian, S.; Hollon, S. D.; Dobson, K. S. et al.",
+    title: "Randomized trial of behavioral activation, cognitive therapy, and antidepressant medication in the acute treatment of adults with major depression",
+    year: 2006,
+    url: "https://doi.org/10.1037/0022-006X.74.4.658",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Journal of Consulting and Clinical Psychology, 74(4), 658–670.",
+  },
+  EKERS2014: {
+    id: "EKERS2014",
+    institution: "Ekers, D.; Webster, L.; van Straten, A.; Cuijpers, P.; Richards, D.; Gilbody, S.",
+    title: "Behavioural activation for depression; an update of meta-analysis of effectiveness and sub group analysis",
+    year: 2014,
+    url: "https://doi.org/10.1371/journal.pone.0100100",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "PLoS ONE, 9(6), e100100.",
+  },
+  HARVEY2002: {
+    id: "HARVEY2002",
+    institution: "Harvey, A. G.",
+    title: "A cognitive model of insomnia",
+    year: 2002,
+    url: "https://doi.org/10.1016/S0005-7967(01)00061-4",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Behaviour Research and Therapy, 40(8), 869–893.",
+  },
+  RIEMANN2023: {
+    id: "RIEMANN2023",
+    institution: "Riemann, D.; Espie, C. A.; Altena, E. et al.",
+    title: "The European Insomnia Guideline: an update on the diagnosis and treatment of insomnia 2023",
+    year: 2023,
+    url: "https://doi.org/10.1111/jsr.14035",
+    jurisdiction: "international",
+    kind: "clinical-guideline",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Journal of Sleep Research, 32(6), e14035. Diretriz da European Sleep Research Society.",
+  },
+  DELVECCHIO2004: {
+    id: "DELVECCHIO2004",
+    institution: "Del Vecchio, T.; O'Leary, K. D.",
+    title: "Effectiveness of anger treatments for specific anger problems: a meta-analytic review",
+    year: 2004,
+    url: "https://doi.org/10.1016/j.cpr.2003.09.006",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Clinical Psychology Review, 24(1), 15–34.",
+  },
+  STROEBE1999: {
+    id: "STROEBE1999",
+    institution: "Stroebe, M.; Schut, H.",
+    title: "The dual process model of coping with bereavement: rationale and description",
+    year: 1999,
+    url: "https://doi.org/10.1080/074811899201046",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Death Studies, 23(3), 197–224.",
+  },
+  STROEBE2017: {
+    id: "STROEBE2017",
+    institution: "Stroebe, M.; Schut, H.; Boerner, K.",
+    title: "Cautioning health-care professionals: bereaved persons are misguided through the stages of grief",
+    year: 2017,
+    url: "https://doi.org/10.1177/0030222817691870",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "OMEGA – Journal of Death and Dying, 74(4), 455–473.",
+  },
+  CHOE2008: {
+    id: "CHOE2008",
+    institution: "Choe, J. Y.; Teplin, L. A.; Abram, K. M.",
+    title: "Perpetration of violence, violent victimization, and severe mental illness: balancing public health concerns",
+    year: 2008,
+    url: "https://doi.org/10.1176/ps.2008.59.2.153",
+    jurisdiction: "international",
+    kind: "journal-article",
+    patientFacing: true,
+    lastVerified: "2026-12-12",
+    note: "Psychiatric Services, 59(2), 153–164.",
+  },
   BR_MS_SAMU_192: {
     id: "BR_MS_SAMU_192",
     institution: "Ministério da Saúde",
@@ -583,7 +775,8 @@ export const educationArticles: EducationArticle[] = [
     ],
     "references": [
       "BECK2020",
-      "WHO_MENTAL_HEALTH_2025"
+      "WHO_MENTAL_HEALTH_2025",
+      "HOFMANN2012"
     ]
   },
   {
@@ -685,7 +878,8 @@ export const educationArticles: EducationArticle[] = [
       }
     ],
     "references": [
-      "BECK2020"
+      "BECK2020",
+      "BECK1976"
     ]
   },
   {
@@ -789,7 +983,8 @@ export const educationArticles: EducationArticle[] = [
       }
     ],
     "references": [
-      "BECK2020"
+      "BECK2020",
+      "BECK1976"
     ]
   },
   {
@@ -908,7 +1103,8 @@ export const educationArticles: EducationArticle[] = [
       }
     ],
     "references": [
-      "BECK2020"
+      "BECK2020",
+      "BECK1976"
     ]
   },
   {
@@ -1021,7 +1217,8 @@ export const educationArticles: EducationArticle[] = [
     "references": [
       "BECK2020",
       "NICE_CG113",
-      "NICE_CG159"
+      "NICE_CG159",
+      "SALKOVSKIS1991"
     ]
   },
   {
@@ -1115,7 +1312,8 @@ export const educationArticles: EducationArticle[] = [
     "references": [
       "BECK2020",
       "NICE_NG222",
-      "NICE_CG113"
+      "NICE_CG113",
+      "WATKINS2008"
     ]
   },
   {
@@ -1243,7 +1441,8 @@ export const educationArticles: EducationArticle[] = [
     ],
     "references": [
       "BECK2020",
-      "WHO_MENTAL_HEALTH_2025"
+      "WHO_MENTAL_HEALTH_2025",
+      "GROSS2015"
     ],
     "guideLink": true
   },
@@ -1368,7 +1567,9 @@ export const educationArticles: EducationArticle[] = [
     "references": [
       "BECK2020",
       "NICE_NG87",
-      "BR_PCDT_TDAH"
+      "BR_PCDT_TDAH",
+      "SIROIS2013",
+      "STEEL2007"
     ]
   },
   {
@@ -1477,7 +1678,8 @@ export const educationArticles: EducationArticle[] = [
       }
     ],
     "references": [
-      "BECK2020"
+      "BECK2020",
+      "SPEED2018"
     ]
   },
   {
@@ -1601,7 +1803,9 @@ export const educationArticles: EducationArticle[] = [
     ],
     "references": [
       "BECK2020",
-      "NICE_NG222"
+      "NICE_NG222",
+      "DIMIDJIAN2006",
+      "EKERS2014"
     ]
   },
   {
@@ -1709,7 +1913,9 @@ export const educationArticles: EducationArticle[] = [
     "references": [
       "WHO_MENTAL_HEALTH_2025",
       "NICE_NG222",
-      "NICE_CG185"
+      "NICE_CG185",
+      "HARVEY2002",
+      "RIEMANN2023"
     ]
   },
   {
@@ -1822,7 +2028,8 @@ export const educationArticles: EducationArticle[] = [
     ],
     "references": [
       "BECK2020",
-      "WHO_MENTAL_DISORDERS_2025"
+      "WHO_MENTAL_DISORDERS_2025",
+      "DELVECCHIO2004"
     ],
     "safety": "Se você sente que pode agredir alguém, não consegue se afastar ou há armas e objetos que possam causar ferimentos ao alcance, interrompa a situação e procure ajuda imediata. Não use o registro esperando resposta."
   },
@@ -2184,7 +2391,9 @@ export const educationArticles: EducationArticle[] = [
     ],
     "references": [
       "CID11_CDDR",
-      "WHO_MENTAL_HEALTH_2025"
+      "WHO_MENTAL_HEALTH_2025",
+      "STROEBE1999",
+      "STROEBE2017"
     ],
     "relatedSlugs": [
       "depressao"
@@ -3911,7 +4120,8 @@ export const educationArticles: EducationArticle[] = [
       "CID11_CDDR",
       "NICE_CG178",
       "BR_PCDT_ESQUIZOFRENIA",
-      "NIMH_TOPICS"
+      "NIMH_TOPICS",
+      "CHOE2008"
     ],
     "safety": ""
   },
