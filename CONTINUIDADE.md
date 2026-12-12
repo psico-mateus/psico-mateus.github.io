@@ -170,8 +170,9 @@ a 13/11 estão no arquivo de histórico.
     200 nos dois; `test:smoke-public` ok; o CSS no ar (`PortalApp.CxlxiaeY.css`)
     é o da montagem e tem as regras novas.
   - Retorno, se preciso: `rollback` para as versões anteriores acima (só código
-    e assets; nada de banco). Não verificado: a tela com login real no aparelho
-    do Matt.
+    e assets; nada de banco).
+  - 12/12: o Matt abriu o painel novo com o próprio login e respondeu "Está
+    tudo certo".
 
 - Pedido do Matt: arrumar o layout profissional, que "ficou para trás", "clean
   igual do paciente" e "bem organizado", revisando tudo antes. Branch
