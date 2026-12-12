@@ -154,6 +154,27 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: Cuidados com CVV por chat e Polícia Militar 190 (publicada em 12/12)
+
+- As duas sugestões da revisão de Cuidados, aprovadas pelo Matt depois de ver
+  o texto (https://claude.ai/artifact/SMyHSxaGEKhXhcmnhef4L5). Branch
+  `tarefa/mac-cuidados-cvv-190-20261212`, commit `40c87e6`.
+- "O que fazer": depois de "acione ajuda imediata", entrou "Se a violência ou
+  a ameaça estiver acontecendo, ligue para a Polícia Militar pelo número
+  **190**."
+- "Apoio emocional": depois de "24 horas por dia", entrou "Pelo site do CVV,
+  também é possível conversar por chat, em horários definidos, ou por
+  e-mail." com link para cvv.org.br. O chat do CVV tem horário (conferido em
+  cvv.org.br/chat), por isso o texto não promete 24 horas.
+- Testes: `pnpm test` na raiz 222 aprovados, 0 falhas; Cuidados no Chromium
+  e no WebKit, celular e computador: 0 violações axe, sem rolagem, 0 erros.
+- **Publicada em 12/12/2026** com o "Sim, pode publicar" do Matt: só
+  `cuidados/index.html` à `main`, patch de 3 vias sobre `44a426a` numa cópia
+  separada, commit `b8efc72`; `pnpm test` na cópia 190 aprovados, 0 falhas;
+  build do Pages `built`. Conferido no ar: as duas frases e a Base técnica
+  na página publicada; Chromium e WebKit, celular e computador, 0 violações
+  axe, sem rolagem, 0 erros.
+
 #### 12/12/2026 — Mac, Claude Code: base técnica na página Cuidados (publicada em 12/12)
 
 - Pedido do Matt ("Sim, revise Cuidados"). Branch
@@ -167,9 +188,8 @@ a 13/11 estão no arquivo de histórico.
   (limitar acesso a meios), NICE NG225 (2022) sobre autolesão e Stanley e
   Brown (2012), plano de segurança (DOI conferido no Crossref). Sem ponto e
   vírgula nem travessão no texto novo.
-- Sugestões que mudam texto e esperam o Matt (não feitas): citar que o CVV
-  também atende por chat e e-mail em cvv.org.br, e citar o 190 (Polícia
-  Militar) em risco de agressão.
+- Sugestões que mudavam texto (CVV por chat e e-mail, 190): aprovadas e
+  publicadas depois, ver o registro acima.
 - Testes: `pnpm test` na raiz 222 passaram, 66 pulados, 0 falhas; Cuidados
   no Chromium e no WebKit, celular e computador: 0 violações axe, sem
   rolagem lateral, letra da lista nova 16 px, 0 erros.
