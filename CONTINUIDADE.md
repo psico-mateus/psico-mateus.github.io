@@ -185,6 +185,43 @@ a 13/11 estão no arquivo de histórico.
 - Resultado com os dados de teste (altura da página inteira): início 40% mais
   curto no computador (4658 → 2756 px) e 19% no celular (7922 → 6351 px);
   paciente aberto 8% e 17%; acessos no celular 5%.
+- Segunda rodada, 12/12 (o Matt achou "os blocos muito grandes" e "muito feio";
+  pediu técnica e capricho), também só apresentação:
+  - listas numa folha branca só, com linhas finas: pacientes, acessos e convites;
+  - no computador (a partir de 1180 px), pacientes em tabela: nomes das colunas
+    uma vez só no topo (`patient-summary-columns`, `aria-hidden`), números em
+    colunas, "● 4 não vistos" em dourado e "✓ Tudo visto" em verde (o mesmo
+    check do paciente); cada linha mantém os rótulos para leitor de tela
+    (`dt` e "Último compartilhamento:" escondidos só visualmente);
+  - a linha inteira abre o paciente (o botão "Abrir conteúdos" cobre a linha,
+    com o mesmo nome acessível); no celular vira uma setinha ›;
+  - abas com nome curto no celular ("Conteúdos", "Acessos"), nome completo para
+    leitor de tela; contagem "—" das abas não abertas escondida só visualmente;
+  - "Atualizar" virou ação de texto com ↻ (ícone decorativo), como no
+    "Resumo dos registros" do paciente;
+  - itens do paciente: "Não visto"/"Visto" sem etiqueta em maiúsculas (ponto
+    dourado / check verde); "+" em círculo bege; filtro Todos/Não vistos/Vistos
+    no formato das abas; borda dourada dos não vistos preservada ao passar o mouse;
+  - acessos: botões neutros em bege, só "Revogar acesso" com contorno vermelho;
+  - convites: sem sombra; "Histórico de convites" como a linha com "+";
+  - sublinhado de passar o mouse só em aparelhos com mouse (`hover: hover`).
+  - botões e itens da área profissional sem transição (`transition: none`, como
+    no paciente). Motivo: com "menos movimento", o navegador fazia uma transição
+    de 0,01 ms na opacidade quando "Concluir visualização" voltava a ficar ativo;
+    no dourado, o axe media esse quadro com contraste 2,98 (no preto antigo
+    passava). Achado pelo `professional-history-ui` no Chromium.
+  - `tests/professional-history-ui.test.mjs`: a paleta esperada do filtro
+    Todos/Não vistos/Vistos passou a ser a das abas (ativo dourado-escuro
+    `rgb(121, 90, 35)` com texto `#fffdfa`; inativo em tinta). O teste de
+    contraste nos estados normal, passar o mouse e foco continua igual.
+  - `unreadShortLabel` (novo, só na lista): "4 não vistos" / "Tudo visto".
+  - Altura da página inteira com os dados de teste, contra o original: início
+    57% mais curto no computador (4658 → 1980 px) e 49% no celular
+    (7922 → 4016 px); paciente aberto 29% e 30%; acessos 26% e 35%;
+    convites 25% e 24%.
+  - Verificação automática de acessibilidade (axe, WCAG 2.2 AA) e rolagem
+    lateral em 320, 390, 768, 1024, 1280 e 1366 px, em todas as telas: nenhuma
+    falha.
 - Antes/depois para o Matt: https://claude.ai/artifact/Vbjqpn3pwY8j9riSLjQ7rG
 - `tests/manual-professional-visual-review.mjs` está desatualizado (trava em
   `waitForFunction` antes de qualquer mudança desta sessão); as capturas foram

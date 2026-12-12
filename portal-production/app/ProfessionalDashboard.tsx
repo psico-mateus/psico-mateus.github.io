@@ -87,6 +87,12 @@ function unreadContentCountLabel(count: number): string {
   return `${count} ${count === 1 ? "conteúdo ainda não visto" : "conteúdos ainda não vistos"}`;
 }
 
+// Short form for the patient list, where the row already names the patient.
+function unreadShortLabel(count: number): string {
+  if (count === 0) return "Tudo visto";
+  return `${count} ${count === 1 ? "não visto" : "não vistos"}`;
+}
+
 function RecoveryAuthorizationDialog({
   patient,
   busy,
@@ -296,12 +302,14 @@ function ProfessionalNavigation({
   const areas: Array<{
     id: ProfessionalArea;
     label: string;
+    shortLabel: string;
     count: number | null;
     countLabel: (count: number) => string;
   }> = [
     {
       id: "records",
       label: "Conteúdos compartilhados",
+      shortLabel: "Conteúdos",
       count: unreadEntryCount,
       countLabel: (count) =>
         `${count} ${count === 1 ? "conteúdo não visto" : "conteúdos não vistos"}`,
@@ -309,12 +317,14 @@ function ProfessionalNavigation({
     {
       id: "accesses",
       label: "Acessos de pacientes",
+      shortLabel: "Acessos",
       count: activePatientCount,
       countLabel: (count) => `${count} no total`,
     },
     {
       id: "invitations",
       label: "Convites",
+      shortLabel: "Convites",
       count: activeInvitationCount,
       countLabel: (count) => `${count} no total`,
     },
@@ -347,8 +357,16 @@ function ProfessionalNavigation({
           onClick={() => onChange(item.id)}
           onKeyDown={(event) => navigateWithArrows(event, index)}
         >
-          <span>{item.label}</span>
+          <span className="professional-navigation-label">
+            {item.shortLabel}
+            {item.label.length > item.shortLabel.length ? (
+              <span className="professional-navigation-label-rest">
+                {item.label.slice(item.shortLabel.length)}
+              </span>
+            ) : null}
+          </span>
           <small
+            className={item.count === null ? "is-unknown" : undefined}
             aria-label={
               item.count === null
                 ? "Contagem disponível ao abrir esta área"
@@ -717,7 +735,7 @@ function PatientList({
           disabled={loading}
           aria-disabled={loading || updating}
         >
-          {updating ? "Atualizando…" : "Atualizar"}
+          <span aria-hidden="true">↻</span> {updating ? "Atualizando…" : "Atualizar"}
         </button>
       </div>
 
@@ -814,6 +832,17 @@ function PatientList({
             Exibindo {displayedPatients.length} de {visiblePatients.length}{" "}
             {visiblePatients.length === 1 ? "paciente" : "pacientes"}.
           </p>
+          <div className="patient-summary-columns" aria-hidden="true">
+            <span>Paciente</span>
+            <span className="patient-summary-columns-metrics">
+              <span>Compartilhados</span>
+              <span>Mapa</span>
+              <span>Privados</span>
+            </span>
+            <span>Não vistos</span>
+            <span>Último compartilhamento</span>
+            <span />
+          </div>
           <div className="patient-summary-list" id="professional-patient-list">
           {displayedPatients.map((patient) => {
             const unreadCount = patient.unread_count + (patient.unread_map_count ?? 0);
@@ -835,12 +864,17 @@ function PatientList({
                       unreadCount > 0 ? " has-unread" : ""
                     }`}
                   >
-                    {unreadContentCountLabel(unreadCount)}
+                    {unreadShortLabel(unreadCount)}
                   </p>
                   <p className="record-meta">
-                    {latestSharedAt
-                      ? `Último compartilhamento: ${formatDate(latestSharedAt)}`
-                      : "Nenhum conteúdo compartilhado"}
+                    {latestSharedAt ? (
+                      <>
+                        <span className="patient-summary-date-label">Último compartilhamento: </span>
+                        {formatDate(latestSharedAt)}
+                      </>
+                    ) : (
+                      "Nenhum conteúdo compartilhado"
+                    )}
                   </p>
                 </div>
                 {patient.shared_count + (patient.shared_map_count ?? 0) > 0 ? (
@@ -1057,7 +1091,7 @@ function PatientRecordsView({
           disabled={loading}
           aria-disabled={loading || updating}
         >
-          {updating ? "Atualizando…" : "Atualizar"}
+          <span aria-hidden="true">↻</span> {updating ? "Atualizando…" : "Atualizar"}
         </button>
       </div>
 
@@ -1318,7 +1352,7 @@ function PatientAccessView({
           onClick={onRefresh}
           disabled={loading}
         >
-          {loading ? "Atualizando…" : "Atualizar"}
+          <span aria-hidden="true">↻</span> {loading ? "Atualizando…" : "Atualizar"}
         </button>
       </div>
 
@@ -1640,7 +1674,7 @@ function InvitationsView({
           onClick={onRefresh}
           disabled={loading}
         >
-          {loading ? "Atualizando…" : "Atualizar"}
+          <span aria-hidden="true">↻</span> {loading ? "Atualizando…" : "Atualizar"}
         </button>
       </div>
 

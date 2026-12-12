@@ -26,3 +26,28 @@ test("layout profissional: estilo próprio, explicação de revogar recolhida e 
   // Só apresentação: nada de armazenamento nem de conteúdo clínico no CSS.
   assert.doesNotMatch(css, /content:\s*"[^"+−]{2,}"/u);
 });
+
+test("layout profissional: lista compacta sem perder nomes completos para leitor de tela", async () => {
+  const [dashboard, css] = await Promise.all([
+    read("../app/ProfessionalDashboard.tsx"),
+    read("../app/professional-layout.css"),
+  ]);
+  // Aba com nome curto no celular; o restante do nome continua no código.
+  assert.match(dashboard, /className="professional-navigation-label-rest"/u);
+  assert.match(dashboard, /item\.label\.slice\(item\.shortLabel\.length\)/u);
+  // Cabeçalho das colunas é só visual; cada linha mantém seus rótulos.
+  assert.match(dashboard, /<div className="patient-summary-columns" aria-hidden="true">/u);
+  assert.match(dashboard, /<dt>Registros compartilhados<\/dt>/u);
+  assert.match(dashboard, /<dt>Partes do mapa<\/dt>/u);
+  assert.match(dashboard, /<dt>Registros privados<\/dt>/u);
+  assert.match(dashboard, /className="patient-summary-date-label">Último compartilhamento: <\/span>/u);
+  // O botão "Abrir conteúdos" continua com nome completo para leitor de tela.
+  assert.match(dashboard, /aria-label=\{`Abrir conteúdos compartilhados por /u);
+  // Texto escondido só visualmente (recorte), nunca com display: none.
+  assert.match(css, /\.patient-summary-date-label \{\s*position: absolute;[^}]*clip: rect\(0, 0, 0, 0\);/u);
+  assert.doesNotMatch(css, /professional-navigation-label-rest \{[^}]*display: none/u);
+  // O ícone de atualizar é decorativo: o nome do botão continua "Atualizar".
+  assert.equal((dashboard.match(/<span aria-hidden="true">↻<\/span> \{(?:updating|loading) \? "Atualizando…" : "Atualizar"\}/gu) ?? []).length, 4);
+  // Sublinhado de passar o mouse só em aparelhos com mouse (não fica preso após toque).
+  assert.match(css, /@media \(hover: hover\)/u);
+});

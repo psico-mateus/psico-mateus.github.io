@@ -330,10 +330,11 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
     })))).toEqual(["Todos", "Não vistos", "Vistos"].map(label => ({
       label,
       pressed: String(label === selectedLabel),
-      background: label === selectedLabel ? "rgb(36, 36, 35)" : "rgba(0, 0, 0, 0)",
-      labelColor: label === selectedLabel ? "rgb(255, 253, 250)" : "rgb(95, 90, 84)",
-      countColor: label === selectedLabel ? "rgb(255, 253, 250)" : "rgb(95, 90, 84)",
-      countBackground: label === selectedLabel ? "rgba(255, 255, 255, 0.16)" : "rgba(36, 36, 35, 0.08)",
+      // Same palette as the professional tabs: active in dark gold, inactive in ink.
+      background: label === selectedLabel ? "rgb(121, 90, 35)" : "rgba(0, 0, 0, 0)",
+      labelColor: label === selectedLabel ? "rgb(255, 253, 250)" : "rgb(36, 36, 35)",
+      countColor: label === selectedLabel ? "rgb(92, 64, 26)" : "rgb(36, 36, 35)",
+      countBackground: label === selectedLabel ? "rgb(255, 253, 250)" : "rgba(36, 36, 35, 0.08)",
     })));
   }
 
