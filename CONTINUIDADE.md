@@ -154,6 +154,33 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: Guia avisa quando há versão nova (não publicado)
+
+- Pedido do Matt: um aviso discreto que só aparece quando há atualização.
+  Branch `tarefa/mac-guia-aviso-versao-20261212`. Site não precisa (HTML sem
+  service worker, `max-age=600`); a Área já tem "Atualizar agora". O Guia já
+  busca a versão nova ao abrir (navegação pela rede, `skipWaiting` e
+  `clients.claim`); o caso que faltava é a janela que ficou aberta no celular
+  ou o app instalado.
+- `assets/js/guide-navigation.js`: quando um service worker novo assume uma
+  janela que já tinha controlador (`controllerchange`), aparece "Há uma versão
+  nova do Guia." com "Atualizar" (recarrega) e × ("Fechar aviso de versão
+  nova"). Na primeira visita não aparece. Ao voltar para a aba
+  (`visibilitychange`), o Guia pede `registration.update()`. O rascunho é
+  salvo a cada mudança pelo app compilado (`persistGuideDraft`), então
+  atualizar não perde nada. Para o aviso aparecer numa publicação futura,
+  basta seguir a regra de sempre e subir o `CACHE_NAME`.
+- `assets/css/guide-brand.css`: pílula branca fixa no rodapé, `role="status"`,
+  botões de 44 px, abaixo das janelas de emoção; no celular vira cartão em
+  duas linhas; some na impressão.
+- Versões: `?v=20261212-aviso-versao` e `guia-emocoes-scoped-v47`; testes de
+  versão ajustados e `tests/guide-update.spec.mjs` novo (3 casos: primeira
+  visita sem aviso; aviso visível, sem empilhar, atualizar mantém o
+  rascunho; fechar remove sem recarregar).
+- Testes: `pnpm test` 231 aprovados, 66 pulados, 0 falhas (nos três
+  projetos). Aviso no Chromium e no WebKit em 320, 390 e 1366 px: 0
+  violações axe, sem rolagem lateral, cabe com texto a 200%.
+
 #### 12/12/2026 — Mac, Claude Code: Cuidados com CVV por chat e Polícia Militar 190 (publicada em 12/12)
 
 - As duas sugestões da revisão de Cuidados, aprovadas pelo Matt depois de ver

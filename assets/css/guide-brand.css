@@ -1419,3 +1419,89 @@ main .guide-families li::before {
     border: 1px solid CanvasText;
   }
 }
+
+/* ===== Aviso de versão nova (12/12/2026) =====
+   Linha discreta no rodapé da tela, só quando uma publicação nova assume uma
+   janela que estava aberta. Fica abaixo das janelas de emoção (z-index). */
+.guide-update-notice {
+  position: fixed;
+  z-index: 30;
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 6px 6px 6px 18px;
+  transform: translateX(-50%);
+  border: 1px solid var(--line, #ded6cb);
+  border-radius: 999px;
+  background: var(--white, #fffdfa);
+  box-shadow: 0 10px 30px rgba(72, 52, 27, 0.14);
+  color: var(--ink, #242423);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.guide-update-notice:empty {
+  display: none;
+}
+
+.guide-update-button,
+.guide-update-close {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.guide-update-button {
+  padding: 0 18px;
+  background: var(--ink, #242423);
+  color: var(--white, #fffdfa);
+  font-weight: 650;
+}
+
+.guide-update-close {
+  min-width: 44px;
+  background: transparent;
+  color: #5f5a52;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.guide-update-button:hover {
+  background: #3a3833;
+}
+
+.guide-update-close:hover {
+  background: rgba(222, 214, 203, 0.55);
+}
+
+.guide-update-button:focus-visible,
+.guide-update-close:focus-visible {
+  outline: 3px solid var(--guia-ouro, #795a23);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .guide-update-notice {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: calc(100vw - 24px);
+    padding: 10px 8px 8px 16px;
+    border-radius: 18px;
+  }
+
+  .guide-update-message {
+    flex: 1 1 100%;
+  }
+}
+
+@media print {
+  .guide-update-notice {
+    display: none;
+  }
+}
