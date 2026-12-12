@@ -154,6 +154,45 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: preferências no repositório e cópia privada
+
+- Pedido do Matt, antes da pausa de dezembro: deixar tudo salvo caso perca o Mac.
+- Novo `docs/preferencias-do-mateus.md` (público, só jeito de trabalhar, sem
+  dado pessoal ou clínico), citado no passo 1 de `AGENTS.md`. Vale para
+  qualquer IA.
+- Conferido: todas as branches locais do Mac já estão contidas em
+  `origin/trabalho/continuidade-mac-windows`; nenhum código existe só no Mac.
+- Cópia privada (fora do repositório) no iCloud Drive do Matt, pasta
+  "Backup do Claude (sites)": memória do Claude, notas das sessões (inclui o
+  ponto de retorno do D1 de 12/12) e os mods do app, com um `LEIA-ME.md` de
+  como retomar com o Claude ou outra IA. Sem dado de paciente, senha ou chave.
+  As conversas completas ficaram só no Mac.
+
+#### 12/12/2026 — Mac, Claude Code: retirada da conversão única (não publicado)
+
+- Pedido do Matt: "Sim, pode tirar" o botão "Proteger textos antigos", que já
+  tinha cumprido a função (conversão em 11/12, faltam 0 em todas as tabelas).
+  Branch `tarefa/mac-remove-conversao-20261212`.
+- Retirados, conforme "Como desligar ou remover depois de usada": a rota
+  `POST /professional/maintenance/record-encryption` em
+  `app/api/portal/[...segments]/route.ts`, `lib/record-conversion.ts`,
+  `app/ProfessionalRecordEncryption.tsx` e a linha que o mostrava em
+  `PortalApp.tsx`.
+- Ficaram (continuam necessários): a migração 0009, a cifra e a leitura dos
+  textos (`lib/record-crypto.ts`), a leitura de texto antigo legível e o aviso
+  de item que não abre.
+- Testes: `tests/record-encryption-stage2.test.mjs` ficou com a 0009, os
+  contextos distintos e as telas (agora também confere que botão, rota e os
+  dois arquivos não existem mais); o bloco "conversão única" de
+  `tests/portal.integration.mjs` virou uma checagem de que a rota responde 404
+  à conta profissional.
+- Resultados: `pnpm lint` ok; `pnpm test` **350/350** (saíram os 4 testes da
+  conversão); integração isolada ok (**345** verificações, 10 migrações,
+  relogin preservado); `test:restore-local` ok (15 tabelas); `build:worker` ok,
+  e nenhum arquivo do build tem a rota ou o botão. Telas no WebKit e no
+  Chromium, todas sem falha: histórico profissional 38, versão da
+  visualização 4, conta 28, avisos 40, registros 73, início 25.
+
 #### 11/12/2026 — Mac, Claude Code: layout profissional limpo e organizado (publicado em 12/12)
 
 - **Publicado em 12/12/2026 (12:06–12:07 UTC)** com o "Sim, pode publicar" do
@@ -275,8 +314,8 @@ a 13/11 estão no arquivo de histórico.
      um registro, uma revisão, o Meu mapa e um aviso.
 - **Retorno agora**: ver "Retorno de código depois da etapa 2" abaixo; depois da
   conversão vale para todos os itens. Preferir corrigir para frente.
-- **Pendente (sem pressa):** tirar a rota e o botão de conversão (ver
-  "Como desligar ou remover depois de usada" abaixo), numa publicação futura.
+- **Rota e botão de conversão retirados em 12/12/2026** (ver a entrada
+  "retirada da conversão única" acima).
 
 - Pedido do Matt (repassado pela sessão da proposta visual): etapa 2 da
   prioridade 2 de `docs/plano-revisao-2026-11.md`, **sem nenhum passo remoto**.

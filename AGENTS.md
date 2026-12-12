@@ -3,6 +3,7 @@
 ## Antes de trabalhar
 
 1. Leia `CONTINUIDADE.md` por inteiro, tanto no Mac quanto no Windows.
+   Leia também `docs/preferencias-do-mateus.md`: como o Mateus prefere trabalhar e receber os relatos.
 2. Confira diretório, branch, `git status`, commits locais e remoto com `git fetch origin`.
 3. A branch de integração de trabalho é `trabalho/continuidade-mac-windows`, não `main`.
 4. Se houver alterações locais, preserve-as antes de trocar branch ou atualizar. Nunca use reset/checkout destrutivo, force-push ou limpeza de worktrees como rotina de sincronização.
