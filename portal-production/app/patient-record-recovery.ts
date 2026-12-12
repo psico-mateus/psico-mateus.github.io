@@ -17,6 +17,8 @@ export type PatientEntry = {
   revoked_at?: string | null;
   viewed_at?: string | null;
   thought_review: ThoughtReview | null;
+  /** O servidor não conseguiu abrir a cifra: o texto é um aviso, não editar. */
+  content_unavailable?: true;
 };
 
 export type PatientEntryDraft = Omit<

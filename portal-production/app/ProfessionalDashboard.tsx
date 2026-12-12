@@ -556,6 +556,12 @@ function MapShareDisclosure({
       </summary>
       <div className="professional-map-content">
         <p className="professional-map-description">{share.map_description}</p>
+        {share.content_unavailable ? (
+          <p className="read-only" role="note">
+            Esta cópia não pôde ser aberta agora. Ela não foi apagada. As respostas
+            voltam a aparecer quando o problema for resolvido.
+          </p>
+        ) : null}
         <div className="professional-map-answer-list">
           {share.answers.map((answer) => (
             <article key={answer.item_id}>

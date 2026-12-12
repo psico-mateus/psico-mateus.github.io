@@ -7,6 +7,8 @@ export type ThoughtReview = {
   revision: number;
   created_at: string;
   updated_at: string;
+  /** O servidor não conseguiu abrir a cifra: o texto é um aviso, não editar. */
+  content_unavailable?: true;
 };
 
 export type ThoughtReviewDraft = Pick<

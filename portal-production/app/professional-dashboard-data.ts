@@ -35,6 +35,8 @@ export type SharedPatientMap = {
   shared_at: string;
   viewed_at: string | null;
   is_unread: number;
+  /** A cópia existe, mas o servidor não conseguiu abrir a cifra. */
+  content_unavailable?: true;
 };
 
 export type SharedEntry = {

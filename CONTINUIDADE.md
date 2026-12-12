@@ -207,7 +207,8 @@ a 13/11 estão no arquivo de histórico.
   em zero, uma publicação seguinte apaga o bloco da rota em
   `app/api/portal/[...segments]/route.ts`, `lib/record-conversion.ts`, o
   arquivo `tests/record-encryption-stage2.test.mjs` (só a parte da conversão) e
-  o bloco "conversão única" de `tests/portal.integration.mjs`. Até lá ela é
+  o bloco "conversão única" de `tests/portal.integration.mjs`, mais o botão
+  `app/ProfessionalRecordEncryption.tsx` e a linha que o mostra em `PortalApp.tsx`. Até lá ela é
   inofensiva: exige o código do autenticador e não faz nada se não houver texto
   antigo.
 - Testes, todos com dados sintéticos:
@@ -239,9 +240,25 @@ a 13/11 estão no arquivo de histórico.
   (**345** verificações, **10** migrações, restart e relogin preservados);
   `test:restore-local` ok (15 tabelas); `build:worker` ok, sem `.dev.vars`, a
   rota nova está no bundle.
-- Não rodado: telas `PORTAL_*_UI_*` em Chromium e WebKit (nenhuma tela mudou) e
-  iPhone. Limitação: as telas não sabem de `content_unavailable` nas revisões,
-  no mapa e nos avisos; mostram o texto do aviso e o servidor recusa a gravação.
+- Telas (mesmo dia, a pedido do Matt, "vai fazendo o que precisar"): registro
+  que não abre fica sem o botão Editar e sem o editor de revisão; revisão que
+  não abre aparece só para leitura; cópia do mapa que não abre mostra, para o
+  profissional, que não pôde ser aberta e não foi apagada; na conta
+  profissional, o botão "Proteger textos antigos" (`app/ProfessionalRecordEncryption.tsx`),
+  com campo de código do autenticador, mostra só contagens. Sai junto com a
+  rota quando não faltar nada. Teste de código-fonte novo em
+  `tests/record-encryption-stage2.test.mjs`.
+- Validação depois das telas: `pnpm lint` ok; `pnpm test` **352/352**;
+  integração isolada ok (**345**, 10 migrações); `test:restore-local` ok (15
+  tabelas); `build:worker` ok, sem `.dev.vars`. Telas com API simulada, WebKit
+  e Chromium, todas sem falha: conta 28, registros 73, histórico profissional
+  38, Meu mapa 38, avisos 40 (em cada motor).
+- Não rodado: iPhone. O botão novo da conta profissional não foi visto em
+  captura de tela (as telas automáticas cobrem a conta do paciente).
+- **Pausa:** a assinatura do Claude do Matt acaba em 13/12/2026 e só volta
+  depois das férias. Combinado não começar nenhum passo remoto antes disso. O
+  portal no ar fica como está (etapa 1), estável. Na volta, começar pelo passo 1
+  dos "Passos remotos" abaixo.
 - **Ordem obrigatória no ar: migração 0009 antes do código.** O código novo
   grava cifra maior que os CHECK antigos (ex.: um título de aviso de 60
   caracteres vira ~130); sem a 0009, essas gravações falhariam. O código
@@ -273,12 +290,11 @@ a 13/11 estão no arquivo de histórico.
      checkout, dry-run dos dois, legado primeiro). A partir daqui revisões,
      mapa e avisos novos são gravados cifrados. Desfazer: voltar às versões
      anteriores, com o efeito descrito em "Retorno de código" acima.
-  4. *Rodar a conversão*, com o Matt logado como profissional na Área. Não há
-     botão: na página aberta, buscar o `csrf` em `/api/portal/session` e fazer
-     `POST /api/portal/professional/maintenance/record-encryption` com o
-     cabeçalho `x-csrf-token` e o corpo `{"totp": "<código>"}`. **O código do
-     autenticador é digitado pelo Matt.** Repetir (com código novo) até `done`
-     ser `true`. Desfazer: não há volta automática; o texto continua o mesmo,
+  4. *Rodar a conversão*: o Matt, logado como profissional na Área, abre a
+     conta e usa "Proteger textos antigos" (seção "Manutenção de uso único"),
+     digitando ele mesmo o código do autenticador. A tela diz quantos itens
+     foram protegidos e quantos faltam; repetir com código novo até dizer que
+     não falta nenhum. Desfazer: não há volta automática; o texto continua o mesmo,
      só que cifrado, e qualquer versão a partir desta o lê.
   5. *Conferir*: uma chamada a mais deve converter 0; `test:smoke-public`; o
      Matt abre um registro, uma revisão, o Meu mapa e um aviso de conta de teste.

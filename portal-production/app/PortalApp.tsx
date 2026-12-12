@@ -39,8 +39,10 @@ import {
   type PatientRoute,
 } from "./patient-navigation";
 import { ProfessionalDashboard } from "./ProfessionalDashboard";
+import { ProfessionalRecordEncryption } from "./ProfessionalRecordEncryption";
 import {
   ThoughtReviewEditor,
+  ThoughtReviewReadOnly,
   type ThoughtReviewEditorSnapshot,
 } from "./ThoughtReview";
 import { type ThoughtReview } from "./thought-review";
@@ -3091,7 +3093,9 @@ function PatientDashboard({
                   </aside>
                 ) : null}
                 <EntryDetails entry={entry} />
-                {entry.thoughts.trim() ||
+                {entry.content_unavailable ? null : entry.thought_review?.content_unavailable ? (
+                  <ThoughtReviewReadOnly review={entry.thought_review} />
+                ) : entry.thoughts.trim() ||
                 entry.thought_review ||
                 thoughtReviewSnapshots[entry.id] ? (
                   <ThoughtReviewEditor
@@ -3121,14 +3125,14 @@ function PatientDashboard({
                         ? "Deixar privado novamente"
                         : "Compartilhar com Mateus"}
                   </button>
-                  <button
+                  {entry.content_unavailable ? null : <button
                     className="quiet-button"
                     type="button"
                     disabled={Boolean(entryAction)}
                     onClick={(event) => openEditRecord(entry, event.currentTarget)}
                   >
                     Editar
-                  </button>
+                  </button>}
                   <button
                     className="danger-link"
                     type="button"
@@ -3881,6 +3885,7 @@ function AccountPanel({
           ) : null}
         </section>
       ) : null}
+      {role === "therapist" ? <ProfessionalRecordEncryption csrf={csrf} /> : null}
       {role === "therapist" ? <section className="account-sessions" aria-labelledby={`account-sessions-title-${role}`}>
         <div>
           <h3 id={`account-sessions-title-${role}`}>Sessões e dispositivos</h3>

@@ -293,3 +293,19 @@ test("contextos das novas tabelas são distintos entre si e do registro", () => 
   ];
   assert.equal(new Set(contexts).size, contexts.length);
 });
+
+test("telas: item que não abre fica só para leitura e o botão de conversão pede o código", async () => {
+  const [app, dashboard, button] = await Promise.all([
+    readFile(new URL("../app/PortalApp.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ProfessionalDashboard.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/ProfessionalRecordEncryption.tsx", import.meta.url), "utf8"),
+  ]);
+  assert.match(app, /entry\.content_unavailable \? null : <button[\s\S]{0,200}openEditRecord/u, "sem Editar em registro que não abre");
+  assert.match(app, /entry\.thought_review\?\.content_unavailable \? \(\s*<ThoughtReviewReadOnly/u, "revisão que não abre é só leitura");
+  assert.match(app, /role === "therapist" \? <ProfessionalRecordEncryption csrf=\{csrf\} \/>/u, "botão só para a conta profissional");
+  assert.match(dashboard, /share\.content_unavailable \?/u);
+  assert.match(button, /"\/professional\/maintenance\/record-encryption"/u);
+  assert.match(button, /autoComplete="one-time-code"/u);
+  assert.match(button, /JSON\.stringify\(\{ totp \}\)/u);
+  assert.doesNotMatch(button, /localStorage|sessionStorage|console\./u);
+});
