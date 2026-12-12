@@ -168,7 +168,26 @@ a 13/11 estão no arquivo de histórico.
   como retomar com o Claude ou outra IA. Sem dado de paciente, senha ou chave.
   As conversas completas ficaram só no Mac.
 
-#### 12/12/2026 — Mac, Claude Code: retirada da conversão única (não publicado)
+#### 12/12/2026 — Mac, Claude Code: retirada da conversão única (publicada em 12/12)
+
+- **Publicada em 12/12/2026** com o "Sim, pode publicar" do Matt. Fonte
+  `4cd8126`. Só código: sem migração, sem segredo, sem banco.
+  - Snapshot fora do repositório idêntico ao `dist` (117 arquivos, sem links;
+    os 10 `.sql` são as migrações em `dist/.openai/drizzle`, como antes);
+    nenhum arquivo do build com a rota ou o botão. Dry-run dos dois com modos e
+    bindings preservados (`local` / `proxy`, `LEGACY_PORTAL=registros`, mesmo
+    D1), `--keep-vars`.
+  - `registros` nova `a92c785e-94fe-4837-93f8-3f7de8454f1b` (anterior
+    `c2955582-16d2-446a-b33a-086ba65af857`); `area-do-paciente` nova
+    `609904e9-fd84-4dab-a98d-b2fb57cab26e` (anterior
+    `19dd2309-5bcf-468c-8c6c-ca201e877aa3`). Legado primeiro.
+  - `/`, `/privacidade`, `/api/portal/session` 200 com `no-store` e `/sw.js`
+    200 nos dois; `test:smoke-public` ok; `POST` sem login na rota retirada
+    responde 404 nos dois; o JavaScript no ar não tem mais o botão e mantém o
+    painel novo.
+  - Retorno, se preciso: `rollback` para as versões anteriores acima (só código
+    e assets; nada de banco). Voltar traria o botão de volta, sem efeito
+    prático: não há mais texto antigo para converter.
 
 - Pedido do Matt: "Sim, pode tirar" o botão "Proteger textos antigos", que já
   tinha cumprido a função (conversão em 11/12, faltam 0 em todas as tabelas).
