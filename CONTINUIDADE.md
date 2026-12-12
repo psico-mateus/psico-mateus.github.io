@@ -154,6 +154,26 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: base técnica na página Cuidados (não publicado)
+
+- Pedido do Matt ("Sim, revise Cuidados"). Branch
+  `tarefa/mac-fontes-cuidados-20261212`. `cuidados/index.html` estava idêntico
+  entre esta branch e `origin/main`.
+- Conferido: SAMU 192, CVV 188 gratuito e 24 horas, UBS, CAPS, UPA e
+  pronto-socorro batem com as páginas do Ministério da Saúde e do CVV; os três
+  links oficiais abrem (200). A lista de sinais de urgência e as orientações
+  estão de acordo com as diretrizes. **Nenhuma frase mudou.**
+- Acrescentada só uma seção nova no fim, "Base técnica": OMS (2021) LIVE LIFE
+  (limitar acesso a meios), NICE NG225 (2022) sobre autolesão e Stanley e
+  Brown (2012), plano de segurança (DOI conferido no Crossref). Sem ponto e
+  vírgula nem travessão no texto novo.
+- Sugestões que mudam texto e esperam o Matt (não feitas): citar que o CVV
+  também atende por chat e e-mail em cvv.org.br, e citar o 190 (Polícia
+  Militar) em risco de agressão.
+- Testes: `pnpm test` na raiz 222 passaram, 66 pulados, 0 falhas; Cuidados
+  no Chromium e no WebKit, celular e computador: 0 violações axe, sem
+  rolagem lateral, letra da lista nova 16 px, 0 erros.
+
 #### 12/12/2026 — Mac, Claude Code: fontes específicas nas 25 páginas de emoções (publicada em 12/12)
 
 - Pedido do Matt ("Sim, revise as emoções"). Branch
