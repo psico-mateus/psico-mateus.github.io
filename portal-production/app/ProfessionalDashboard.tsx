@@ -31,6 +31,7 @@ import {
   splitSharedByReading,
 } from "./professional-dashboard-data";
 import "./professional-history.css";
+import "./professional-layout.css";
 import { copyText } from "./copy-text";
 import { formatDate, portalRequest, PortalRequestError } from "./portal-client";
 import { ThoughtReviewReadOnly } from "./ThoughtReview";
@@ -701,14 +702,11 @@ function PatientList({
     >
       <div className="section-heading professional-section-heading">
         <div>
-          <p className="eyebrow">USO DO PORTAL</p>
           <h2 id="professional-patient-list-title" tabIndex={-1}>
             Atividade por paciente
           </h2>
           <p className="section-description">
-            Veja a adesão de cada paciente e abra somente os registros ou partes
-            do mapa que ele decidiu compartilhar. Dos registros privados, nenhum
-            conteúdo ou data é exibido.
+            Dos registros privados, nenhum conteúdo ou data é exibido.
           </p>
         </div>
         <button
@@ -736,11 +734,6 @@ function PatientList({
           <span>Mantidos privados</span>
           <strong>{activity.private_count}</strong>
         </div>
-        <p>
-          A soma considera pacientes com acesso ativo e oferece uma visão rápida.
-          Abaixo, a contagem é separada por paciente, sem mostrar qualquer conteúdo
-          privado.
-        </p>
       </section>
 
       <div className="professional-tools">
@@ -1046,7 +1039,6 @@ function PatientRecordsView({
       </button>
       <div className="section-heading professional-section-heading patient-detail-heading">
         <div>
-          <p className="eyebrow">CONTEÚDOS COMPARTILHADOS</p>
           <h2 id="selected-patient-title" tabIndex={-1}>
             {displayedPatientName(patient.patient_name)}
           </h2>
@@ -1314,7 +1306,6 @@ function PatientAccessView({
     <section className="professional-section" aria-labelledby="patient-access-title">
       <div className="section-heading professional-section-heading">
         <div>
-          <p className="eyebrow">CONTROLE DE ACESSO</p>
           <h2 id="patient-access-title" tabIndex={-1}>Acessos de pacientes</h2>
           <p className="section-description">
             {activeCount} {activeCount === 1 ? "acesso ativo" : "acessos ativos"}.
@@ -1331,15 +1322,15 @@ function PatientAccessView({
         </button>
       </div>
 
-      <div className="panel access-guidance">
-        <strong>O que acontece ao revogar?</strong>
+      <details className="panel access-guidance">
+        <summary>O que acontece ao revogar?</summary>
         <p>
           O login é bloqueado e as sessões abertas são encerradas imediatamente.
           Os registros não são apagados e o acesso pode ser restaurado se o
           acompanhamento recomeçar. Para apagar tudo de forma definitiva, use
           “Excluir conta” em um acesso já revogado.
         </p>
-      </div>
+      </details>
 
       <label className="field access-search">
         <span>Buscar paciente</span>
@@ -1638,7 +1629,6 @@ function InvitationsView({
     <section className="professional-section" aria-labelledby="invitations-title">
       <div className="section-heading professional-section-heading">
         <div>
-          <p className="eyebrow">ACESSO POR CONVITE</p>
           <h2 id="invitations-title">Convites</h2>
           <p className="section-description">
             Cada código vale por 7 dias e pode ser usado uma única vez.
@@ -1656,7 +1646,6 @@ function InvitationsView({
 
       <section className="panel invitation-generator" aria-labelledby="new-invitation-title">
         <div>
-          <p className="eyebrow">NOVO ACESSO</p>
           <h3 id="new-invitation-title">Convidar paciente</h3>
           <p>A conta será criada pelo próprio paciente, após receber o código.</p>
         </div>
@@ -2632,28 +2621,6 @@ export function ProfessionalDashboard({
 
   return (
     <main className="dashboard professional-dashboard" id="conteudo" tabIndex={-1}>
-      <section className="dashboard-hero professional">
-        <div>
-          <p className="eyebrow">ACESSO PROFISSIONAL</p>
-          <h1>Olá, {user.name}.</h1>
-          <p>Aqui aparecem somente os registros e as partes do mapa que cada paciente decidiu compartilhar.</p>
-        </div>
-        <div className="professional-privacy-controls">
-          <span className="secure-chip">MFA ativo</span>
-          <button
-            ref={privacyToggleRef}
-            className="privacy-mode-toggle"
-            type="button"
-            aria-label="Ocultar dados na tela"
-            aria-pressed={false}
-            onClick={showPrivacyMode}
-          >
-            <span aria-hidden="true">⊘</span>
-            Ocultar dados na tela
-          </button>
-        </div>
-      </section>
-
       <ProfessionalNavigation
         area={area}
         unreadEntryCount={unreadEntryCount}
@@ -2667,6 +2634,27 @@ export function ProfessionalDashboard({
           setNotice(null);
         }}
       />
+
+      <section className="dashboard-hero professional">
+        <div>
+          <h1>Olá, {user.name}.</h1>
+          <p>Aqui aparecem somente os registros e as partes do mapa que cada paciente decidiu compartilhar.</p>
+        </div>
+        <div className="professional-privacy-controls">
+          <span className="secure-chip">Autenticador ativo</span>
+          <button
+            ref={privacyToggleRef}
+            className="privacy-mode-toggle"
+            type="button"
+            aria-label="Ocultar dados na tela"
+            aria-pressed={false}
+            onClick={showPrivacyMode}
+          >
+            <span aria-hidden="true">⊘</span>
+            Ocultar dados na tela
+          </button>
+        </div>
+      </section>
 
       {notice ? <Notice tone={notice.tone} message={notice.message} /> : null}
 

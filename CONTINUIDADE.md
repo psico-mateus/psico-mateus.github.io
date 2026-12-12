@@ -154,6 +154,42 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 11/12/2026 — Mac, Claude Code: layout profissional limpo e organizado (não publicado)
+
+- Pedido do Matt: arrumar o layout profissional, que "ficou para trás", "clean
+  igual do paciente" e "bem organizado", revisando tudo antes. Branch
+  `tarefa/mac-layout-profissional-20261211`.
+- Revisão das quatro áreas (conteúdos, paciente aberto, acessos, convites),
+  no computador e no celular, com API simulada. Problemas: faixa escura alta
+  em toda área; abas com outro estilo das do paciente; no celular o primeiro
+  paciente só aparecia depois de quase duas telas; três frases repetindo a
+  mesma ideia; "+" solto acima do título nos itens do paciente; "O que acontece
+  ao revogar?" sempre aberto; ação principal preta (no paciente é dourada).
+- Feito (apresentação; nenhuma regra, rota ou dado mudou):
+  - `app/professional-layout.css` (novo, importado em `ProfessionalDashboard.tsx`);
+  - abas antes do "Olá", no estilo das do paciente (bege, ativa em dourado-escuro);
+  - "Olá, Mateus." num cartão branco, sem a etiqueta "ACESSO PROFISSIONAL";
+    "MFA ativo" virou "Autenticador ativo"; "Ocultar dados na tela" fica no cartão;
+  - etiquetas em maiúsculas acima dos títulos removidas ("USO DO PORTAL",
+    "CONTROLE DE ACESSO", "ACESSO POR CONVITE", "CONTEÚDOS COMPARTILHADOS",
+    "NOVO ACESSO"); as dos diálogos e do modo privacidade ficaram;
+  - "Atividade por paciente": uma frase só ("Dos registros privados, nenhum
+    conteúdo ou data é exibido."); saiu o parágrafo "A soma considera…";
+  - cartões de paciente em ordem fixa (nome, números, não vistos, data e botão),
+    em duas colunas no computador; no celular, números lado a lado e totais em
+    linhas curtas;
+  - itens compartilhados: "+" ao lado do título também no celular;
+  - "O que acontece ao revogar?" virou um item que abre com um toque (texto igual);
+  - ação principal em dourado-escuro; "Segurança e conta" como a linha com "+"
+    do "Conta e privacidade" do paciente.
+- Resultado com os dados de teste (altura da página inteira): início 40% mais
+  curto no computador (4658 → 2756 px) e 19% no celular (7922 → 6351 px);
+  paciente aberto 8% e 17%; acessos no celular 5%.
+- Antes/depois para o Matt: https://claude.ai/artifact/Vbjqpn3pwY8j9riSLjQ7rG
+- `tests/manual-professional-visual-review.mjs` está desatualizado (trava em
+  `waitForFunction` antes de qualquer mudança desta sessão); as capturas foram
+  feitas com um roteiro só de fotos, fora do repositório.
+
 #### 11/12/2026 — Mac, Claude Code: criptografia, etapa 2 (publicada no mesmo dia)
 
 - **Publicada em 11/12/2026 (noite; 00:42–00:55 UTC de 12/12)**, com o "Sim,
