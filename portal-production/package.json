@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
-    "next": "16.4.1",
+    "next": "16.4.5",
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "react-server-dom-webpack": "19.2.9",
@@ -44,7 +44,7 @@
     "axe-core": "4.11.4",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.4.1",
+    "eslint-config-next": "16.4.5",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vite": "8.1.6",

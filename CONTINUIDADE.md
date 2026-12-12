@@ -154,6 +154,42 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 12/12/2026 — Mac, Claude Code: revisão antes das férias (não publicado)
+
+- Pedido do Matt ("Sim, comece por ela"): revisão final antes da pausa de
+  dezembro. Branch `tarefa/mac-revisao-ferias-20261212`.
+- **Bibliotecas:** `pnpm audit` da raiz sem nenhum alerta. No portal havia 14
+  (1 crítico, 3 altos, 10 moderados); agora **0**:
+  - `next` e `eslint-config-next` 16.4.1 → **16.4.5** (avisos do Next sobre
+    cache, imagem, cookie HttpOnly e respostas encaminhadas; o Vinext serve a
+    Área, mas o pacote entra no build);
+  - overrides novos, sem trocar versão major: `cross-spawn` → 7.1.1 (só
+    Windows, ferramenta de lint), `terser` → 5.51.3 (build) e `ws` → 8.23.0
+    (miniflare local; o override antigo `ws@8.18.0: 8.21.0` foi substituído);
+  - `typescript-eslint` 8.59.3 → 8.75.0 dentro da faixa que o
+    `eslint-config-next` aceita, o que leva o `minimatch` da linha 10.2.5
+    para 11.0.12 (só lint);
+  - `tests/dependency-security.test.mjs` com os pisos novos (Next 16.4.5,
+    `@next/*`, cross-spawn, ws, terser e um teste do `minimatch`: linha 3.x
+    livre, linha ≥7 no mínimo 11.0.8).
+- **Páginas públicas no ar** (só leitura, sem login): 96 visitas em Chromium e
+  WebKit, 390 e 1366 px, cobrindo site, cuidados, privacidade, brasileiros no
+  exterior, as 25 emoções, guia, Guia de Emoções, página 404 e a entrada e a
+  privacidade da Área. Resultado: 0 violação de acessibilidade (WCAG 2.2 AA
+  pelo axe), 0 rolagem lateral, 0 erro no console, 0 recurso quebrado. A 404
+  inventada respondeu 404 com a página própria. 44 links únicos: todos ok,
+  exceto o LinkedIn, que devolve 999 a qualquer verificação automática. A capa
+  do Guia na página inicial aparece vazia só em captura de página inteira
+  (`loading="lazy"`); rolando até ela, carrega nos dois navegadores.
+- **Plano gratuito:** sem consulta remota. Pelas contagens de 11/12 (centenas
+  de linhas), o D1 está muito abaixo do limite gratuito.
+- **Testes com as bibliotecas novas:** `pnpm lint` ok; `pnpm test` **351/351**;
+  integração isolada ok (**345** verificações, 10 migrações, relogin
+  preservado); `test:restore-local` ok (15 tabelas); `build:worker` ok. Telas
+  no WebKit e no Chromium, todas sem falha: histórico profissional 38, versão
+  da visualização 4, conta 28, avisos 40, registros 73, início 25, mapa 38,
+  recursos 13; entrada 3.
+
 #### 12/12/2026 — Mac, Claude Code: preferências no repositório e cópia privada
 
 - Pedido do Matt, antes da pausa de dezembro: deixar tudo salvo caso perca o Mac.

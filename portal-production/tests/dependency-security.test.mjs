@@ -109,8 +109,9 @@ test("Next and its ESLint config remain paired and runtime frameworks are produc
 
 test("every resolved copy satisfies the reviewed patched dependency floors", () => {
   const floors = {
-    next: "16.4.1",
-    "eslint-config-next": "16.4.1",
+    // Avisos de 12/12/2026 do Next (cache, imagem, cookie HttpOnly) corrigem em 16.4.5.
+    next: "16.4.5",
+    "eslint-config-next": "16.4.5",
     // GHSA-xqc2-xf4c-x3h3 (RSC, publicado em 10/11/2026) corrige em 19.2.9.
     react: "19.2.9",
     "react-dom": "19.2.9",
@@ -125,6 +126,11 @@ test("every resolved copy satisfies the reviewed patched dependency floors", () 
     undici: "7.30.1",
     zod: "4.6.6",
     fflate: "0.7.5",
+    // 12/12/2026: cross-spawn (injeção de comando no Windows), ws (consumo de
+    // memória no miniflare) e terser (vazamento de fonte por sourcemap).
+    "cross-spawn": "7.1.1",
+    ws: "8.23.0",
+    terser: "5.51.3",
   };
   for (const [name, floor] of Object.entries(floors)) assertFloor(name, floor);
   // Vinext may remove this package entirely; an override alone must not count
@@ -132,7 +138,7 @@ test("every resolved copy satisfies the reviewed patched dependency floors", () 
   assertFloor("image-size", "2.0.3", { required: false });
 
   for (const [name] of packages) {
-    if (name.startsWith("@next/swc-") || name === "@next/env") assertFloor(name, "16.4.1");
+    if (name.startsWith("@next/swc-") || name === "@next/env") assertFloor(name, "16.4.5");
     if (name.startsWith("@img/sharp-libvips-")) assertFloor(name, "1.3.4");
     else if (name.startsWith("@img/sharp-")) assertFloor(name, "0.35.5");
   }
@@ -166,6 +172,16 @@ test("esbuild and brace-expansion preserve their separate patched version lines"
     const [major] = stableVersion(version);
     if (major === 1n) assert.ok(atLeast(version, "1.1.21"), `brace-expansion@${version}`);
     if (major >= 4n) assert.ok(atLeast(version, "5.0.12"), `brace-expansion@${version}`);
+  }
+});
+
+test("minimatch keeps the old 3.x line and otherwise uses the patched 11.x line", () => {
+  // Avisos de 12/12/2026: a linha 7.x a 11.0.7 é vulnerável (lint via
+  // typescript-eslint); a 3.x antiga não é afetada.
+  assert.ok(packages.get("minimatch")?.size);
+  for (const version of packages.get("minimatch")) {
+    const [major] = stableVersion(version);
+    if (major >= 7n) assert.ok(atLeast(version, "11.0.8"), `minimatch@${version}`);
   }
 });
 
