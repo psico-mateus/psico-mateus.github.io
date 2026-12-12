@@ -154,7 +154,26 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 12/12/2026 — Mac, Claude Code: revisão antes das férias (não publicado)
+#### 12/12/2026 — Mac, Claude Code: revisão antes das férias (publicada em 12/12)
+
+- **Publicada em 12/12/2026.** O Matt respondeu "continue" à pergunta "Posso
+  publicar a Área com as bibliotecas corrigidas nos dois Workers?"; tomado
+  como o sim deste lote. Fonte `2a04b96`. Só bibliotecas: sem migração, sem
+  segredo, sem banco.
+  - `pnpm install --frozen-lockfile` e `build:worker` ok; snapshot fora do
+    repositório idêntico ao `dist` (117 arquivos, sem links; os 10 `.sql` são
+    as migrações, como antes). Dry-run dos dois com modos e bindings
+    preservados, `--keep-vars`.
+  - `registros` nova `e0a33803-a58f-48da-8ab7-053dee694277` (anterior
+    `a92c785e-94fe-4837-93f8-3f7de8454f1b`); `area-do-paciente` nova
+    `360d6b41-a47b-4998-ae18-008af3544076` (anterior
+    `609904e9-fd84-4dab-a98d-b2fb57cab26e`). Legado primeiro.
+  - `/`, `/privacidade`, `/api/portal/session` 200 com `no-store` e `/sw.js`
+    200 nos dois; `test:smoke-public` ok; JavaScript no ar com o painel novo e
+    sem o botão retirado; entrada e privacidade da Área no ar em Chromium e
+    WebKit, 390 e 1366 px: 0 violação, 0 rolagem lateral, 0 erro.
+  - Retorno, se preciso: `rollback` para as versões anteriores acima (só código
+    e assets; nada de banco).
 
 - Pedido do Matt ("Sim, comece por ela"): revisão final antes da pausa de
   dezembro. Branch `tarefa/mac-revisao-ferias-20261212`.
