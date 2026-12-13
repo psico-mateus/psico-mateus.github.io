@@ -610,6 +610,8 @@ test("public UI keeps privacy and safety boundaries visible", async () => {
   assert.doesNotMatch(installButton, /localStorage|sessionStorage/);
   assert.match(privacy, /não são usados para publicidade/);
   assert.match(security, /Content-Security-Policy/);
+  assert.doesNotMatch(security, /script-src[^;"`]*unsafe-inline/u, "script-src sem 'unsafe-inline'");
+  assert.match(security, /'nonce-\$\{nonce\}'/u, "scripts liberados só pelo nonce da resposta");
   assert.match(security, /X-Robots-Tag/);
   assert.match(app, /Acompanhe seu processo/);
   assert.doesNotMatch(app, /Guarde o que aconteceu/);

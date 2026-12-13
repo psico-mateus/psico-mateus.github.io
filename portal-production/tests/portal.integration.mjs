@@ -16,6 +16,32 @@ if (!["localhost", "127.0.0.1", "::1"].includes(testUrl.hostname)) {
   throw new Error("A suíte de integração aceita somente um servidor local isolado.");
 }
 
+{
+  // Política de scripts: cada página HTML traz um nonce novo, e só scripts com
+  // esse nonce rodam. Nenhum 'unsafe-inline' em script-src.
+  const nonces = [];
+  for (const pagePath of ["/", "/privacidade"]) {
+    const page = await fetch(new URL(pagePath, baseUrl), { redirect: "manual" });
+    assert.equal(page.status, 200, `página ${pagePath}`);
+    assert.match(page.headers.get("content-type") ?? "", /text\/html/u);
+    const policy = page.headers.get("content-security-policy") ?? "";
+    const scriptSource = policy.split(";").map((part) => part.trim()).find((part) => part.startsWith("script-src ")) ?? "";
+    assert.doesNotMatch(scriptSource, /unsafe-inline/u, `script-src sem unsafe-inline em ${pagePath}`);
+    const nonce = scriptSource.match(/'nonce-([A-Za-z0-9+/=]{16,})'/u)?.[1];
+    assert.ok(nonce, `script-src com nonce em ${pagePath}`);
+    nonces.push(nonce);
+    const html = await page.text();
+    const scripts = html.match(/<script\b[^>]*>/giu) ?? [];
+    assert.ok(scripts.length > 0, `a página ${pagePath} tem scripts`);
+    for (const tag of scripts) {
+      assert.ok(tag.includes(` nonce="${nonce}"`), `todo script de ${pagePath} leva o nonce`);
+    }
+  }
+  assert.notEqual(nonces[0], nonces[1], "cada resposta tem um nonce novo");
+  const apiPolicy = (await fetch(new URL("/api/portal/config", baseUrl))).headers.get("content-security-policy") ?? "";
+  assert.doesNotMatch(apiPolicy, /script-src[^;]*unsafe-inline/u, "respostas da API também sem unsafe-inline em script-src");
+}
+
 const synthetic = {
   therapistEmail: "profissional-integracao@example.test",
   therapistPassword: "SenhaProfissional123",
