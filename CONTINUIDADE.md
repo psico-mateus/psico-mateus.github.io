@@ -35,13 +35,15 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - A assinatura do Claude do Matt terminou em 13/12/2026 e ele volta em janeiro
   de 2027. Tudo o que estava pronto foi publicado e conferido no ar, exceto o
   que estiver em "Preparado, mas NÃO publicado". Não há trabalho pela metade.
-- **Site profissional e Guia:** `main` em `f2839ce` (aviso de versão nova do
+- **Site profissional e Guia:** `main` em `e10de50` (telefones conferidos em
+  Brasileiros no exterior, 13/12; antes, `f2839ce`, aviso de versão nova do
   Guia, 12/12). Fontes conferidas nas 25 emoções e na página Cuidados (12/12).
 - **Área do paciente:** `registros` `2ac7414a-646b-4a03-83c4-38b47dcfe796` e
   `area-do-paciente` `f292d2cd-d508-4b54-8249-cefe4e1a3769` (12/12). Textos dos
   pacientes cifrados no banco (etapas 1 e 2, 11/12), painel profissional novo,
   botão de conversão retirado, bibliotecas sem alerta, 16 fontes novas na
   Leitura complementar.
+- **Preparado e não publicado:** nada.
 - **Acesso do Matt:** autenticador no Mac e no iPhone; códigos emergenciais
   guardados fora dos dois aparelhos (confirmado por ele em 12/12).
 - **Cópia privada:** pasta "Backup do Claude (sites)" no iCloud Drive do Matt,
@@ -191,7 +193,7 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 13/12/2026 — Mac, Claude Code: telefones da página Brasileiros no exterior (não publicada)
+#### 13/12/2026 — Mac, Claude Code: telefones da página Brasileiros no exterior (publicada em 13/12)
 
 - Pedido do Matt: aproveitar o último dia da assinatura ("continue logo expira
   minhas coisas"). Texto clínico dele, com a autorização permanente para
@@ -211,6 +213,14 @@ a 13/11 estão no arquivo de histórico.
   (32 s). Chromium e WebKit, 390 e 1366 px: axe 0, sem rolagem, sem erro,
   letra de 16 px na lista nova.
 - Página de conferência para o Matt: https://claude.ai/artifact/GoDPYzxtZmB2iP3x5WniHE
+- **Publicada em 13/12/2026** com o "Sim, pode publicar" do Matt: só
+  `brasileiros-no-exterior/index.html` à `main`, como patch de 3 vias sobre
+  `f2839ce` numa cópia separada; commit `e10de50`, página idêntica à testada.
+  Na cópia da `main`: 199 passaram, 0 falharam, 65 pulados (29 s). Build do
+  Pages `built`.
+- Conferido no ar: seção nova e frase do Japão servidas, texto antigo ausente;
+  Chromium e WebKit, 390 e 1366 px: axe 0, sem rolagem, sem erro; os 8 links
+  oficiais da página respondem 200.
 - Também conferido: o aviso de versão nova do Guia no WebKit contra o site no
   ar (320, 390 e 1366 px: axe 0, sem rolagem, cabe a 200%), o que faltava do
   registro de 12/12.
@@ -1562,10 +1572,6 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
-- **Brasileiros no exterior, telefones conferidos** (13/12/2026): correção do
-  horário do português na Yorisoi (Japão) e seção nova "Fontes dos contatos".
-  Commit `2d9f09f`. Espera o "sim" do Matt; publicar só
-  `brasileiros-no-exterior/index.html` na `main`, como nas páginas de 12/12.
 - **Criptografia dos registros, etapa 1** (11/12/2026): publicada no mesmo dia
   com o aceite do Matt ("Aceito, publica"). Ver o registro de 11/12.
 - **Criptografia, etapa 2** (11/12/2026): migração 0009, publicação e conversão
