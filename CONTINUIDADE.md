@@ -154,7 +154,7 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
-#### 12/12/2026 — Mac, Claude Code: Guia avisa quando há versão nova (não publicado)
+#### 12/12/2026 — Mac, Claude Code: Guia avisa quando há versão nova (publicada em 12/12)
 
 - Pedido do Matt: um aviso discreto que só aparece quando há atualização.
   Branch `tarefa/mac-guia-aviso-versao-20261212`. Site não precisa (HTML sem
@@ -180,6 +180,24 @@ a 13/11 estão no arquivo de histórico.
 - Testes: `pnpm test` 231 aprovados, 66 pulados, 0 falhas (nos três
   projetos). Aviso no Chromium e no WebKit em 320, 390 e 1366 px: 0
   violações axe, sem rolagem lateral, cabe com texto a 200%.
+- Página de conferência para o Matt: https://claude.ai/artifact/P7Xvb2HPTLC8oENTNfih2T
+- **Publicada em 12/12/2026, 21h30** com o "Sim, pode publicar" do Matt.
+  Arquivos do Guia e testes à `main` como patch de 3 vias sobre `b8efc72`
+  numa cópia separada: commit `f2839ce`; os 4 arquivos públicos e o teste
+  novo idênticos aos desta branch. Build do Pages `built`.
+- Testes na cópia da `main`: o Mac estava na bateria, ocioso e depois
+  dormindo (`pmset -g log`), e cada rodada levou de 18 a 27 min em vez de
+  ~30 s. Houve de 3 a 14 falhas por rodada, sempre por tempo esgotado e em
+  testes diferentes a cada vez, e todas passaram ao repetir (`--last-failed`:
+  6/6, 3/3). Os testes do aviso passaram nos três projetos na rodada com
+  `--workers=2`. Na branch, com o Mac normal, tinham sido 231/231.
+  Lição: com o Mac na bateria e sem uso, rodar com `caffeinate -is` e
+  `--workers=2`, e não confiar em tempo esgotado como falha real sem repetir.
+- Conferido no ar: `index.html` com `?v=20261212-aviso-versao`, `sw.js` com
+  `guia-emocoes-scoped-v47`, JS e CSS do aviso servidos; no Chromium (320,
+  390 e 1366 px) o aviso aparece, 0 violações axe, sem rolagem, cabe a 200%.
+  A conferência no WebKit contra o site no ar não rodou porque o Mac entrou
+  em repouso (o WebKit passou nos testes locais com os mesmos arquivos).
 
 #### 12/12/2026 — Mac, Claude Code: Cuidados com CVV por chat e Polícia Militar 190 (publicada em 12/12)
 
