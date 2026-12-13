@@ -1810,7 +1810,8 @@ async function handleGet(request: Request, path: string): Promise<Response> {
     const [account, careAccess, entryResult, patientMapDraft, patientMapShares, notices] =
       await Promise.all([
         DB.prepare(
-          `SELECT display_name, role, status, privacy_version,
+          `SELECT display_name, previous_display_name, display_name_changed_at,
+                  role, status, privacy_version,
                   adult_confirmed_at, created_at, last_login_at
            FROM users
            WHERE id = ? AND role = 'patient'`,
@@ -2185,14 +2186,27 @@ async function handlePost(request: Request, path: string): Promise<Response> {
   if (path === "/entries") {
     const session = await requireSession(request, "patient");
     requireCsrf(request, session);
+    // O aparelho manda um identificador por envio. Se a resposta se perdeu e o
+    // paciente salva de novo, o mesmo envio devolve o registro já criado.
+    let clientRequestId: string | null = null;
+    if (input.client_request_id !== undefined && input.client_request_id !== null) {
+      if (
+        typeof input.client_request_id !== "string" ||
+        !/^[A-Za-z0-9_-]{16,80}$/u.test(input.client_request_id)
+      ) {
+        throw new PortalError(400, "Não foi possível salvar. Atualize a página e tente de novo.");
+      }
+      clientRequestId = input.client_request_id;
+    }
     const entryId = identifier("entry");
     const entry = await encryptEntryFields(APP_SECRET, entryId, validateEntry(input));
     const timestamp = now();
-    await DB.prepare(
+    const inserted = await DB.prepare(
       `INSERT INTO entries
         (id, patient_id, title, happened, body, thoughts, urge, emotion, intensity,
-         message, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         message, created_at, updated_at, client_request_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(patient_id, client_request_id) DO NOTHING`,
     )
       .bind(
         entryId,
@@ -2207,8 +2221,18 @@ async function handlePost(request: Request, path: string): Promise<Response> {
         entry.message,
         timestamp,
         timestamp,
+        clientRequestId,
       )
       .run();
+    if (!inserted.meta.changes && clientRequestId) {
+      const existing = await DB.prepare(
+        "SELECT id FROM entries WHERE patient_id = ? AND client_request_id = ?",
+      )
+        .bind(session.userId, clientRequestId)
+        .first<{ id: string }>();
+      if (existing) return json({ id: existing.id }, 200);
+      throw new PortalError(409, "Não foi possível salvar. Tente de novo.");
+    }
     await audit(session.userId, "create", "entry", entryId);
     return json({ id: entryId }, 201);
   }

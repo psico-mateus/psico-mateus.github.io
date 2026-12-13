@@ -16,6 +16,7 @@ const migrationNames = [
   "0008_patient_notices.sql",
   "0009_record_cipher_limits.sql",
   "0010_display_name_change.sql",
+  "0011_entry_request_id.sql",
 ];
 const tableNames = [
   "users",

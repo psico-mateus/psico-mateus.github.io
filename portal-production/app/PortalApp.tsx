@@ -74,6 +74,7 @@ import {
   portalRequest,
   subscribeToSlowPortalMutations,
 } from "./portal-client";
+import { createClientRequestId } from "./client-request-id";
 
 type Role = "patient" | "therapist";
 type User = { id: string; name: string; role: Role; privacy_notice_pending?: boolean };
@@ -1878,6 +1879,10 @@ function PatientDashboard({
   } | null>(null);
   const [recordRecoveryAnnouncement, setRecordRecoveryAnnouncement] = useState("");
   const entryActionLocks = useRef<Set<string>>(new Set());
+  // Identificador do envio de um registro novo, só na memória da página. Salvar
+  // de novo o mesmo rascunho repete o identificador, e o servidor devolve o
+  // registro já criado se a resposta anterior se perdeu.
+  const newEntrySubmission = useRef<{ key: string; id: string } | null>(null);
   const entriesRequestSequence = useRef(0);
   const entriesRequestsInFlight = useRef(0);
   const lastEntriesRequestAt = useRef(0);
@@ -2213,10 +2218,15 @@ function PatientDashboard({
         body: JSON.stringify({ ...draft, expected_updated_at: editedEntry.updated_at }),
       }, csrf);
     } else {
+      const submissionKey = JSON.stringify(draft);
+      if (newEntrySubmission.current?.key !== submissionKey) {
+        newEntrySubmission.current = { key: submissionKey, id: createClientRequestId() };
+      }
       const result = await portalRequest<{ id: string }>("/entries", {
         method: "POST",
-        body: JSON.stringify(draft),
+        body: JSON.stringify({ ...draft, client_request_id: newEntrySubmission.current.id }),
       }, csrf);
+      newEntrySubmission.current = null;
       savedId = result.id;
     }
     setEditing(null);

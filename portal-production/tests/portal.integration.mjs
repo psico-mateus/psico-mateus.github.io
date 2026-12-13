@@ -3820,6 +3820,12 @@ await clearSyntheticAuthWindows();
   assert.equal(notice.patient_name, "Nome Novo Sintético");
   assert.equal(notice.previous_patient_name, originalName);
   assert.ok(notice.name_changed_at);
+  // A cópia de dados do paciente mostra o nome anterior ainda não visto.
+  const exportAfterChange = await api("/export", { auth: namePatient });
+  expectStatus(exportAfterChange, 200, "cópia de dados depois da troca de nome");
+  assert.equal(exportAfterChange.payload.account.display_name, "Nome Novo Sintético");
+  assert.equal(exportAfterChange.payload.account.previous_display_name, originalName);
+  assert.equal(exportAfterChange.payload.account.display_name_changed_at, notice.name_changed_at);
 
   // Trocou de novo antes de Mateus ver: o nome anterior continua o que ele conhecia.
   expectStatus(
@@ -3923,6 +3929,54 @@ await clearSyntheticAuthWindows();
     200,
     "nome original de volta",
   );
+}
+
+await clearSyntheticAuthWindows();
+{
+  // Novo registro sem duplicar quando a resposta se perde (depende da 0011).
+  const retryPatient = session();
+  expectStatus(
+    await api("/login", {
+      method: "POST",
+      body: { email: synthetic.patientEmailA, password: "SenhaPacienteNova123" },
+      auth: retryPatient,
+      clientIp: "203.0.113.98",
+    }),
+    200,
+    "sessão de paciente para o envio repetido",
+  );
+  const draft = { title: "Envio repetido sintético", happened: "Texto sintético de teste.", body: "", thoughts: "", urge: "", emotion: "", intensity: 0, message: "" };
+  const countEntries = async () => (await api("/entries", { auth: retryPatient })).payload.entries.length;
+  const before = await countEntries();
+  const requestId = "envio_sintetico_0001";
+  const first = await api("/entries", { method: "POST", body: { ...draft, client_request_id: requestId }, auth: retryPatient });
+  expectStatus(first, 201, "primeiro envio do registro");
+  const repeated = await api("/entries", { method: "POST", body: { ...draft, client_request_id: requestId }, auth: retryPatient });
+  expectStatus(repeated, 200, "mesmo envio repetido depois de a resposta se perder");
+  assert.equal(repeated.payload.id, first.payload.id, "o envio repetido devolve o mesmo registro");
+  assert.equal(await countEntries(), before + 1, "o envio repetido não cria outro registro");
+  const other = await api("/entries", { method: "POST", body: { ...draft, client_request_id: "envio_sintetico_0002" }, auth: retryPatient });
+  expectStatus(other, 201, "envio novo, com outro identificador");
+  assert.notEqual(other.payload.id, first.payload.id);
+  const legacy = await api("/entries", { method: "POST", body: draft, auth: retryPatient });
+  expectStatus(legacy, 201, "envio sem identificador continua aceito");
+  assert.equal(await countEntries(), before + 3);
+  for (const bad of ["curto", "tem espaço no meio 123", 42]) {
+    expectStatus(
+      await api("/entries", { method: "POST", body: { ...draft, client_request_id: bad }, auth: retryPatient }),
+      400,
+      "identificador de envio inválido",
+    );
+  }
+  assert.equal(await countEntries(), before + 3, "envio inválido não grava nada");
+  for (const entry of [first, other, legacy]) {
+    expectStatus(
+      await api(`/entries/${entry.payload.id}`, { method: "DELETE", auth: retryPatient }),
+      204,
+      "limpa o registro sintético do envio repetido",
+    );
+  }
+  assert.equal(await countEntries(), before);
 }
 
 await clearSyntheticAuthWindows();

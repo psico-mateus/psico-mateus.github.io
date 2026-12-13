@@ -112,10 +112,13 @@ export const entries = sqliteTable(
     updatedAt: text("updated_at").notNull(),
     sharedAt: text("shared_at"),
     revokedAt: text("revoked_at"),
+    // Identifica um envio do aparelho: repetir o mesmo envio não cria outro registro.
+    clientRequestId: text("client_request_id"),
   },
   (table) => [
     index("entries_patient_created_idx").on(table.patientId, table.createdAt),
     index("entries_shared_idx").on(table.sharedAt, table.revokedAt),
+    uniqueIndex("entries_request_idx").on(table.patientId, table.clientRequestId),
   ],
 );
 

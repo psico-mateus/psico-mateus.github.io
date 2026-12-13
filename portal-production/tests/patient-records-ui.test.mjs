@@ -81,6 +81,7 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     const controls = {
       entries: structuredClone(entries), entriesStatus, sharingFailure: 0, saveFailure: 0,
       loginUser: patient, entriesRequests: 0, nextEntriesGate: Promise.resolve(),
+      loseSaveResponse: 0, allowNetworkFailure: false,
       unexpected: [], foreignRequests: [], runtimeErrors: [], expectedHttpFailures: [], mutations: [],
     };
     const fixture = { context, page, controls, releaseEntries, releaseSharing, releaseDeleting };
@@ -90,6 +91,10 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
       if (!["warning", "error"].includes(message.type())) return;
       const text = message.text();
       if (text === "Service Worker registration blocked by Playwright") return;
+      if (controls.allowNetworkFailure && /net::ERR_FAILED/u.test(text)) {
+        controls.expectedHttpFailures.push(text);
+        return;
+      }
       if (/Failed to load resource: the server responded with a status of (?:401|409|503)\b/u.test(text)) {
         controls.expectedHttpFailures.push(text);
         return;
@@ -154,8 +159,18 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
       }
       if (path === "/entries" && method === "POST") {
         if (controls.saveFailure) return respond({ error: "Falha sintética ao salvar. Tente novamente." }, controls.saveFailure);
+        const posted = request.postDataJSON();
+        // Como o servidor: o mesmo envio repetido devolve o registro já criado.
+        const repeated = posted.client_request_id
+          && controls.entries.find(item => item.client_request_id === posted.client_request_id);
+        if (repeated) return respond({ id: repeated.id });
         const id = `synthetic-record-created-${controls.entries.length + 1}`;
-        controls.entries.push({ ...neutralEntry, ...request.postDataJSON(), id, shared_at: null, viewed_at: null });
+        controls.entries.push({ ...neutralEntry, ...posted, id, shared_at: null, viewed_at: null });
+        if (controls.loseSaveResponse) {
+          // O registro foi gravado, mas a resposta não chega ao aparelho.
+          controls.loseSaveResponse -= 1;
+          return route.abort("failed");
+        }
         return respond({ id });
       }
       const thoughtReview = path.match(/^\/entries\/([^/]+)\/thought-review$/u);
@@ -1842,7 +1857,10 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     ]) await expect(form.getByLabel(label)).toHaveValue(value);
     await expect(form.locator("#entry-intensity")).toHaveValue(String(draft.intensity));
     await expect(save).toBeEnabled();
-    assert.deepEqual(controls.mutations, [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
+    const withoutRequestId = ({ payload: { client_request_id, ...payload }, ...mutation }) => ({ ...mutation, payload });
+    assert.deepEqual(controls.mutations.map(withoutRequestId), [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
+    const firstRequestId = controls.mutations[0].payload.client_request_id;
+    assert.match(firstRequestId, /^[A-Za-z0-9_-]{16,80}$/u, "Each new-record send carries a retry identifier.");
     assert.equal(controls.entries.length, 3, "A failed save must not create an entry.");
     await checkHealthy(fixture, "records-final-save-error-preserved");
 
@@ -1850,12 +1868,46 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     await save.click();
     await expect(form).toHaveCount(0);
     assert.equal(controls.mutations.length, 2, "Only the failed attempt and the explicit successful retry may mutate.");
-    assert.deepEqual(controls.mutations[1], { path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" });
+    assert.deepEqual(withoutRequestId(controls.mutations[1]), { path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" });
+    assert.equal(controls.mutations[1].payload.client_request_id, firstRequestId, "Retrying the same draft repeats the same identifier.");
     assert.equal(controls.entries.length, 4, "The successful retry must create exactly one entry.");
     const saved = controls.entries.at(-1);
     for (const [field, value] of Object.entries(draft)) assert.equal(saved[field], value);
     assert.equal(saved.shared_at, null);
     await expect(page.locator(`#record-${saved.id} > summary`)).toBeFocused();
     await checkHealthy(fixture, "records-final-save-retry-private");
+  });
+
+  test("lost save response: saving the same draft again does not create a second record", async () => {
+    const fixture = await openRecords();
+    const { page, controls } = fixture;
+    const form = await openNewEditor(fixture);
+    await form.getByLabel("Título breve").fill("Registro sintético com resposta perdida");
+    await form.getByLabel("O que aconteceu?").fill("A conexão caiu depois que o servidor gravou.");
+    controls.loseSaveResponse = 1;
+    controls.allowNetworkFailure = true;
+    const save = form.getByRole("button", { name: "Salvar registro privado", exact: true });
+    await save.click();
+    await expect(form.getByRole("alert")).toHaveCount(1);
+    await expect(form.getByLabel("Título breve")).toHaveValue("Registro sintético com resposta perdida");
+    assert.equal(controls.entries.length, 4, "The server stored the record even though the answer was lost.");
+
+    await save.click();
+    await expect(form).toHaveCount(0);
+    assert.equal(controls.mutations.length, 2);
+    const [first, second] = controls.mutations.map(item => item.payload.client_request_id);
+    assert.match(first, /^[A-Za-z0-9_-]{16,80}$/u);
+    assert.equal(second, first, "The retry repeats the identifier of the lost send.");
+    assert.equal(controls.entries.length, 4, "Saving again after a lost answer must not duplicate the record.");
+    await expect(page.locator(`#record-${controls.entries.at(-1).id} > summary`)).toBeFocused();
+
+    const nextForm = await openNewEditor(fixture);
+    await nextForm.getByLabel("Título breve").fill("Outro registro sintético");
+    await nextForm.getByLabel("O que aconteceu?").fill("Um registro novo depois do anterior.");
+    await nextForm.getByRole("button", { name: "Salvar registro privado", exact: true }).click();
+    await expect(nextForm).toHaveCount(0);
+    assert.notEqual(controls.mutations[2].payload.client_request_id, first, "A new draft gets a new identifier.");
+    assert.equal(controls.entries.length, 5);
+    await checkHealthy(fixture, "records-lost-save-response");
   });
 });
