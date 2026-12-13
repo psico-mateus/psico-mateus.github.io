@@ -233,6 +233,20 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 13/12/2026 — Mac, Claude Code: revisão independente da troca de chave
+
+- Branch `tarefa/mac-chave-registros-20261213` revisada (de `e8d4a36` para
+  `896ca20`). Sem perda de dados em: leitura das duas chaves, botão apertado duas
+  vezes ou rodado de novo, falha no meio, linhas mistas e retorno de código. Nada
+  de texto, cifra ou chave vai para log ou resposta.
+- Achado e corrigido: nada garantia que a chave no servidor fosse a mesma da
+  cópia do Matt, nem impedia uma chave trocada por engano de misturar textos.
+  Agora há impressão digital fixa (`RECORDS_KEY_FINGERPRINT`), um script para
+  conferir a cópia guardada e um espaço no fim da chave ignorado; o roteiro de
+  janeiro (`docs/troca-chave-registros.md`) ganhou esses passos. `pnpm lint` ok,
+  `pnpm test` **366/366**. Integração isolada não rodada nesta revisão. Nada
+  publicado.
+
 #### 13/12/2026 — Mac, Claude Code: chave própria dos registros (preparo, NÃO publicado)
 
 - Pedido da sessão "Meu site", com as palavras do Matt: "tenho 13% ainda torre
