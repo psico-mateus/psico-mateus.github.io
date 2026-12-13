@@ -134,6 +134,7 @@ function Field({
   invalid = false,
   errorId,
   onValueChange,
+  defaultValue,
 }: {
   label: string;
   name: string;
@@ -149,6 +150,7 @@ function Field({
   invalid?: boolean;
   errorId?: string;
   onValueChange?: () => void;
+  defaultValue?: string;
 }) {
   const inputId = useId();
   const hintId = useId();
@@ -193,6 +195,7 @@ function Field({
           ref={inputRef}
           id={inputId}
           name={name}
+          defaultValue={defaultValue}
           type={isPassword && passwordVisible ? "text" : type}
           autoComplete={autoComplete}
           required={required}
@@ -1806,8 +1809,10 @@ function PatientDashboard({
   onMapRecoveryChange,
   recordRecovery,
   onRecordRecoveryChange,
+  onNameChanged,
 }: {
   user: User;
+  onNameChanged?: (name: string) => void;
   csrf: string;
   config: Config;
   setRecovery: (code: string) => void;
@@ -3192,7 +3197,7 @@ function PatientDashboard({
           onCreateRecordFromTool={createRecordFromTool}
         />
       )}
-      {!editing ? <AccountPanel role="patient" csrf={csrf} config={config} setRecovery={setRecovery} getAccountActionVersion={getAccountActionVersion} onSessionsEnded={onSessionLost} /> : null}
+      {!editing ? <AccountPanel role="patient" csrf={csrf} config={config} setRecovery={setRecovery} getAccountActionVersion={getAccountActionVersion} onSessionsEnded={onSessionLost} userName={user.name} onNameChanged={onNameChanged} /> : null}
     </main>
   );
 }
@@ -3255,6 +3260,8 @@ function AccountPanel({
   setRecovery,
   getAccountActionVersion,
   onSessionsEnded,
+  userName = "",
+  onNameChanged,
 }: {
   role: Role;
   csrf: string;
@@ -3262,8 +3269,10 @@ function AccountPanel({
   setRecovery: (code: string) => void;
   getAccountActionVersion: () => number;
   onSessionsEnded: () => void;
+  userName?: string;
+  onNameChanged?: (name: string) => void;
 }) {
-  type AccountAction = "password" | "recovery" | "sessions" | "delete";
+  type AccountAction = "name" | "password" | "recovery" | "sessions" | "delete";
   const [messages, setMessages] = useState<Partial<Record<AccountAction, {
     tone: "error" | "success";
     text: string;
@@ -3314,6 +3323,8 @@ function AccountPanel({
     focus: boolean;
   } | null>(null);
   const passwordRequestInFlight = useRef(false);
+  const nameRequestInFlight = useRef(false);
+  const [nameBusy, setNameBusy] = useState(false);
   const recoveryRequestInFlight = useRef<{
     controller: AbortController;
     stopFocusWatch: () => void;
@@ -3425,6 +3436,35 @@ function AccountPanel({
       return;
     }
     setAccountMessage(action, (error as Error).message, "error", shouldFocus);
+  }
+  async function changeName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (nameRequestInFlight.current) return;
+    const formElement = event.currentTarget;
+    const name = String(new FormData(formElement).get("name") ?? "").trim().replace(/\s+/gu, " ");
+    if (name.length < 2) {
+      setAccountMessage("name", "Informe como prefere ser chamado(a).");
+      return;
+    }
+    if (name === userName) {
+      setAccountMessage("name", "Esse já é o seu nome aqui.", "success");
+      return;
+    }
+    const focus = watchAccountActionFocus(formElement);
+    nameRequestInFlight.current = true;
+    setNameBusy(true);
+    setAccountMessage("name", "");
+    try {
+      const result = await portalRequest<{ user: { name: string } }>("/account/name", { method: "PATCH", body: JSON.stringify({ name }) }, csrf);
+      onNameChanged?.(result.user.name);
+      setAccountMessage("name", "Nome trocado. Mateus vai ver o nome novo e o anterior.", "success");
+    }
+    catch (error) { handleAccountError(error, "name", focus.canFocus()); }
+    finally {
+      focus.stop();
+      nameRequestInFlight.current = false;
+      setNameBusy(false);
+    }
   }
   async function password(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -3719,6 +3759,32 @@ function AccountPanel({
         <span>{role === "patient" ? "Conta e privacidade" : "Segurança e conta"}</span>
         {role === "patient" ? <small>Cuide do seu acesso e dos seus dados</small> : null}
       </summary>
+      {role === "patient" ? (
+        <PatientAccountGroup title="Seu nome">
+          <div className="account-grid">
+            <PatientAccountAction
+              title="Trocar seu nome"
+              description="Mude como prefere ser chamado(a) aqui."
+            >
+              <form className="stack panel" onSubmit={changeName} aria-busy={nameBusy}>
+                <Field
+                  label="Como prefere ser chamado(a)"
+                  name="name"
+                  autoComplete="nickname"
+                  maxLength={100}
+                  defaultValue={userName}
+                  hint="Mateus vê este nome. Se você trocar, ele fica sabendo e vê também o nome anterior."
+                  required
+                />
+                <button className="secondary-button" aria-disabled={nameBusy}>
+                  {nameBusy ? "Salvando nome…" : "Salvar nome"}
+                </button>
+                {messages.name ? <Notice id="account-name-message" tone={messages.name.tone} message={messages.name.text} focusOnMount={messages.name.focus} /> : null}
+              </form>
+            </PatientAccountAction>
+          </div>
+        </PatientAccountGroup>
+      ) : null}
       <PatientAccountGroup enabled={role === "patient"} title="Acesso e recuperação">
       <div className="account-grid">
         <PatientAccountAction
@@ -4209,7 +4275,7 @@ export function PortalApp() {
         />
       );
     }
-    return <><Header config={config} user={user} onLogout={() => void logout()} logoutBusy={logoutBusy} />{user.role === "patient" ? <PatientDashboard user={user} csrf={csrf} config={config} setRecovery={setRecovery} getAccountActionVersion={getAccountActionVersion} onSessionLost={sessionEnded} onDraftStateChange={setHasUnsavedDraft} mapRecovery={patientMapRecovery?.patientId === user.id ? patientMapRecovery : null} onMapRecoveryChange={rememberPatientMapRecovery} recordRecovery={getPatientRecordRecovery(patientRecordRecovery, user)} onRecordRecoveryChange={rememberPatientRecordRecovery} /> : <ProfessionalDashboard user={{ ...user, role: "therapist" }} csrf={csrf} onSessionLost={sessionEnded} onDraftStateChange={setHasUnsavedDraft} accountPanel={<AccountPanel role="therapist" csrf={csrf} config={config} setRecovery={setRecovery} getAccountActionVersion={getAccountActionVersion} onSessionsEnded={sessionEnded} />} />}<EmergencyFooter config={config} /></>;
+    return <><Header config={config} user={user} onLogout={() => void logout()} logoutBusy={logoutBusy} />{user.role === "patient" ? <PatientDashboard user={user} csrf={csrf} config={config} setRecovery={setRecovery} getAccountActionVersion={getAccountActionVersion} onSessionLost={sessionEnded} onDraftStateChange={setHasUnsavedDraft} mapRecovery={patientMapRecovery?.patientId === user.id ? patientMapRecovery : null} onMapRecoveryChange={rememberPatientMapRecovery} recordRecovery={getPatientRecordRecovery(patientRecordRecovery, user)} onRecordRecoveryChange={rememberPatientRecordRecovery} onNameChanged={(name) => setUser((current) => current ? { ...current, name } : current)} /> : <ProfessionalDashboard user={{ ...user, role: "therapist" }} csrf={csrf} onSessionLost={sessionEnded} onDraftStateChange={setHasUnsavedDraft} accountPanel={<AccountPanel role="therapist" csrf={csrf} config={config} setRecovery={setRecovery} getAccountActionVersion={getAccountActionVersion} onSessionsEnded={sessionEnded} />} />}<EmergencyFooter config={config} /></>;
   })();
   return (
     <>

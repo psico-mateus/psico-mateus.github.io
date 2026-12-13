@@ -185,7 +185,7 @@ describe("patient account — isolated mocked API only", { skip: !baseUrl }, () 
       if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
       const account = page.locator(".patient-account-panel");
       await expect(account.locator(".patient-account-group > h3")).toHaveText([
-        "Acesso e recuperação", "Seus dados", "Ações da conta",
+        "Seu nome", "Acesso e recuperação", "Seus dados", "Ações da conta",
       ]);
       await expect(account.locator("input:visible")).toHaveCount(0);
       for (const action of await account.locator(".patient-account-action").all()) {
@@ -637,6 +637,43 @@ describe("patient account — isolated mocked API only", { skip: !baseUrl }, () 
       await expect(action.locator(".notice-error")).toHaveCount(0);
       await expect(action.getByLabel("Senha atual", { exact: true })).toHaveValue("");
       assert.deepEqual(controls.mutations.map(({ method, path }) => `${method} ${path}`), ["PATCH /account/password", "PATCH /account/password"]);
+    });
+  }
+
+  for (const [label, viewport] of [["320", { width: 320, height: 844 }], ["desktop", { width: 1366, height: 900 }]]) {
+    test(`account ${label}: the patient changes their own name and the greeting follows`, async () => {
+      const fixture = await openAccount(viewport);
+      const { page, controls } = fixture;
+      const action = await openAction(page, "Trocar seu nome");
+      const field = action.getByLabel("Como prefere ser chamado(a)", { exact: true });
+      await expect(field).toHaveValue("Paciente Sintético");
+      await expect(field).toHaveAccessibleDescription(/Mateus vê este nome\. Se você trocar, ele fica sabendo/u);
+      const submit = action.getByRole("button", { name: "Salvar nome", exact: true });
+
+      await submit.click();
+      await expect(action.locator("#account-name-message")).toHaveText("Esse já é o seu nome aqui.");
+      await field.fill(" a ");
+      await submit.click();
+      await expect(action.locator("#account-name-message")).toHaveText("Informe como prefere ser chamado(a).");
+      assert.deepEqual(controls.mutations, [], "An unchanged or too short name never reaches the server.");
+
+      controls.accountResponses["/account/name"] = { status: 400, payload: { error: "Não foi possível trocar o nome sintético." } };
+      await field.fill("  Nome   Novo Sintético ");
+      await submit.click();
+      await expect(action.locator("#account-name-message")).toHaveText("Não foi possível trocar o nome sintético.");
+      await expect(page.getByRole("heading", { level: 1, name: "Olá, Paciente Sintético.", exact: true })).toBeVisible();
+
+      controls.accountResponses["/account/name"] = {
+        status: 200, payload: { user: { ...patient, name: "Nome Novo Sintético" } },
+      };
+      await submit.click();
+      await expect(action.getByRole("status").filter({ hasText: "Nome trocado. Mateus vai ver o nome novo e o anterior." })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Olá, Nome Novo Sintético.", exact: true })).toBeVisible();
+      assert.deepEqual(controls.mutations.map(({ method, path, payload, csrf }) => ({ method, path, payload, csrf })), [
+        { method: "PATCH", path: "/account/name", payload: { name: "Nome Novo Sintético" }, csrf: "synthetic-account-csrf" },
+        { method: "PATCH", path: "/account/name", payload: { name: "Nome Novo Sintético" }, csrf: "synthetic-account-csrf" },
+      ]);
+      await checkHealthy(fixture, `account-name-${label}`);
     });
   }
 
