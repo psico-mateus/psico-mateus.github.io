@@ -259,7 +259,7 @@ describe("rendered notices — mocked API only (Browser plugin not available)", 
     assert.deepEqual(controls.runtimeErrors, [], "No app runtime errors or warnings.");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "No horizontal overflow.");
     await assertPatientNoticesReadability(page);
-    await page.addScriptTag({ content: axe.source });
+    await page.evaluate(axe.source);
     const violations = await page.evaluate(async () => {
       const result = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
       return result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }));

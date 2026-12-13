@@ -380,7 +380,7 @@ async function routeProfessionalPortal(page) {
 }
 
 async function assertAccessible(page, label) {
-  await page.addScriptTag({ content: axe.source });
+  await page.evaluate(axe.source);
   const violations = await page.evaluate(async () => {
     const result = await window.axe.run(document, {
       runOnly: {

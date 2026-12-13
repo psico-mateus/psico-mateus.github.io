@@ -179,7 +179,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
     assert.deepEqual(controls.runtimeErrors, [], "No unexpected browser warnings or errors.");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "No horizontal overflow.");
     await expect(page.locator("vite-error-overlay, nextjs-portal")).toHaveCount(0);
-    await page.addScriptTag({ content: axe.source });
+    await page.evaluate(axe.source);
     const violations = await page.evaluate(async () => {
       const result = await window.axe.run(document, { runOnly: { type: "tag",
         values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
@@ -763,7 +763,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       const fixture = await openProfessional({ viewport: { width, height: width > 1000 ? 900 : 844 } });
       const { page } = fixture;
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.addScriptTag({ content: axe.source });
+      await page.evaluate(axe.source);
       const buttons = page.locator(".entry-view-toolbar button");
       for (const selectedLabel of ["Não vistos", "Vistos", "Todos"]) {
         await buttons.filter({ hasText: new RegExp(`^${selectedLabel}`, "u") }).click();

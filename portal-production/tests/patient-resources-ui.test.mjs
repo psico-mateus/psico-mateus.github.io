@@ -113,7 +113,7 @@ describe("patient resources — isolated mocked API only", { skip: !baseUrl }, (
     assert.deepEqual(controls.mutations, [], "Reading and navigation do not write anything.");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true,
       "No horizontal overflow.");
-    await page.addScriptTag({ content: axe.source });
+    await page.evaluate(axe.source);
     const violations = await page.evaluate(async () => {
       const result = await window.axe.run(document, {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },

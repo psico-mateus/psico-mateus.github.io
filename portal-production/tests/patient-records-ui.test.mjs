@@ -228,7 +228,7 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     assert.deepEqual(controls.foreignRequests, [], "No foreign network requests.");
     assert.deepEqual(controls.runtimeErrors, [], "No unexpected browser error or warning.");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, "No horizontal overflow.");
-    await page.addScriptTag({ content: axe.source });
+    await page.evaluate(axe.source);
     const violations = await page.evaluate(async () => {
       const result = await window.axe.run(document, { runOnly: { type: "tag",
         values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });

@@ -123,7 +123,7 @@ describe("entry screen — isolated mocked API only", { skip: !baseUrl }, () => 
         }));
         assert.equal(colors.submit, colors.activeTab, "The submit button and the active tab share the portal's primary color.");
 
-        await page.addScriptTag({ content: axe.source });
+        await page.evaluate(axe.source);
         const violations = await page.evaluate(async () => {
           const result = await window.axe.run(document, {
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
