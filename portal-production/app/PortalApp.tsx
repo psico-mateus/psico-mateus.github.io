@@ -56,6 +56,7 @@ import {
   type PatientRecordDraftRecoverySnapshot,
 } from "./patient-record-recovery";
 import { PatientRecoveredDrafts } from "./PatientRecoveredDrafts";
+import { ProfessionalRecordReencryption } from "./ProfessionalRecordReencryption";
 import {
   filterAndSortPatientEntries,
   groupPatientEntriesByMonth,
@@ -3889,6 +3890,7 @@ function AccountPanel({
           ) : null}
         </section>
       ) : null}
+      {role === "therapist" ? <ProfessionalRecordReencryption csrf={csrf} /> : null}
       {role === "therapist" ? <section className="account-sessions" aria-labelledby={`account-sessions-title-${role}`}>
         <div>
           <h3 id={`account-sessions-title-${role}`}>Sessões e dispositivos</h3>

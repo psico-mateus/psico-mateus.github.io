@@ -26,10 +26,12 @@ import {
   patchEntryThoughtReview,
   type EntryThoughtReviewJoinedColumns,
 } from "@/lib/entry-thought-review";
+import { countPendingRecords, reencryptRecords } from "@/lib/record-reencryption";
 import {
   decryptEntryRows,
   encryptEntryFields,
   entryRowIsReadable,
+  recordsKeyConfigured,
 } from "@/lib/record-crypto";
 import {
   PRIVACY_VERSION,
@@ -1691,6 +1693,17 @@ async function handleGet(request: Request, path: string): Promise<Response> {
     ]);
     return json({ patients, activity });
   }
+  if (path === "/professional/maintenance/record-reencryption") {
+    // Só a conta profissional. Diz se a chave própria está configurada e
+    // quantos itens faltam. Apenas contagens.
+    await requireSession(request, "therapist");
+    if (!recordsKeyConfigured()) return json({ configured: false, remaining: 0 });
+    const pending = await countPendingRecords(DB);
+    return json({
+      configured: true,
+      remaining: Object.values(pending).reduce((total, count) => total + count, 0),
+    });
+  }
   if (path === "/professional/accesses") {
     const session = await requireSession(request, "therapist");
     return json({ patients: await listPatientAccesses(session) });
@@ -1914,6 +1927,43 @@ async function handlePost(request: Request, path: string): Promise<Response> {
     }
     await audit(user.id, "confirm_professional_mfa_transfer", "account");
     return json({ ok: true });
+  }
+  if (path === "/professional/maintenance/record-reencryption") {
+    // Troca para a chave própria dos registros. Só a conta profissional, com
+    // CSRF e um código novo do autenticador. Devolve apenas contagens.
+    const session = await requireSession(request, "therapist");
+    requireCsrf(request, session);
+    await checkReauthenticationRateLimit(session);
+    const user = await DB.prepare("SELECT * FROM users WHERE id = ?")
+      .bind(session.userId)
+      .first<UserRow>();
+    if (!user) throw new PortalError(401, "Faça login para continuar.");
+    if (!user.totp_secret || !user.totp_enabled) {
+      throw new PortalError(400, "O MFA profissional não está configurado.");
+    }
+    const verification = await verifyTotp(
+      await decrypt(APP_SECRET, user.totp_secret),
+      String(input.totp ?? ""),
+      user.last_totp_counter,
+    );
+    if (
+      !verification.valid ||
+      verification.counter === null ||
+      !(await consumeActiveTherapistTotpCounter(user, verification.counter))
+    ) {
+      throw new PortalError(400, "O código do autenticador não confere.");
+    }
+    if (!recordsKeyConfigured()) {
+      throw new PortalError(409, "A chave própria dos registros ainda não foi configurada. Nada foi alterado.");
+    }
+    const result = await reencryptRecords(DB, APP_SECRET);
+    await audit(user.id, "reencrypt_records", "maintenance");
+    // Só contagens: nenhum texto, cifra, nome ou identificador de paciente.
+    console.log(JSON.stringify({ event: "record_reencryption", ...result }));
+    return json({
+      ...result,
+      done: Object.values(result.remaining).every((count) => count === 0),
+    });
   }
   const viewedEntry = path.match(
     /^\/professional\/entries\/([A-Za-z0-9_-]+)\/viewed$/u,

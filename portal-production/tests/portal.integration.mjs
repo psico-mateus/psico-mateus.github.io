@@ -3721,6 +3721,56 @@ await clearSyntheticAuthWindows();
 }
 
 await clearSyntheticAuthWindows();
+{
+  // Troca para a chave própria dos registros (preparada em 13/12/2026). Neste
+  // ambiente a chave não está configurada: a rota existe, é só da conta
+  // profissional e recusa sem mudar nada. A recifragem em si tem ensaio em
+  // tests/record-reencryption.test.mjs.
+  const path = "/professional/maintenance/record-reencryption";
+  const reencryptionPatient = session();
+  expectStatus(
+    await api("/login", {
+      method: "POST",
+      body: { email: synthetic.patientEmailA, password: "SenhaPacienteNova123" },
+      auth: reencryptionPatient,
+      clientIp: "203.0.113.96",
+    }),
+    200,
+    "sessão de paciente para a troca de chave",
+  );
+  expectStatus(await api(path, { auth: reencryptionPatient }), 403, "paciente não vê a troca de chave");
+  const status = await api(path, { auth: therapist });
+  expectStatus(status, 200, "estado da troca de chave");
+  assert.deepEqual(status.payload, { configured: false, remaining: 0 });
+  expectStatus(
+    await api(path, { method: "POST", body: { totp: "000000" }, auth: reencryptionPatient }),
+    403,
+    "paciente não pode rodar a troca de chave",
+  );
+  expectStatus(
+    await api(path, { method: "POST", body: { totp: "000000" }, auth: therapist, includeCsrf: false }),
+    403,
+    "troca de chave sem CSRF",
+  );
+  expectStatus(
+    await api(path, { method: "POST", body: { totp: "000000" }, auth: therapist }),
+    400,
+    "troca de chave com código errado",
+  );
+  await clearSyntheticAuthWindows();
+  const reencryptionTime = Date.now();
+  await setProfessionalTotpCounter(therapist.user.id, Math.floor(reencryptionTime / 30_000) - 2);
+  const refused = await api(path, {
+    method: "POST",
+    body: { totp: totp(setup.payload.totp_secret, reencryptionTime) },
+    auth: therapist,
+  });
+  expectStatus(refused, 409, "troca de chave sem a chave configurada");
+  assert.match(refused.payload.error, /ainda não foi configurada\. Nada foi alterado\./u);
+  assert.equal((await serializedAccessLogs()).includes("reencrypt_records"), false, "nada rodou");
+}
+
+await clearSyntheticAuthWindows();
 const anonymousMfaTransfer = await api("/account/mfa-transfer", {
   method: "POST",
   body: { current_password: synthetic.therapistPassword, totp: "000000" },

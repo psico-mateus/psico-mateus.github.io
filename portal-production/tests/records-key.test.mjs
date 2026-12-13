@@ -99,3 +99,18 @@ test("o ambiente configura a chave em getPortalEnv e o gerador não grava nada",
   const script = await readFile(new URL("../scripts/generate-records-key.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(script, /writeFile|appendFile|fetch\(|console\.log/u);
 });
+
+test("tela: o botão da troca só aparece com a chave configurada e algo por passar", async () => {
+  const component = await readFile(new URL("../app/ProfessionalRecordReencryption.tsx", import.meta.url), "utf8");
+  assert.match(component, /if \(!feedback && \(!status\?\.configured \|\| status\.remaining === 0\)\) return null;/u);
+  assert.match(component, /autoComplete="one-time-code"/u);
+  assert.match(component, /"\/professional\/maintenance\/record-reencryption",\n\s+\{ method: "POST", body: JSON\.stringify\(\{ totp \}\) \},\n\s+csrf,/u);
+  const app = await readFile(new URL("../app/PortalApp.tsx", import.meta.url), "utf8");
+  assert.match(app, /role === "therapist" \? <ProfessionalRecordReencryption csrf=\{csrf\} \/> : null/u);
+  const route = await readFile(new URL("../app/api/portal/[...segments]/route.ts", import.meta.url), "utf8");
+  const post = route.slice(route.indexOf('if (path === "/professional/maintenance/record-reencryption") {\n    // Troca'));
+  for (const guard of [/requireSession\(request, "therapist"\)/u, /requireCsrf\(request, session\)/u,
+    /consumeActiveTherapistTotpCounter/u, /if \(!recordsKeyConfigured\(\)\)/u]) {
+    assert.match(post.slice(0, 2000), guard);
+  }
+});
