@@ -126,11 +126,11 @@ Dependem do Matt:
    "Passar para a chave nova" em Minha conta. Passo a passo em
    `portal-production/docs/troca-chave-registros.md`, nessa branch. Ver a
    entrada de 13/12 "chave própria dos registros (preparo)".
-2. **Troca de nome pelo paciente:** o Matt perguntou em 13/12 se o paciente
-   consegue trocar o nome. Hoje não: o nome ("Como prefere ser chamado(a)") é
-   definido no cadastro, e nem o paciente nem o profissional conseguem mudá-lo
-   (não há tela nem rota que altere `users.display_name`). Função nova, se ele
-   quiser: tela na conta, rota com CSRF e testes.
+2. **Troca de nome pelo paciente:** pronta e testada na branch
+   `tarefa/mac-troca-nome-20261213` (`aa8cb71`), fora do ar e fora da branch de
+   trabalho. Em janeiro, ela entra **depois** da branch da chave. Faltam os
+   "sim" do Matt para aplicar a migração 0010 no banco do ar e, depois, para
+   publicar. Ver a entrada de 13/12 "troca de nome (preparo)".
 3. Cópia de segurança do banco fora do Cloudflare (item do plano de revisão):
    decisão dele.
 
@@ -233,6 +233,75 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 13/12/2026 — Mac, Claude Code: troca de nome (preparo, NÃO publicado)
+
+- Pedido da sessão "Meu site", com as palavras do Matt: "usa o resto dos tokens
+  to com 90% no max opus 5.5". O pedido era adiantar a troca de nome (pendência
+  2) pelo menor caminho seguro, sem publicar e sem tocar no Cloudflare nem no
+  banco do ar.
+- **Branch `tarefa/mac-troca-nome-20261213`**, criada de `12a6a24`, sem a
+  branch da chave. Ainda não foi juntada à branch de trabalho. **Em janeiro,
+  ela entra depois da branch da chave** (`tarefa/mac-chave-registros-20261213`).
+- **Até onde chegou: as três partes concluídas e no GitHub.**
+  1. `813d58b`, servidor:
+     - `PATCH /account/name`: o paciente troca o próprio nome, com o mesmo
+       critério do cadastro.
+     - `PATCH /professional/patients/:id/name`: o Matt corrige o nome de um
+       paciente vinculado.
+     - `POST /professional/patients/:id/name-change/seen`: o Matt marca que viu
+       a troca.
+     - `GET /professional/patients` passa a devolver `name_changes`.
+     - Todas as mudanças exigem CSRF, e os registros de acesso não guardam
+       nomes.
+     - O nome continua em texto comum, sem cifra, como já era: o servidor
+       ordena e busca por ele.
+  2. `9690412`, tela do paciente: em "Conta e privacidade", grupo "Seu nome",
+     ação "Trocar seu nome". O texto avisa que o Matt vê o nome novo e o
+     anterior. A saudação muda na hora.
+  3. `38fbdb9`, tela do Matt:
+     - Bloco "Um paciente trocou o nome" na lista de pacientes, com o nome
+       anterior, a data e o botão "Entendi".
+     - Botão "Trocar nome" em cada paciente de Acessos.
+- **Banco: só o arquivo, nada aplicado.** `drizzle/0010_display_name_change.sql`
+  acrescenta duas colunas opcionais em `users`: `previous_display_name` e
+  `display_name_changed_at`. Nenhuma linha muda.
+  - Em janeiro, aplicar a 0010 no banco do ar, com o "sim" do Matt, **antes**
+    de publicar este código.
+  - Se o código for ao ar antes da 0010, a lista de pacientes continua
+    abrindo: o aviso fica vazio. Já as trocas de nome falham com erro.
+- Regras do aviso:
+  - O nome anterior guardado é o que o Matt conhecia. Se o paciente trocar duas
+    vezes antes de o Matt ver, continua valendo o primeiro.
+  - Se o paciente voltar ao nome conhecido, o aviso some.
+  - Troca feita pelo Matt não gera aviso.
+- Testado, só com dados inventados:
+  - `pnpm lint` ok; `pnpm test` **355/355**.
+  - Integração isolada ok: 345 verificações e **11 migrações**. A suíte nova
+    cobre CSRF, papel errado, paciente sem vínculo, nome curto, troca dupla,
+    volta ao nome original, "Entendi" e registros sem nomes.
+  - `test:restore-local` ok (15 tabelas).
+  - Telas, em Chromium e em WebKit: conta do paciente **30/30**, painel
+    profissional **44/44** e avisos/acessos **42/42**.
+- Fora do escopo:
+  - A cópia de dados do paciente (`/export`) não inclui o nome anterior
+    pendente.
+  - O paciente não é avisado quando o Matt corrige o nome dele: só vê o nome
+    novo.
+- Ao juntar com a branch da chave, haverá conflitos simples, e os dois lados
+  ficam:
+  - `tests/portal.integration.mjs`: as duas branches acrescentam um bloco
+    depois de "rota de conversão retirada".
+  - `app/PortalApp.tsx`, a rota da API e os mocks de
+    `tests/professional-history-ui.test.mjs` e
+    `tests/patient-notices-ui.test.mjs`.
+- Revisão independente (13/12, Mac): sem risco de privacidade nem de perda de
+  dados. Um caso raro corrigido em `aa8cb71`: se o paciente trocasse o nome de
+  novo depois que a lista do Matt abriu, o "Entendi" apagava também o aviso do
+  nome novo. Agora só apaga a troca que estava na tela (senão 409 e a lista
+  recarrega). Teste novo falhou antes e passa depois; `pnpm test` 355/355,
+  integração isolada ok (11 migrações), restauração e montagem ok, telas do
+  profissional 41/41 no Chromium e no WebKit. Nada publicado.
+
 #### 13/12/2026 — Mac, Claude Code: revisão independente da troca de chave
 
 - Branch `tarefa/mac-chave-registros-20261213` revisada (de `e8d4a36` para
@@ -245,6 +314,11 @@ a 13/11 estão no arquivo de histórico.
   conferir a cópia guardada e um espaço no fim da chave ignorado; o roteiro de
   janeiro (`docs/troca-chave-registros.md`) ganhou esses passos. `pnpm lint` ok,
   `pnpm test` **366/366**. Integração isolada não rodada nesta revisão. Nada
+  publicado.
+- Simulação completa na branch da troca (`896ca20`), só com dados sintéticos:
+  integração isolada ok (**345**, 10 migrações), `test:restore-local` ok,
+  `build:worker` ok e telas com API simulada **259/259 no Chromium e 259/259 no
+  WebKit**, mais entrada (3) e recuperação do MFA (4). Nenhum erro; nada
   publicado.
 
 #### 13/12/2026 — Mac, Claude Code: chave própria dos registros (preparo, NÃO publicado)
