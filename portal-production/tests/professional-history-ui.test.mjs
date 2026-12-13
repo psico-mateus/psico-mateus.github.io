@@ -61,7 +61,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
 
   async function openProfessional({ viewport = { width: 390, height: 844 }, pendingMark = false,
     markFailure = 0, patients = [referencePatient], entriesByPatient, mapsByPatient,
-    entries = syntheticEntries, maps = syntheticMaps, selectPatient = true } = {}) {
+    entries = syntheticEntries, maps = syntheticMaps, selectPatient = true, nameChanges = [] } = {}) {
     const context = await browser.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce" });
     const page = await context.newPage();
     let releaseMark;
@@ -71,7 +71,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       entriesByPatient: structuredClone(entriesByPatient ?? { [referencePatient.patient_id]: entries }),
       mapsByPatient: structuredClone(mapsByPatient ?? { [referencePatient.patient_id]: maps }),
       markFailure, markGates: new Map(), patientsGate: null, entriesGate: null, mapsGate: null,
-      patientsFailure: 0, entriesFailure: 0, mapsFailure: 0,
+      patientsFailure: 0, entriesFailure: 0, mapsFailure: 0, nameChanges: structuredClone(nameChanges),
       mutations: [], requests: [], unexpected: [], foreignRequests: [], runtimeErrors: [] };
     const fixture = { context, page, controls, releaseMark };
     fixtures.add(fixture);
@@ -111,7 +111,19 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       if (path === "/professional/patients" && method === "GET") {
         if (controls.patientsGate) await controls.patientsGate;
         return controls.patientsFailure ? respond({ error: "Falha sintética na lista de pacientes." }, controls.patientsFailure)
-          : respond({ patients: controls.patients, activity: { total_count: 6, shared_count: 4, private_count: 2 } });
+          : respond({ patients: controls.patients, activity: { total_count: 6, shared_count: 4, private_count: 2 },
+            name_changes: controls.nameChanges });
+      }
+      const nameChangeSeen = path.match(/^\/professional\/patients\/([^/]+)\/name-change\/seen$/u);
+      if (nameChangeSeen && method === "POST") {
+        if (controls.nameChangeAgain) {
+          // O paciente trocou de novo depois que a lista abriu: o servidor recusa.
+          controls.nameChanges = controls.nameChangeAgain;
+          controls.nameChangeAgain = null;
+          return respond({ error: "Este paciente trocou o nome de novo. Confira o nome novo na lista." }, 409);
+        }
+        controls.nameChanges = controls.nameChanges.filter((change) => change.patient_id !== decodeURIComponent(nameChangeSeen[1]));
+        return respond({ ok: true });
       }
       const records = path.match(/^\/professional\/patients\/([^/]+)\/entries$/u);
       if (records && method === "GET") {
@@ -582,6 +594,45 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       await checkHealthy(fixture, `professional-failed-${kind}`);
     });
   }
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 900 }]) {
+    test(`a patient's name change is shown with the previous name until Mateus marks it seen (${viewport.width}px)`, async () => {
+      const fixture = await openProfessional({ viewport, selectPatient: false, nameChanges: [{
+        patient_id: referencePatient.patient_id, patient_name: referencePatient.patient_name,
+        previous_patient_name: "Nome Anterior Sintético", name_changed_at: "2026-12-13T12:00:00.000Z",
+      }] });
+      const { page, controls } = fixture;
+      const section = page.locator(".patient-name-changes");
+      await expect(section.getByRole("heading", { level: 3, name: "Um paciente trocou o nome", exact: true })).toBeVisible();
+      await expect(section.locator("li")).toHaveCount(1);
+      await expect(section.locator("li")).toContainText(`${referencePatient.patient_name} antes: Nome Anterior Sintético · trocou em`);
+      assert.deepEqual(controls.mutations, [], "Seeing the name change never marks it as seen.");
+      await checkHealthy(fixture, `name-change-${viewport.width}`);
+      await section.getByRole("button", { name: `Entendi a troca de nome de ${referencePatient.patient_name}`, exact: true }).click();
+      await expect(page.locator(".patient-name-changes")).toHaveCount(0);
+      assert.deepEqual(controls.mutations.map(({ method, path, csrf, payload }) => ({ method, path, csrf, payload })), [{
+        method: "POST", path: `/professional/patients/${referencePatient.patient_id}/name-change/seen`, csrf: "synthetic-history-csrf",
+        payload: { patient_name: referencePatient.patient_name, name_changed_at: "2026-12-13T12:00:00.000Z" },
+      }]);
+    });
+  }
+
+  test("Entendi on a name change the patient changed again keeps the new notice and shows the new name", async () => {
+    const shown = { patient_id: referencePatient.patient_id, patient_name: referencePatient.patient_name,
+      previous_patient_name: "Nome Anterior Sintético", name_changed_at: "2026-12-13T12:00:00.000Z" };
+    const fixture = await openProfessional({ selectPatient: false, nameChanges: [shown] });
+    const { page, controls } = fixture;
+    controls.nameChangeAgain = [{ ...shown, patient_name: "Nome Mais Novo Sintético", name_changed_at: "2026-12-13T12:05:00.000Z" }];
+    const section = page.locator(".patient-name-changes");
+    await section.getByRole("button", { name: `Entendi a troca de nome de ${referencePatient.patient_name}`, exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Este paciente trocou o nome de novo.");
+    await expect(section.locator("li")).toHaveCount(1);
+    await expect(section.locator("li")).toContainText("Nome Mais Novo Sintético antes: Nome Anterior Sintético");
+    await expect(section.getByRole("button", { name: "Entendi a troca de nome de Nome Mais Novo Sintético", exact: true })).toBeEnabled();
+    // O navegador registra a resposta 409 esperada; qualquer outro erro continua contando.
+    controls.runtimeErrors = controls.runtimeErrors.filter((text) => !/Failed to load resource: the server responded with a status of 409\b/u.test(text));
+    await checkHealthy(fixture, "name-change-again");
+  });
 
   test("same-name patients have distinct accessible actions and only their own account contents", async () => {
     const patients = [1, 2].map(number => ({ ...referencePatient, patient_id: `synthetic-homonym-${String(number).padStart(8, "0")}`,

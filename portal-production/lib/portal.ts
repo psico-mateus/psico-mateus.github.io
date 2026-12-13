@@ -55,6 +55,8 @@ export interface UserRow {
   adult_confirmed_at: string | null;
   created_at: string;
   last_login_at: string | null;
+  previous_display_name?: string | null;
+  display_name_changed_at?: string | null;
 }
 
 type SessionIdentity = Pick<UserRow, "id" | "display_name" | "role">;
@@ -65,6 +67,13 @@ export function now(): string {
 
 export function cleanText(value: unknown, maximum: number): string {
   return String(value ?? "").trim().replace(/\r\n?/gu, "\n").slice(0, maximum);
+}
+
+/** Nome de exibição ("Como prefere ser chamado(a)"): o mesmo critério do cadastro. */
+export function validateDisplayName(value: unknown): string {
+  const name = cleanText(value, 100).replace(/\s+/gu, " ");
+  if (name.length < 2) throw new PortalError(400, "Informe como prefere ser chamado(a).");
+  return name;
 }
 
 export function validateEmail(value: unknown): string {

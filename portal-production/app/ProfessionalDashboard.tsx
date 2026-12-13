@@ -21,6 +21,7 @@ import {
   patientAccountReference,
   type Invitation,
   type PatientAccess,
+  type PatientNameChange,
   type PatientSort,
   type PatientSummary,
   type ProfessionalArea,
@@ -655,7 +656,51 @@ function useManualReadRefresh(onRefresh: () => Promise<boolean>, completedMessag
   return { run, pending, announcement, buttonRef };
 }
 
+function PatientNameChanges({
+  changes,
+  busyIds,
+  onSeen,
+}: {
+  changes: PatientNameChange[];
+  busyIds: Set<string>;
+  onSeen: (change: PatientNameChange) => void;
+}) {
+  if (changes.length === 0) return null;
+  return (
+    <section className="patient-name-changes" aria-labelledby="patient-name-changes-title">
+      <h3 id="patient-name-changes-title">
+        {changes.length === 1 ? "Um paciente trocou o nome" : `${changes.length} pacientes trocaram o nome`}
+      </h3>
+      <ul>
+        {changes.map((change) => {
+          const name = displayedPatientName(change.patient_name);
+          const busy = busyIds.has(change.patient_id);
+          return (
+            <li key={change.patient_id}>
+              <p>
+                <strong>{name}</strong>
+                <span> antes: {displayedPatientName(change.previous_patient_name)} · trocou em {formatDate(change.name_changed_at)}</span>
+              </p>
+              <button
+                className="secondary-button"
+                type="button"
+                aria-label={`Entendi a troca de nome de ${name}`}
+                onClick={() => onSeen(change)}
+                disabled={busy}
+                aria-disabled={busy}
+              >
+                {busy ? "Aguarde…" : "Entendi"}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function PatientList({
+  nameChanges,
   patients,
   activity,
   loading,
@@ -668,6 +713,7 @@ function PatientList({
   onRefresh,
   onOpen,
 }: {
+  nameChanges?: ReactNode;
   patients: PatientSummary[];
   activity: ProfessionalActivity;
   loading: boolean;
@@ -753,6 +799,7 @@ function PatientList({
           <strong>{activity.private_count}</strong>
         </div>
       </section>
+      {nameChanges}
 
       <div className="professional-tools">
         <label className="field search-field">
@@ -1280,7 +1327,9 @@ function PatientAccessView({
   onChangeAccess,
   onGenerateRecovery,
   onDeleteAccount,
+  onRenamePatient,
 }: {
+  onRenamePatient: (patient: PatientAccess, name: string) => Promise<string | null>;
   patients: PatientAccess[];
   csrf: string;
   onSessionLost: () => void;
@@ -1300,6 +1349,29 @@ function PatientAccessView({
   onDeleteAccount: (patient: PatientAccess) => void;
 }) {
   const [noticePatientId, setNoticePatientId] = useState<string | null>(null);
+  const [renamePatientId, setRenamePatientId] = useState<string | null>(null);
+  const [renameBusy, setRenameBusy] = useState(false);
+  const [renameError, setRenameError] = useState("");
+
+  async function submitRename(event: FormEvent<HTMLFormElement>, patient: PatientAccess) {
+    event.preventDefault();
+    if (renameBusy) return;
+    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim().replace(/\s+/gu, " ");
+    if (name.length < 2) {
+      setRenameError("Informe como o paciente prefere ser chamado(a).");
+      return;
+    }
+    if (name === patient.patient_name) {
+      setRenamePatientId(null);
+      return;
+    }
+    setRenameBusy(true);
+    setRenameError("");
+    const error = await onRenamePatient(patient, name);
+    setRenameBusy(false);
+    if (error === null) setRenamePatientId(null);
+    else setRenameError(error);
+  }
   const [visiblePatientLimit, setVisiblePatientLimit] = useState(
     PATIENT_LIST_PAGE_SIZE,
   );
@@ -1478,6 +1550,20 @@ function PatientAccessView({
                       {noticePatientId === patient.patient_id ? "Fechar avisos" : "Avisos"}
                     </button>
                   ) : null}
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    aria-label={`Trocar nome de ${accessiblePatientName}`}
+                    aria-expanded={renamePatientId === patient.patient_id}
+                    aria-controls={`patient-name-form-${patient.patient_id}`}
+                    onClick={() => {
+                      setRenameError("");
+                      setRenamePatientId((current) => current === patient.patient_id ? null : patient.patient_id);
+                    }}
+                    disabled={updating || loading || renameBusy}
+                  >
+                    Trocar nome
+                  </button>
                   {active ? (
                     <button
                       className="secondary-button"
@@ -1517,6 +1603,30 @@ function PatientAccessView({
                   ) : null}
                 </div>
               </article>
+              {renamePatientId === patient.patient_id ? (
+                <form
+                  className="stack panel patient-name-form"
+                  id={`patient-name-form-${patient.patient_id}`}
+                  aria-label={`Trocar nome de ${accessiblePatientName}`}
+                  aria-busy={renameBusy}
+                  onSubmit={(event) => void submitRename(event, patient)}
+                >
+                  <label className="field">
+                    <span>Como o paciente prefere ser chamado(a)</span>
+                    <input name="name" defaultValue={patient.patient_name} maxLength={100} autoComplete="off" required />
+                  </label>
+                  <p className="record-meta">O paciente passa a ver este nome na conta dele.</p>
+                  <div className="patient-name-form-actions">
+                    <button className="primary-button" disabled={renameBusy}>
+                      {renameBusy ? "Salvando…" : "Salvar nome"}
+                    </button>
+                    <button className="secondary-button" type="button" onClick={() => setRenamePatientId(null)} disabled={renameBusy}>
+                      Cancelar
+                    </button>
+                  </div>
+                  {renameError ? <Notice tone="error" message={renameError} /> : null}
+                </form>
+              ) : null}
               {active && noticePatientId === patient.patient_id ? (
                 <div id={`patient-notices-${patient.patient_id}`}>
                   <ProfessionalPatientNotices
@@ -1820,6 +1930,8 @@ export function ProfessionalDashboard({
   const [privacyMode, setPrivacyMode] = useState(false);
   const [area, setArea] = useState<ProfessionalArea>("records");
   const [patients, setPatients] = useState<PatientSummary[]>([]);
+  const [nameChanges, setNameChanges] = useState<PatientNameChange[]>([]);
+  const [nameChangeBusyIds, setNameChangeBusyIds] = useState<Set<string>>(() => new Set());
   const [activity, setActivity] = useState<ProfessionalActivity>({
     total_count: 0,
     shared_count: 0,
@@ -1989,10 +2101,12 @@ export function ProfessionalDashboard({
         const result = await portalRequest<{
           patients: PatientSummary[];
           activity: ProfessionalActivity;
+          name_changes?: PatientNameChange[];
         }>("/professional/patients");
         if (!dashboardActive.current || sequence !== patientsListRequestSequence.current) return false;
         setPatients(result.patients);
         setActivity(result.activity);
+        setNameChanges(result.name_changes ?? []);
         setSelectedPatient((current) => {
           if (!current) return null;
           return (
@@ -2349,6 +2463,63 @@ export function ProfessionalDashboard({
         next.delete(operationKey);
         return next;
       });
+    }
+  }
+
+  async function markNameChangeSeen(change: PatientNameChange) {
+    if (nameChangeBusyIds.has(change.patient_id)) return;
+    setNameChangeBusyIds((current) => new Set(current).add(change.patient_id));
+    setNotice(null);
+    try {
+      await portalRequest(
+        `/professional/patients/${encodeURIComponent(change.patient_id)}/name-change/seen`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            patient_name: change.patient_name,
+            name_changed_at: change.name_changed_at,
+          }),
+        },
+        csrf,
+      );
+      setNameChanges((current) => current.filter((item) => item.patient_id !== change.patient_id));
+    } catch (error) {
+      if (!isSessionError(error)) {
+        setNotice({
+          tone: "error",
+          message: error instanceof Error ? error.message : "Não foi possível marcar a troca de nome como vista.",
+        });
+        // O paciente trocou de novo: a lista volta do servidor com o nome novo.
+        if (error instanceof PortalRequestError && error.status === 409) void loadPatients(true);
+      }
+    } finally {
+      setNameChangeBusyIds((current) => {
+        const next = new Set(current);
+        next.delete(change.patient_id);
+        return next;
+      });
+    }
+  }
+
+  /** Devolve uma mensagem de erro, ou null quando o nome foi trocado. */
+  async function renamePatient(patient: PatientAccess, name: string): Promise<string | null> {
+    try {
+      const result = await portalRequest<{ patient_name: string }>(
+        `/professional/patients/${encodeURIComponent(patient.patient_id)}/name`,
+        { method: "PATCH", body: JSON.stringify({ name }) },
+        csrf,
+      );
+      const rename = <T extends { patient_id: string; patient_name: string }>(item: T): T =>
+        item.patient_id === patient.patient_id ? { ...item, patient_name: result.patient_name } : item;
+      setPatientAccesses((current) => current.map(rename));
+      setPatients((current) => current.map(rename));
+      setSelectedPatient((current) => (current ? rename(current) : current));
+      setNameChanges((current) => current.filter((item) => item.patient_id !== patient.patient_id));
+      setNotice({ tone: "success", message: `Nome trocado para ${displayedPatientName(result.patient_name)}.` });
+      return null;
+    } catch (error) {
+      if (isSessionError(error)) return "";
+      return error instanceof Error ? error.message : "Não foi possível trocar o nome.";
     }
   }
 
@@ -2714,6 +2885,13 @@ export function ProfessionalDashboard({
           />
         ) : (
           <PatientList
+            nameChanges={
+              <PatientNameChanges
+                changes={nameChanges}
+                busyIds={nameChangeBusyIds}
+                onSeen={(change) => void markNameChangeSeen(change)}
+              />
+            }
             patients={patients}
             activity={activity}
             loading={patientsLoading}
@@ -2754,6 +2932,7 @@ export function ProfessionalDashboard({
             setDeletionError("");
             setDeletionPatient(patient);
           }}
+          onRenamePatient={renamePatient}
         />
       ) : (
         <InvitationsView

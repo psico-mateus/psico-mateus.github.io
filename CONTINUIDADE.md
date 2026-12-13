@@ -119,12 +119,13 @@ Dependem do Matt:
 
 1. **Chave própria dos registros (prioridade de janeiro).** Em 13/12 o Matt
    não sabia se tem cópia do `APP_SECRET` ("vc q ta fazendo tudo"): tratar como
-   sem cópia. O assistente prepara e testa tudo: uma chave própria dos
-   registros, gerada para o Matt guardar num lugar gratuito que ele já usa, e a
-   nova cifragem dentro do Worker. Ao Matt cabe só guardar a chave e dar o
-   "sim" para o segredo novo no Cloudflare e para o passo no banco do ar. Detalhes na entrada "conferência da
-   criptografia depois da publicação" (13/12) e em
-   `portal-production/docs/recuperacao-acesso-profissional.md`.
+   sem cópia. **O código já está pronto e testado** na branch
+   `tarefa/mac-chave-registros-20261213` (`e8d4a36`), ainda fora da branch de
+   trabalho e fora do ar. Faltam só os dois "sim" do Matt: (1) publicar e pôr
+   a chave nova no Cloudflare, depois de ele guardar a cópia; (2) apertar
+   "Passar para a chave nova" em Minha conta. Passo a passo em
+   `portal-production/docs/troca-chave-registros.md`, nessa branch. Ver a
+   entrada de 13/12 "chave própria dos registros (preparo)".
 2. **Troca de nome pelo paciente:** o Matt perguntou em 13/12 se o paciente
    consegue trocar o nome. Hoje não: o nome ("Como prefere ser chamado(a)") é
    definido no cadastro, e nem o paciente nem o profissional conseguem mudá-lo
@@ -231,6 +232,49 @@ Resolvidas (histórico; detalhes nos registros de cada data):
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 13/12/2026 — Mac, Claude Code: revisão independente da troca de chave
+
+- Branch `tarefa/mac-chave-registros-20261213` revisada (de `e8d4a36` para
+  `896ca20`). Sem perda de dados em: leitura das duas chaves, botão apertado duas
+  vezes ou rodado de novo, falha no meio, linhas mistas e retorno de código. Nada
+  de texto, cifra ou chave vai para log ou resposta.
+- Achado e corrigido: nada garantia que a chave no servidor fosse a mesma da
+  cópia do Matt, nem impedia uma chave trocada por engano de misturar textos.
+  Agora há impressão digital fixa (`RECORDS_KEY_FINGERPRINT`), um script para
+  conferir a cópia guardada e um espaço no fim da chave ignorado; o roteiro de
+  janeiro (`docs/troca-chave-registros.md`) ganhou esses passos. `pnpm lint` ok,
+  `pnpm test` **366/366**. Integração isolada não rodada nesta revisão. Nada
+  publicado.
+
+#### 13/12/2026 — Mac, Claude Code: chave própria dos registros (preparo, NÃO publicado)
+
+- Pedido da sessão "Meu site", com as palavras do Matt: "tenho 13% ainda torre
+  meus tokens com algo util". Adiantar o preparo da troca de chave, sem
+  publicar, sem segredo no Cloudflare e sem tocar no banco do ar.
+- **Ponto em que parou: as três partes concluídas e no GitHub**, na branch
+  `tarefa/mac-chave-registros-20261213`, criada de `eacb856`. Ela ainda não foi
+  juntada à branch de trabalho.
+  1. `f3041a2`: chave própria opcional `RECORDS_ENCRYPTION_KEY`. Sem ela, nada
+     muda (`enc:v1:` com o `APP_SECRET`). Com ela, gravações novas saem em
+     `enc:v2:`, e a leitura aceita as duas versões. Gerador em
+     `scripts/generate-records-key.mjs`.
+  2. `7f37cdd`: recifragem `lib/record-reencryption.ts`, feita a partir da
+     conversão de 11/12, com ensaio em banco em memória e dados inventados. O
+     ensaio achou e corrigiu um defeito: uma linha que não abre travava as
+     seguintes.
+  3. `9ab0366` e `e8d4a36`: rota `/professional/maintenance/record-reencryption`
+     (só profissional, CSRF, código do autenticador, recusa sem a chave), botão
+     em Minha conta que só aparece com a chave configurada, e roteiro
+     `portal-production/docs/troca-chave-registros.md`.
+- Testado: `pnpm lint` ok; `pnpm test` **364/364**; integração isolada ok
+  (**345**, 10 migrações), com a rota recusando paciente, falta de CSRF, código
+  errado e chave ausente; telas do painel profissional **42/42** e dos avisos
+  **40/40**, em Chromium e WebKit.
+- Não verificado: a aparência do botão com a chave configurada. Ele reaproveita
+  o visual do botão de 11/12, que esteve no ar.
+- Para janeiro: juntar a branch, `/validar` e seguir o roteiro. Nenhuma chave
+  foi gerada: ela só deve ser gerada no dia, com o Matt presente.
 
 #### 13/12/2026 — Mac, Claude Code: rascunho de item que não abre e aviso de privacidade (publicado em 13/12)
 

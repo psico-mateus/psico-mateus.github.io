@@ -67,6 +67,14 @@ export type PatientAccess = {
   shared_count: number;
 };
 
+/** Paciente que trocou o nome e Mateus ainda não marcou como visto. */
+export type PatientNameChange = {
+  patient_id: string;
+  patient_name: string;
+  previous_patient_name: string;
+  name_changed_at: string;
+};
+
 export type Invitation = {
   id: string;
   expires_at: string;
