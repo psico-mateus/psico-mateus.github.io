@@ -44,6 +44,10 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
   botão de conversão retirado, bibliotecas sem alerta, 16 fontes novas na
   Leitura complementar.
 - **Preparado e não publicado:** nada.
+- **Decisão mais importante para janeiro:** o Matt confirmar se tem cópia
+  guardada do `APP_SECRET` de produção. Desde a cifra (11/12), ele é a chave de
+  todos os textos dos pacientes: trocado, perdido ou com o Worker `registros`
+  apagado, os textos ficam ilegíveis para sempre. Ver "Pendências", item 1.
 - **Acesso do Matt:** autenticador no Mac e no iPhone; códigos emergenciais
   guardados fora dos dois aparelhos (confirmado por ele em 12/12).
 - **Cópia privada:** pasta "Backup do Claude (sites)" no iCloud Drive do Matt,
@@ -107,18 +111,37 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 
 ### Pendências
 
-Abertas em 13/12/2026, sem urgência (nenhuma impede o uso dos sites):
+Abertas em 13/12/2026. Nenhuma impede o uso dos sites.
 
-1. **Windows:** o PC foi formatado; refazer clone e ambiente pela seção 5. A
+Dependem do Matt:
+
+1. **Cópia do `APP_SECRET` (prioridade de janeiro).** Perguntar se ele guardou
+   a senha interna da Área quando o portal foi criado. Se sim, está protegido.
+   Se não, a saída é uma chave própria dos registros, guardada por ele, e nova
+   cifragem dentro do Worker. Isso pede segredo novo no Cloudflare e um passo no
+   banco do ar, cada um com o "sim" dele. Detalhes na entrada "conferência da
+   criptografia depois da publicação" (13/12) e em
+   `portal-production/docs/recuperacao-acesso-profissional.md`.
+2. **Aviso de privacidade:** ainda diz que os textos ficam em "formato legível"
+   no banco. A proteção real hoje é maior. Há proposta de texto no registro da
+   etapa 2 (11/12). Mudar redação e data só com pedido dele.
+3. Cópia de segurança do banco fora do Cloudflare (item do plano de revisão):
+   decisão dele.
+
+Técnicas:
+
+4. **Windows:** o PC foi formatado; refazer clone e ambiente pela seção 5. A
    suíte completa lá depende de WSL2, bloqueado pela virtualização desligada no
    firmware (seção 10).
-2. Idempotência do POST de novo registro após perda de resposta: projeto próprio
+5. Idempotência do POST de novo registro após perda de resposta: projeto próprio
    (servidor, esquema e concorrência), não ajuste visual.
-3. Dividir `PortalApp.tsx`, `ProfessionalDashboard.tsx` e
+6. Dividir `PortalApp.tsx`, `ProfessionalDashboard.tsx` e
    `app/api/portal/[...segments]/route.ts` quando houver motivo para mexer neles
    (sugestão de 13/11; ver `docs/plano-revisao-2026-11.md`, item 8).
-4. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`) e a
-   cópia de segurança fora do Cloudflare, que é decisão do Matt.
+7. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`).
+8. Pequenos, da conferência de 13/12: o botão Editar ainda aparece num registro
+   que não abre (o servidor recusa a gravação); se o conteúdo do Meu mapa ganhar
+   uma `contentVersion` nova, as respostas terão de ser recifradas ao copiá-las.
 
 Resolvidas (histórico; detalhes nos registros de cada data):
 
@@ -198,6 +221,32 @@ Resolvidas (histórico; detalhes nos registros de cada data):
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 13/12/2026 — Mac, Claude Code: encerramento antes da pausa
+
+- Pedido da sessão "Meu site", em nome do Matt ("tenho 20% ainda do claude...
+  vai expirar meu plano hj"): `/encerrar` depois das duas sessões abaixo, sem
+  publicar e sem mexer no banco.
+- Esse pedido listava como pendentes três escolhas que já estavam feitas: tela
+  inicial do paciente (versão **B**, publicada em 07/12), cor do Guia (versão
+  **D**, publicada em 07/12) e etapa 2 da criptografia no banco (aplicada com o
+  "sim" do Matt em 11/12; conversão concluída; botão retirado em 12/12). Não
+  entraram como pendência.
+- Resultado das duas sessões, registrado nas entradas abaixo:
+  - conferência da criptografia no ar, sem problema no código (352/352, 345
+    checagens), com o risco do `APP_SECRET`;
+  - Guia no ar conferido com perfil de iPhone;
+  - GitHub Actions em Node 24 e o roteiro de teste no iPhone.
+- "Estado em 13/12" e "Pendências" agora separam o que depende do Matt, com a
+  cópia do `APP_SECRET` em primeiro lugar.
+- Branches `tarefa/mac-ultimos-ajustes-20261213`,
+  `tarefa/mac-revisao-cripto-20261213` e `tarefa/mac-acoes-node24-20261213` já
+  estão contidas na branch de trabalho. As worktrees `.claude/worktrees/criptografia`
+  e `.claude/worktrees/inicio-b` ficam no Mac, sem commit fora da branch de
+  trabalho; podem ser removidas em janeiro, depois de conferir `git status` em
+  cada uma.
+- Só documentação: nenhum teste rodado nesta entrada, nada publicado, banco
+  intocado.
 
 #### 13/12/2026 — Mac, Claude Code: conferência da criptografia depois da publicação
 
