@@ -38,9 +38,10 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - **Site profissional e Guia:** `main` em `e10de50` (telefones conferidos em
   Brasileiros no exterior, 13/12; antes, `f2839ce`, aviso de versão nova do
   Guia, 12/12). Fontes conferidas nas 25 emoções e na página Cuidados (12/12).
-- **Área do paciente:** `registros` `2ac7414a-646b-4a03-83c4-38b47dcfe796` e
-  `area-do-paciente` `f292d2cd-d508-4b54-8249-cefe4e1a3769` (12/12). Textos dos
-  pacientes cifrados no banco (etapas 1 e 2, 11/12), painel profissional novo,
+- **Área do paciente:** `registros` `5940d9c2-9750-4a32-afd5-8eb365ca74b6` e
+  `area-do-paciente` `9a89d8da-6257-4ce7-a8c3-01353627a2fb` (13/12, fonte
+  `4ec9294`). Textos dos pacientes cifrados no banco (etapas 1 e 2, 11/12),
+  aviso de privacidade de 13/12/2026 que diz isso, painel profissional novo,
   botão de conversão retirado, bibliotecas sem alerta, 16 fontes novas na
   Leitura complementar.
 - **Preparado e não publicado:** nada.
@@ -124,9 +125,11 @@ Dependem do Matt:
    "sim" para o segredo novo no Cloudflare e para o passo no banco do ar. Detalhes na entrada "conferência da
    criptografia depois da publicação" (13/12) e em
    `portal-production/docs/recuperacao-acesso-profissional.md`.
-2. **Aviso de privacidade:** ainda diz que os textos ficam em "formato legível"
-   no banco. A proteção real hoje é maior. Há proposta de texto no registro da
-   etapa 2 (11/12). Mudar redação e data só com pedido dele.
+2. **Troca de nome pelo paciente:** o Matt perguntou em 13/12 se o paciente
+   consegue trocar o nome. Hoje não: o nome ("Como prefere ser chamado(a)") é
+   definido no cadastro, e nem o paciente nem o profissional conseguem mudá-lo
+   (não há tela nem rota que altere `users.display_name`). Função nova, se ele
+   quiser: tela na conta, rota com CSRF e testes.
 3. Cópia de segurança do banco fora do Cloudflare (item do plano de revisão):
    decisão dele.
 
@@ -141,12 +144,17 @@ Técnicas:
    `app/api/portal/[...segments]/route.ts` quando houver motivo para mexer neles
    (sugestão de 13/11; ver `docs/plano-revisao-2026-11.md`, item 8).
 7. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`).
-8. Pequenos, da conferência de 13/12: o botão Editar ainda aparece num registro
-   que não abre (o servidor recusa a gravação); se o conteúdo do Meu mapa ganhar
-   uma `contentVersion` nova, as respostas terão de ser recifradas ao copiá-las.
+8. Pequeno, da conferência de 13/12: se o conteúdo do Meu mapa ganhar uma
+   `contentVersion` nova, as respostas terão de ser recifradas ao copiá-las.
+   (O botão Editar em registro que não abre já não aparece desde 11/12; em
+   13/12 o rascunho recuperado também deixou de reabrir o editor.)
 
 Resolvidas (histórico; detalhes nos registros de cada data):
 
+- **Aviso de privacidade da Área** (13/12): o parágrafo "formato legível" foi
+  trocado pela proposta da etapa 2 (textos cifrados; a chave fica no mesmo
+  serviço de nuvem), com versão nova `2026-12-13`. Escolha do Matt: "Trocar e
+  mudar a data". Cada paciente vê uma vez o comunicado de que o aviso mudou.
 - **iPhone:** testado pelo Matt em 14/11, depois da publicação do aviso de
   privacidade, da nota de crise e da exclusão de conta. Ele não tem Android:
   essa plataforma fica sem teste físico. Em 12/12 ele abriu de novo o site, o
@@ -223,6 +231,46 @@ Resolvidas (histórico; detalhes nos registros de cada data):
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 13/12/2026 — Mac, Claude Code: rascunho de item que não abre e aviso de privacidade (publicado em 13/12)
+
+- Pedido do Matt: usar o que resta do plano. Respostas dele no mesmo dia:
+  "Sim, pode publicar" (correção) e "Trocar e mudar a data" (aviso de
+  privacidade). Branch `tarefa/mac-editar-indisponivel-20261213`, fonte `4ec9294`.
+- **Rascunho recuperado:** `resolvePatientEntryRecovery` trata registro com
+  `content_unavailable` como indisponível (`kind: "missing"`): o editor não
+  reabre e o rascunho fica em "Texto não salvo recuperado". Rascunho de revisão
+  de registro ou revisão que não abre passa a aparecer nessa mesma caixa
+  (`entryOpensForThoughtReview` em `PortalApp.tsx`), em vez de ficar escondido.
+  Testes primeiro: `patient-record-recovery.test.mjs` (15/15) e
+  `record-encryption-stage2.test.mjs`.
+- **Aviso de privacidade:** `app/privacidade/page.tsx` com o parágrafo da
+  cifra, "Versão de 13 de dezembro de 2026" e "A versão anterior era de 14 de
+  novembro de 2026"; `PRIVACY_VERSION = "2026-12-13"`; comunicado
+  `PrivacyNoticeUpdate.tsx` atualizado. Testes de texto e de integração
+  ajustados à versão nova.
+- Validação: `pnpm lint` ok; `pnpm test` **353/353**; integração isolada ok
+  (**345**, 10 migrações); `test:restore-local` ok (15 tabelas); telas em WebKit
+  e Chromium: início 25/25 e registros 73/73 em cada; `build:worker` ok, sem
+  `.dev.vars`.
+- **Publicado em 13/12/2026** (seção 9): snapshot só com `dist/` e as duas
+  configurações (os únicos arquivos sinalizados foram as 10 migrações `.sql`
+  de `dist/.openai/drizzle`, só estrutura, como nas publicações anteriores);
+  ensaios com `local`, `proxy` e `LEGACY_PORTAL=registros`; legado primeiro;
+  `--keep-vars`.
+  - `registros` nova `5940d9c2-9750-4a32-afd5-8eb365ca74b6` (anterior
+    `2ac7414a-646b-4a03-83c4-38b47dcfe796`).
+  - `area-do-paciente` nova `9a89d8da-6257-4ce7-a8c3-01353627a2fb` (anterior
+    `f292d2cd-d508-4b54-8249-cefe4e1a3769`).
+  - Conferido: `/`, `/privacidade`, `/sw.js` e `/api/portal/session` com 200
+    nos dois; sessão anônima `{"user":null}` com `no-store`; a página servida
+    diz "Versão de 13 de dezembro de 2026" e "forma cifrada no banco", sem
+    "formato legível"; `pnpm test:smoke-public` ok.
+  - Sem migração, segredo ou passo no banco. Retorno, se preciso: `rollback`
+    para as versões anteriores acima. Pacientes que já tiverem dado ciência da
+    versão nova voltariam a ver o comunicado só se a versão mudar de novo.
+- O Matt também perguntou se o paciente consegue trocar o nome: hoje não
+  (ver "Pendências", item 2).
 
 #### 13/12/2026 — Mac, Claude Code: encerramento antes da pausa
 
