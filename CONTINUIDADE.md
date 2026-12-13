@@ -117,26 +117,31 @@ Abertas em 13/12/2026. Nenhuma impede o uso dos sites.
 
 Dependem do Matt:
 
-1. **Lote de janeiro: chave própria dos registros + troca de nome.** Os dois
-   trabalhos estão juntos e validados na branch
-   **`tarefa/mac-lote-janeiro-20261213`**, fora do ar e fora da branch de
-   trabalho. Ela junta `tarefa/mac-chave-registros-20261213` (`896ca20`) e
-   `tarefa/mac-troca-nome-20261213` (`aa8cb71`). Em 13/12 o Matt não sabia se
-   tem cópia do `APP_SECRET` ("vc q ta fazendo tudo"): tratar como sem cópia e
-   não perguntar de novo. Não há código a escrever, só os "sim" do Matt, nesta
-   ordem:
-   1. **Migração 0010 no banco do ar** (duas colunas opcionais em `users`,
-      nenhuma linha muda). Tem de vir **antes** do código.
+1. **Lote de janeiro**, todo numa branch só, validada e fora do ar:
+   **`tarefa/mac-lote-janeiro-20261213`** (`582be56`). Ela traz:
+   - chave própria dos registros (`tarefa/mac-chave-registros-20261213`,
+     `896ca20`);
+   - troca de nome (`tarefa/mac-troca-nome-20261213`, `aa8cb71`), e a cópia de
+     dados do paciente com o nome anterior ainda não visto;
+   - novo registro sem duplicar quando a resposta se perde (migração 0011);
+   - scripts liberados só por nonce, sem `'unsafe-inline'` em `script-src`
+     (também em `tarefa/mac-csp-nonce-20261213`).
+
+   Em 13/12 o Matt não sabia se tem cópia do `APP_SECRET` ("vc q ta fazendo
+   tudo"): tratar como sem cópia e não perguntar de novo. Não há código a
+   escrever, só os "sim" do Matt, nesta ordem:
+   1. **Migrações 0010 e 0011 no banco do ar.** São colunas opcionais e um
+      índice; nenhuma linha muda. Têm de vir **antes** do código.
    2. **Publicar o lote e pôr a chave nova no Cloudflare**, com o Matt
       presente para guardar a cópia (Sim 1 de
       `portal-production/docs/troca-chave-registros.md`, nessa branch).
    3. **Apertar "Passar para a chave nova"** em Minha conta (Sim 2 do mesmo
       roteiro).
-   Antes do passo 1, juntar a branch à de trabalho e rodar `/validar`. Ver a
-   entrada de 13/12 "lote de janeiro".
-2. Trocar de nome: o que ficou de fora. A cópia de dados do paciente não leva o
-   nome anterior pendente, e o paciente não é avisado quando o Matt corrige o
-   nome dele.
+
+   Antes do passo 1, juntar a branch à de trabalho e rodar `/validar`. Ver as
+   entradas de 13/12 "lote de janeiro" e "lote de janeiro, parte 2".
+2. Trocar de nome, o que ainda ficou de fora: o paciente não é avisado quando o
+   Matt corrige o nome dele. Ele só passa a ver o nome novo.
 3. Cópia de segurança do banco fora do Cloudflare (item do plano de revisão):
    decisão dele.
 
@@ -145,12 +150,13 @@ Técnicas:
 4. **Windows:** o PC foi formatado; refazer clone e ambiente pela seção 5. A
    suíte completa lá depende de WSL2, bloqueado pela virtualização desligada no
    firmware (seção 10).
-5. Idempotência do POST de novo registro após perda de resposta: projeto próprio
-   (servidor, esquema e concorrência), não ajuste visual.
+5. Idempotência do POST de novo registro: **feita no lote de janeiro**
+   (migração 0011); só falta ir ao ar com ele.
 6. Dividir `PortalApp.tsx`, `ProfessionalDashboard.tsx` e
    `app/api/portal/[...segments]/route.ts` quando houver motivo para mexer neles
    (sugestão de 13/11; ver `docs/plano-revisao-2026-11.md`, item 8).
-7. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`).
+7. Item 7 do plano (`'unsafe-inline'` em `script-src`): **feito no lote de
+   janeiro** (nonce por resposta); só falta ir ao ar com ele.
 8. Pequeno, da conferência de 13/12: se o conteúdo do Meu mapa ganhar uma
    `contentVersion` nova, as respostas terão de ser recifradas ao copiá-las.
    (O botão Editar em registro que não abre já não aparece desde 11/12; em
@@ -238,6 +244,48 @@ Resolvidas (histórico; detalhes nos registros de cada data):
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 13/12/2026 — Mac, Claude Code: lote de janeiro, parte 2 (NÃO publicado)
+
+- O Matt ainda tinha 97–98% do limite e pediu para usar ("pra agora da p fazer
+  oq? n vou ter pro mais"). Três itens entraram no lote de janeiro, cada um
+  com teste:
+  1. **Cópia de dados com o nome anterior** (`5b9f78e` e `c8424cb`): `/export`
+     traz `previous_display_name` e `display_name_changed_at`, ou `null`.
+  2. **Novo registro sem duplicar** (`c8424cb`, migração
+     `0011_entry_request_id.sql`):
+     - `entries.client_request_id` com índice único por paciente;
+     - o aparelho manda um identificador por envio e repete o mesmo se o
+       rascunho não mudou;
+     - o servidor usa `ON CONFLICT DO NOTHING` e devolve o registro já
+       criado (200);
+     - envio sem identificador continua aceito; identificador inválido dá 400.
+
+     O teste de tela da resposta perdida falhou antes da correção (2 de 2) e
+     passou depois. O lado do servidor foi escrito junto com o teste de
+     integração, sem rodada vermelha antes.
+  3. **Política de scripts com nonce** (`d197dbd`, `582be56`):
+     - `worker/security.ts` gera um nonce por resposta HTML e o põe em todo
+       `<script>` com o `HTMLRewriter`;
+     - `script-src 'self' 'nonce-…'`, sem `'unsafe-inline'`; respostas não
+       HTML ficam com `script-src 'self'`; `style-src` não mudou.
+
+     A primeira rodada de telas falhou porque a nova política barrou o axe
+     que os testes injetavam por `addScriptTag`. Os testes passaram a usar
+     `page.evaluate(axe.source)`, sem afrouxar a política. A integração
+     confere o nonce em `/` e `/privacidade`, que todo script o leva e que
+     ele muda a cada resposta.
+- Testado no lote final (`582be56`), só com dados inventados:
+  - `pnpm lint` ok; `pnpm test` **369/369**.
+  - Integração isolada ok: 345 verificações e **12** migrações, contas
+    preservadas no reinício, 0 acessos à produção.
+  - `test:restore-local` ok (15 tabelas); `build:worker` ok, sem `.dev.vars`.
+  - Telas: **274/274 no Chromium e 274/274 no WebKit**, com a política nova
+    valendo no servidor de teste.
+  - GitHub Actions: verde em `e60d46c`. Os commits seguintes foram enviados,
+    mas não conferi o GitHub de novo.
+- Nada publicado, nenhum segredo criado ou trocado, banco do ar intocado.
+  Worktrees no Mac: `.claude/worktrees/lote-janeiro` e `.claude/worktrees/csp`.
 
 #### 13/12/2026 — Mac, Claude Code: lote de janeiro (chave + troca de nome juntas, NÃO publicado)
 
