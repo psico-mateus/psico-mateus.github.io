@@ -112,21 +112,13 @@ Abertas em 13/12/2026, sem urgência (nenhuma impede o uso dos sites):
 1. **Windows:** o PC foi formatado; refazer clone e ambiente pela seção 5. A
    suíte completa lá depende de WSL2, bloqueado pela virtualização desligada no
    firmware (seção 10).
-2. **GitHub Actions:** o workflow usa `actions/checkout@v4`, `setup-node@v4` e
-   `pnpm/action-setup@v4`, que o GitHub já roda com Node 24 (testes verdes em
-   13/12). Em 13/12 as versões estáveis eram `checkout` v7.0.1, `setup-node`
-   v7.2.0 e `pnpm/action-setup` v6.1.1. Atualizar em lote próprio, lendo as
-   notas de cada versão principal, e conferir os testes no GitHub depois.
-3. Diff editorial arquivado `6cb6ac0` (branch `arquivo/site-local-mac-20261027`):
-   revisar e integrar só se útil, comparando com a redação atual.
-4. Idempotência do POST de novo registro após perda de resposta: projeto próprio
+2. Idempotência do POST de novo registro após perda de resposta: projeto próprio
    (servidor, esquema e concorrência), não ajuste visual.
-5. Dividir `PortalApp.tsx`, `ProfessionalDashboard.tsx` e
+3. Dividir `PortalApp.tsx`, `ProfessionalDashboard.tsx` e
    `app/api/portal/[...segments]/route.ts` quando houver motivo para mexer neles
    (sugestão de 13/11; ver `docs/plano-revisao-2026-11.md`, item 8).
-6. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`),
-   item 10 (roteiro curto de teste no iPhone) e a cópia de segurança fora do
-   Cloudflare, que é decisão do Matt.
+4. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`) e a
+   cópia de segurança fora do Cloudflare, que é decisão do Matt.
 
 Resolvidas (histórico; detalhes nos registros de cada data):
 
@@ -138,6 +130,20 @@ Resolvidas (histórico; detalhes nos registros de cada data):
   itens 1 a 4 feitos e publicados em novembro; a criptografia dos registros
   (prioridade 2) foi feita e publicada em 11/12 (etapas 1 e 2); a repetição
   Guia/Área na página inicial foi resolvida em 11/12.
+- **GitHub Actions em Node 24** (13/12): `actions/checkout@v7`,
+  `actions/setup-node@v7` (com `package-manager-cache: false`, para instalar do
+  zero como antes) e `pnpm/action-setup@v6`, que suporta o pnpm 11. Testados
+  numa branch própria antes de entrar: execução `49080146731`, "Site e Guia" e
+  "Área do paciente" com sucesso, sem aviso de Node 20.
+- **Diff editorial arquivado `6cb6ac0`** (branch `arquivo/site-local-mac-20261027`,
+  preservada): revisado em 13/12 contra o site atual. Nada a integrar: o que ele
+  melhorava já está no ar com outra redação ("Consultar disponibilidade", "podem
+  ser usados para", "mensagem inicial de contato", "O horário só fica
+  confirmado depois que combinarmos os próximos passos") ou saiu na página
+  inicial enxuta de 11/12.
+- **Roteiro de teste no iPhone** (item 10 do plano): feito em 13/12, em
+  [`docs/roteiro-teste-iphone.md`](docs/roteiro-teste-iphone.md). Só conta de
+  teste ou profissional, nunca conta de paciente.
 - **Cadeia de lint (minimatch):** resolvida na revisão de 12/12; portal e raiz
   sem alerta no `pnpm audit`.
 - **Feito e publicado em 07/12/2026: política de privacidade da Área.** O Matt achou
@@ -218,6 +224,24 @@ a 13/11 estão no arquivo de histórico.
   aparece num registro que não abre (o servidor recusa); o contexto da cifra do
   Meu mapa inclui a `contentVersion`, então uma versão nova do conteúdo terá de
   recifrar as respostas ao copiá-las.
+
+#### 13/12/2026 — Mac, Claude Code: últimos ajustes antes da pausa
+
+- Pedido do Matt: "tenho 20% ainda... use tudo".
+- **GitHub Actions:** `.github/workflows/testes.yml` passou para `checkout@v7`,
+  `setup-node@v7` e `pnpm/action-setup@v6`. As notas de versão foram lidas: a
+  `setup-node` v5 em diante liga cache automático quando há `packageManager`, e
+  ele ficou desligado (`package-manager-cache: false`) para o comportamento
+  continuar igual. Rodado primeiro na branch `tarefa/mac-acoes-node24-20261213`:
+  execução `49080146731`, os dois trabalhos com sucesso e sem aviso de Node 20.
+  Não afeta os sites: o workflow só testa as branches de trabalho e de tarefa.
+- **Roteiro de teste no iPhone:** `docs/roteiro-teste-iphone.md`, em quatro
+  partes (site, Guia, Área com conta de teste, VoiceOver) e o que mandar se
+  algo der errado. Item 10 do plano de revisão.
+- **Diff editorial `6cb6ac0`:** comparado com o site atual; nada a integrar
+  (ver "Resolvidas" em Pendências). A branch de arquivo continua preservada.
+- Memória do Claude atualizada (estado de 13/12 e o aviso de versão nova do
+  Guia) e copiada para o iCloud.
 
 #### 13/12/2026 — Mac, Claude Code: telefones da página Brasileiros no exterior (publicada em 13/12)
 
