@@ -39,9 +39,9 @@ export function PrivacyNoticeUpdate({
       <div className="privacy-notice-update-copy">
         <h2 id="privacy-notice-update-title">O aviso de privacidade foi atualizado</h2>
         <p>
-          Nova versão de 14 de novembro de 2026. Nada mudou em quem pode ver seus
-          registros. O texto agora explica melhor onde os dados ficam guardados e
-          por quanto tempo.
+          Nova versão de 13 de dezembro de 2026. Nada mudou em quem pode ver seus
+          registros. O texto agora explica que os seus textos ficam guardados com
+          criptografia no banco de dados.
         </p>
       </div>
       <div className="privacy-notice-update-actions">

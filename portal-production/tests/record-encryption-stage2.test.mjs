@@ -152,6 +152,11 @@ test("telas: item que não abre fica só para leitura; botão e rota de convers�
   assert.match(app, /entry\.content_unavailable \? null : <button[\s\S]{0,200}openEditRecord/u, "sem Editar em registro que não abre");
   assert.match(app, /entry\.thought_review\?\.content_unavailable \? \(\s*<ThoughtReviewReadOnly/u, "revisão que não abre é só leitura");
   assert.match(dashboard, /share\.content_unavailable \?/u);
+  // Rascunho de revisão de um registro (ou revisão) que não abre aparece em
+  // "Texto não salvo recuperado", em vez de ficar escondido na aba.
+  assert.match(app, /function entryOpensForThoughtReview\(entry: Entry\)[\s\S]{0,160}content_unavailable[\s\S]{0,120}thought_review\?\.content_unavailable/u);
+  assert.match(app, /thoughtReviews=\{Object\.entries\(thoughtReviewSnapshots\)\.filter\(\(\[id\]\) => !entries\.some\(entry => entry\.id === id && entryOpensForThoughtReview\(entry\)\)\)/u);
+  assert.match(app, /entries\.filter\(entryOpensForThoughtReview\)\.map\(entry => entry\.id\)/u);
   // A conversão já foi feita: nem o botão nem a rota existem mais.
   assert.doesNotMatch(app, /ProfessionalRecordEncryption|Proteger textos antigos/u);
   assert.doesNotMatch(route, /maintenance\/record-encryption|convertLegacyRecords|record-conversion/u);

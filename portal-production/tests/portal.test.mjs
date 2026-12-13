@@ -1099,8 +1099,8 @@ test("privacy notice explains account closure and data-rights requests", async (
 
   assert.match(app, /Código atual do autenticador/);
   assert.match(app, /aguarde o número exibido mudar/);
-  assert.match(portal, /PRIVACY_VERSION = "2026-11-14"/);
-  assert.match(privacy, /Versão de 14 de novembro de 2026/);
+  assert.match(portal, /PRIVACY_VERSION = "2026-12-13"/);
+  assert.match(privacy, /Versão de 13 de dezembro de 2026/);
   assert.match(privacy, /não\s+apaga automaticamente a conta nem os registros/u);
   assert.match(privacy, /Mateus deixa de acessar também os registros/);
   assert.match(privacy, /Como exercer seus direitos/);
@@ -2047,13 +2047,16 @@ test("aviso de crise cita 192 e 188 e leva à página de cuidados", async () => 
   assert.match(app, /new URL\("cuidados\/", config\.public_site_url\)/u);
 });
 
-test("aviso de privacidade de 14/11/2026 declara responsável, nuvem, acesso técnico e cópias", async () => {
+test("aviso de privacidade de 13/12/2026 declara responsável, nuvem, cifra, acesso técnico e cópias", async () => {
   const privacy = (await readFile(
     new URL("../app/privacidade/page.tsx", import.meta.url), "utf8",
   )).replace(/\s+/gu, " ");
   assert.match(privacy, /CRP 08\/38930/u);
   assert.match(privacy, /Cloudflare/u);
-  assert.match(privacy, /formato legível no banco de dados/u);
+  assert.match(privacy, /guardados de forma cifrada no banco de dados/u);
+  assert.match(privacy, /A chave fica no mesmo serviço de nuvem/u);
+  assert.doesNotMatch(privacy, /formato legível/u);
+  assert.match(privacy, /A versão anterior era de 14 de novembro de 2026/u);
   assert.match(privacy, /administrador técnico/u);
   assert.match(privacy, /inclusive depois de o acesso ser desativado/u);
   assert.match(privacy, /cópias automáticas de segurança[^.]*até 30 dias/u);

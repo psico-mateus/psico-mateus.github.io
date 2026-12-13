@@ -195,6 +195,14 @@ test("deleted or absent entries retain their draft without becoming a new entry"
   }
 });
 
+test("an entry that no longer opens keeps the draft without reopening the editor", () => {
+  const snapshot = createSnapshot({ editing: entry });
+  const unavailable = { ...entry, title: "Registro indisponível", content_unavailable: true };
+  const result = resolvePatientEntryRecovery(snapshot.entryEditor, [unavailable]);
+  assert.deepEqual(result, { kind: "missing", editor: snapshot.entryEditor });
+  assert.deepEqual(result.editor.draft, draft);
+});
+
 test("thought-only recovery preserves baseline, conflict, backup and revision", () => {
   const thoughtReviewSnapshots = { [entry.id]: thoughtSnapshot };
   const snapshot = createSnapshot({ editorDirty: false, thoughtReviewSnapshots });

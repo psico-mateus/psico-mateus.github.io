@@ -1453,6 +1453,11 @@ function Guest({
   );
 }
 
+/** Só um registro que abre, com revisão que abre, recebe de volta um rascunho de revisão. */
+function entryOpensForThoughtReview(entry: Entry) {
+  return !entry.content_unavailable && !entry.thought_review?.content_unavailable;
+}
+
 function entryDraftFrom(initial?: Entry): EntryDraft {
   return initial
     ? {
@@ -2566,7 +2571,7 @@ function PatientDashboard({
   }
   function discardUnavailableThoughtReviews() {
     if (!window.confirm("Descartar somente os rascunhos ligados a registros indisponíveis?")) return;
-    const ids = new Set(entries.map(entry => entry.id));
+    const ids = new Set(entries.filter(entryOpensForThoughtReview).map(entry => entry.id));
     setThoughtReviewSnapshots(current => Object.fromEntries(Object.entries(current).filter(([id]) => ids.has(id))));
   }
   function openRecordHistory() {
@@ -2751,7 +2756,7 @@ function PatientDashboard({
         Object.keys(thoughtReviewSnapshots).length > 0) ? <Notice tone="success" message={recordRecoveryAnnouncement} /> : null}
       {!loading && !entriesError ? <PatientRecoveredDrafts
         entry={blockedEntryRecovery}
-        thoughtReviews={Object.entries(thoughtReviewSnapshots).filter(([id]) => !entries.some(entry => entry.id === id))
+        thoughtReviews={Object.entries(thoughtReviewSnapshots).filter(([id]) => !entries.some(entry => entry.id === id && entryOpensForThoughtReview(entry)))
           .map(([entryId, snapshot]) => ({ entryId, snapshot }))}
         onRecoverEntryAsNew={recoverBlockedEntryAsNew}
         onDiscardEntry={discardBlockedEntryRecovery}

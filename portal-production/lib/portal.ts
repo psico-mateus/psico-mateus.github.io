@@ -15,7 +15,7 @@ export {
   sessionCookie,
 } from "@/lib/session-cookie";
 
-export const PRIVACY_VERSION = "2026-11-14";
+export const PRIVACY_VERSION = "2026-12-13";
 
 export class PortalError extends Error {
   status: number;

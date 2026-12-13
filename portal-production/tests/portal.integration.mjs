@@ -998,7 +998,7 @@ const patientA = registeredA.patient;
 const recoveryA = registeredA.result.payload.recovery_code;
 assert.equal(
   await storedPrivacyVersion(patientA.user.id),
-  "2026-11-14",
+  "2026-12-13",
   "novo cadastro deve registrar a versão atual do aviso de privacidade",
 );
 assert.equal(
@@ -1026,7 +1026,7 @@ const privacyAcknowledged = await api("/account/privacy-notice", {
 });
 expectStatus(privacyAcknowledged, 200, "ciência do aviso de privacidade");
 assert.equal(privacyAcknowledged.payload.privacy_notice_pending, false);
-assert.equal(await storedPrivacyVersion(patientA.user.id), "2026-11-14");
+assert.equal(await storedPrivacyVersion(patientA.user.id), "2026-12-13");
 
 const duplicateEmail = await registerPatient({
   invitationCode: invitationForDuplicateEmail.code,

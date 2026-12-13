@@ -284,7 +284,7 @@ describe("patient home — isolated mocked API only", { skip: !baseUrl }, () => 
         return Boolean(workspace && (node.compareDocumentPosition(workspace) & Node.DOCUMENT_POSITION_FOLLOWING));
       }), true, "The update notice must come before the home workspace in reading order.");
       await expect(banner.getByRole("heading", { level: 2 })).toHaveText("O aviso de privacidade foi atualizado");
-      await expect(banner).toContainText("14 de novembro de 2026");
+      await expect(banner).toContainText("13 de dezembro de 2026");
       await expect(banner).toContainText("Nada mudou em quem pode ver seus registros.");
       const link = banner.getByRole("link", { name: /Ler o aviso/u });
       await expect(link).toHaveAttribute("href", "/privacidade/");

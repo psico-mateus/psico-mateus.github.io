@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <h1>
           Seus registros, <em>suas escolhas.</em>
         </h1>
-        <p className="lead">Versão de 14 de novembro de 2026.</p>
+        <p className="lead">Versão de 13 de dezembro de 2026.</p>
       </header>
       <details className="privacy-toc">
         <summary>Neste aviso</summary>
@@ -127,11 +127,13 @@ export default function PrivacyPage() {
         </p>
         <p>
           Os textos dos registros, das revisões, do “Meu mapa” e dos avisos ficam
-          guardados em formato legível no banco de dados. No uso normal, Mateus
-          só vê o que você compartilha, como descrito acima. Como administrador
-          técnico do sistema, porém, ele tem meios de acessar o banco de dados
-          para manutenção. Ele se compromete a não usar esse acesso para ler
-          conteúdo que você não compartilhou.
+          guardados de forma cifrada no banco de dados: quem tivesse uma cópia do
+          banco não conseguiria lê-los. A chave fica no mesmo serviço de nuvem,
+          então essa proteção não vale contra quem administra a conta do sistema.
+          No uso normal, Mateus só vê o que você compartilha, como descrito acima.
+          Como administrador técnico do sistema, porém, ele tem meios de acessar
+          os dados para manutenção. Ele se compromete a não usar esse acesso para
+          ler conteúdo que você não compartilhou.
         </p>
         <h2 id="por-quanto-tempo">Por quanto tempo</h2>
         <p>
@@ -187,8 +189,8 @@ export default function PrivacyPage() {
         <h2 id="mudancas-neste-aviso">Mudanças neste aviso</h2>
         <p>
           Quando este aviso mudar, a Área do paciente mostra um comunicado na sua
-          página inicial, com a data da nova versão. A versão anterior era de 8 de
-          outubro de 2026.
+          página inicial, com a data da nova versão. A versão anterior era de 14 de
+          novembro de 2026.
         </p>
         <h2 id="limites-importantes">Limites importantes</h2>
         <p>

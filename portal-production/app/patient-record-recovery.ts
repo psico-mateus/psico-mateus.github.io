@@ -77,8 +77,8 @@ export function getPatientRecordRecovery(
 
 /**
  * Resolve against the authenticated patient's fresh entries, never old sharing
- * metadata. Missing or changed entries keep the draft without permitting an
- * automatic edit or recreation.
+ * metadata. Missing, unreadable or changed entries keep the draft without
+ * permitting an automatic edit or recreation.
  */
 export function resolvePatientEntryRecovery(
   editor: PatientEntryEditorRecovery,
@@ -93,7 +93,9 @@ export function resolvePatientEntryRecovery(
 
   const entryId = editor.editing.entryId;
   const entry = freshEntries.find((candidate) => candidate.id === entryId);
-  if (!entry) return { kind: "missing", editor };
+  // Um registro que não abre (sem chave para decifrar) não volta ao editor:
+  // o servidor recusaria a gravação. O rascunho fica, como num registro apagado.
+  if (!entry || entry.content_unavailable) return { kind: "missing", editor };
   if (entry.updated_at !== editor.baseUpdatedAt) {
     return { kind: "changed", editor, entry };
   }
