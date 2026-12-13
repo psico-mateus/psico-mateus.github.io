@@ -246,6 +246,11 @@ a 13/11 estão no arquivo de histórico.
   janeiro (`docs/troca-chave-registros.md`) ganhou esses passos. `pnpm lint` ok,
   `pnpm test` **366/366**. Integração isolada não rodada nesta revisão. Nada
   publicado.
+- Simulação completa na branch da troca (`896ca20`), só com dados sintéticos:
+  integração isolada ok (**345**, 10 migrações), `test:restore-local` ok,
+  `build:worker` ok e telas com API simulada **259/259 no Chromium e 259/259 no
+  WebKit**, mais entrada (3) e recuperação do MFA (4). Nenhum erro; nada
+  publicado.
 
 #### 13/12/2026 — Mac, Claude Code: chave própria dos registros (preparo, NÃO publicado)
 
