@@ -1,9 +1,12 @@
 import { env } from "cloudflare:workers";
+import { configureRecordsKey } from "@/lib/record-crypto";
 
 export interface PortalEnv {
   DB: D1Database;
   APP_SECRET: string;
   SETUP_SECRET: string;
+  /** Chave própria dos registros; opcional até a troca (ver lib/record-crypto.ts). */
+  RECORDS_ENCRYPTION_KEY?: string;
   PUBLIC_SITE_URL?: string;
   GUIDE_URL?: string;
 }
@@ -131,6 +134,7 @@ export function getPortalEnv(): PortalEnv {
   if (!portalEnv.SETUP_SECRET || portalEnv.SETUP_SECRET.length < 20) {
     throw new Error("SETUP_SECRET must contain at least 20 characters.");
   }
+  configureRecordsKey(portalEnv.RECORDS_ENCRYPTION_KEY);
   return portalEnv;
 }
 

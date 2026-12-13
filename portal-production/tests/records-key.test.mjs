@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+import {
+  RECORD_UNAVAILABLE_TITLE,
+  RecordDecryptionError,
+  configureRecordsKey,
+  decryptEntryRow,
+  decryptRecordText,
+  encryptRecordText,
+  generateRecordsKey,
+  recordTextNeedsReencryption,
+  recordsKeyConfigured,
+} from "../lib/record-crypto.ts";
+
+// Somente valores sintéticos. Nenhum segredo ou texto real.
+const APP_SECRET = "segredo-sintetico-comprido-para-testar-registros";
+const CONTEXT = "entries:entry_sintetico:happened";
+const KEY_A = generateRecordsKey();
+const KEY_B = generateRecordsKey();
+
+test.afterEach(() => configureRecordsKey(undefined));
+
+test("sem a chave própria, tudo continua em enc:v1", async () => {
+  configureRecordsKey(undefined);
+  assert.equal(recordsKeyConfigured(), false);
+  const stored = await encryptRecordText(APP_SECRET, "Texto sintético.", CONTEXT);
+  assert.match(stored, /^enc:v1:/u);
+  assert.equal(recordTextNeedsReencryption(stored), false);
+  assert.equal(recordTextNeedsReencryption("Texto legível sintético."), false);
+});
+
+test("com a chave própria, gravação nova sai em enc:v2 e as duas versões abrem", async () => {
+  const v1 = await encryptRecordText(APP_SECRET, "Antigo sintético.", CONTEXT);
+  configureRecordsKey(KEY_A);
+  assert.equal(recordsKeyConfigured(), true);
+  const v2 = await encryptRecordText(APP_SECRET, "Novo sintético.", CONTEXT);
+  assert.match(v2, /^enc:v2:[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/u);
+  assert.equal(v2.includes("sintético"), false);
+  const sameTextV2 = await encryptRecordText(APP_SECRET, "Antigo sintético.", CONTEXT);
+  assert.equal(sameTextV2.length, v1.length, "v2 ocupa o mesmo espaço que v1 (cabe nos limites da 0009)");
+  assert.equal(await decryptRecordText(APP_SECRET, v1, CONTEXT), "Antigo sintético.");
+  assert.equal(await decryptRecordText(APP_SECRET, v2, CONTEXT), "Novo sintético.");
+});
+
+test("enc:v2 não depende do APP_SECRET, mas depende da chave própria e do contexto", async () => {
+  configureRecordsKey(KEY_A);
+  const v2 = await encryptRecordText(APP_SECRET, "Texto sintético.", CONTEXT);
+  assert.equal(await decryptRecordText("outro-app-secret-sintetico-bem-comprido", v2, CONTEXT), "Texto sintético.");
+  await assert.rejects(decryptRecordText(APP_SECRET, v2, "entries:outro:happened"), RecordDecryptionError);
+  configureRecordsKey(KEY_B);
+  await assert.rejects(decryptRecordText(APP_SECRET, v2, CONTEXT), RecordDecryptionError);
+  configureRecordsKey(undefined);
+  await assert.rejects(decryptRecordText(APP_SECRET, v2, CONTEXT), RecordDecryptionError);
+});
+
+test("registro em enc:v2 sem a chave vira aviso honesto, sem expor a cifra", async () => {
+  configureRecordsKey(KEY_A);
+  const row = {
+    id: "entry_sintetico",
+    title: await encryptRecordText(APP_SECRET, "Título sintético", "entries:entry_sintetico:title"),
+    happened: await encryptRecordText(APP_SECRET, "Situação sintética", "entries:entry_sintetico:happened"),
+  };
+  configureRecordsKey(undefined);
+  const shown = await decryptEntryRow(APP_SECRET, row);
+  assert.equal(shown.content_unavailable, true);
+  assert.equal(shown.title, RECORD_UNAVAILABLE_TITLE);
+  assert.equal(JSON.stringify(shown).includes("enc:v2:"), false);
+});
+
+test("o que precisa de recifragem: texto legível e enc:v1, nunca enc:v2 nem vazio", async () => {
+  const v1 = await encryptRecordText(APP_SECRET, "Antigo sintético.", CONTEXT);
+  configureRecordsKey(KEY_A);
+  const v2 = await encryptRecordText(APP_SECRET, "Novo sintético.", CONTEXT);
+  assert.equal(recordTextNeedsReencryption(v1), true);
+  assert.equal(recordTextNeedsReencryption("Legível sintético."), true);
+  assert.equal(recordTextNeedsReencryption(v2), false);
+  assert.equal(recordTextNeedsReencryption(""), false);
+  assert.equal(recordTextNeedsReencryption(null), false);
+});
+
+test("chave inválida é recusada sem aparecer na mensagem", () => {
+  for (const bad of ["curta", "a".repeat(20), `${KEY_A.slice(0, 30)}`, `${KEY_A}=`, `${KEY_A} `]) {
+    assert.throws(() => configureRecordsKey(bad), (error) => {
+      assert.match(error.message, /RECORDS_ENCRYPTION_KEY inválida/u);
+      assert.equal(error.message.includes(bad.trim() || "\u0000"), false);
+      return true;
+    });
+  }
+  assert.equal(generateRecordsKey().length, 43);
+  assert.notEqual(generateRecordsKey(), generateRecordsKey());
+});
+
+test("o ambiente configura a chave em getPortalEnv e o gerador não grava nada", async () => {
+  const runtime = await readFile(new URL("../db/runtime.ts", import.meta.url), "utf8");
+  assert.match(runtime, /RECORDS_ENCRYPTION_KEY\?: string/u);
+  assert.match(runtime, /configureRecordsKey\(portalEnv\.RECORDS_ENCRYPTION_KEY\)/u);
+  const script = await readFile(new URL("../scripts/generate-records-key.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(script, /writeFile|appendFile|fetch\(|console\.log/u);
+});

@@ -12,6 +12,15 @@
  * gravado com "enc:v1:" fica ilegível para sempre. Não existe procedimento do
  * projeto que troque o APP_SECRET; ver CONTINUIDADE.md antes de qualquer ideia
  * nesse sentido. Nunca registrar em log o texto, a cifra ou a chave.
+ *
+ * Chave própria dos registros (preparada em 13/12/2026, ainda sem uso no ar):
+ * - Segredo opcional `RECORDS_ENCRYPTION_KEY`, gerado por
+ *   `scripts/generate-records-key.mjs`, que o Matt guarda fora do sistema.
+ * - Com ele configurado, toda gravação nova sai em "enc:v2:", cifrada com uma
+ *   chave derivada só dele. Sem ele, nada muda: continua "enc:v1:".
+ * - A leitura aceita os dois formatos durante a troca: "enc:v1:" com o
+ *   APP_SECRET e "enc:v2:" com a chave própria. A recifragem
+ *   (`lib/record-reencryption.ts`) passa o que sobrar para "enc:v2:".
  */
 import { base64UrlToBytes, bytesToBase64Url, randomBytes } from "./crypto.ts";
 
@@ -19,6 +28,8 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export const RECORD_CIPHER_PREFIX = "enc:v1:";
+export const RECORD_CIPHER_PREFIX_V2 = "enc:v2:";
+const RECORDS_KEY_MIN_BYTES = 32;
 export const RECORD_UNAVAILABLE_TITLE = "Registro que não pôde ser aberto";
 export const RECORD_UNAVAILABLE_TEXT =
   "Este registro não pôde ser aberto agora. Ele não foi apagado. Não edite nem copie este aviso: fale com Mateus para verificar.";
@@ -60,8 +71,60 @@ function recordKey(appSecret: string): Promise<CryptoKey> {
   return cachedKey.key;
 }
 
+let recordsKeyState: { material: string; key: Promise<CryptoKey> } | null = null;
+
+async function importRecordsKeyV2(material: string): Promise<CryptoKey> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    encoder.encode(`portal-records:v2:${material}`),
+  );
+  return crypto.subtle.importKey("raw", digest, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+/**
+ * Configura a chave própria dos registros a partir do ambiente. Vazia ou
+ * ausente: gravações continuam em "enc:v1:". Presente mas inválida: erro
+ * imediato, para nunca gravar com uma chave errada. A mensagem não inclui a chave.
+ */
+export function configureRecordsKey(material: string | undefined | null): void {
+  if (!material) {
+    recordsKeyState = null;
+    return;
+  }
+  if (recordsKeyState?.material === material) return;
+  let bytes: Uint8Array;
+  try {
+    bytes = base64UrlToBytes(material);
+  } catch {
+    throw new Error("RECORDS_ENCRYPTION_KEY inválida: use a chave gerada por scripts/generate-records-key.mjs.");
+  }
+  if (!/^[A-Za-z0-9_-]+$/u.test(material) || bytes.length < RECORDS_KEY_MIN_BYTES) {
+    throw new Error("RECORDS_ENCRYPTION_KEY inválida: use a chave gerada por scripts/generate-records-key.mjs.");
+  }
+  recordsKeyState = { material, key: importRecordsKeyV2(material) };
+}
+
+export function recordsKeyConfigured(): boolean {
+  return recordsKeyState !== null;
+}
+
+/** Gera uma chave própria nova (32 bytes aleatórios em base64url). */
+export function generateRecordsKey(): string {
+  return bytesToBase64Url(randomBytes(RECORDS_KEY_MIN_BYTES));
+}
+
 export function isEncryptedRecordText(value: unknown): value is string {
-  return typeof value === "string" && value.startsWith(RECORD_CIPHER_PREFIX);
+  return typeof value === "string" &&
+    (value.startsWith(RECORD_CIPHER_PREFIX) || value.startsWith(RECORD_CIPHER_PREFIX_V2));
+}
+
+/**
+ * Verdadeiro quando, com a chave própria configurada, o valor ainda não está
+ * em "enc:v2:" (texto antigo legível ou "enc:v1:"). Vazio nunca precisa.
+ */
+export function recordTextNeedsReencryption(value: unknown): boolean {
+  return recordsKeyState !== null && typeof value === "string" && value !== "" &&
+    !value.startsWith(RECORD_CIPHER_PREFIX_V2);
 }
 
 export function entryFieldContext(entryId: string, field: EntryTextField): string {
@@ -76,12 +139,14 @@ export async function encryptRecordText(
 ): Promise<string> {
   if (value === "") return "";
   const iv = randomBytes(12);
+  const useV2 = recordsKeyState !== null;
   const encrypted = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv, additionalData: encoder.encode(context) },
-    await recordKey(appSecret),
+    useV2 ? await recordsKeyState!.key : await recordKey(appSecret),
     encoder.encode(value),
   );
-  return `${RECORD_CIPHER_PREFIX}${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(encrypted))}`;
+  const prefix = useV2 ? RECORD_CIPHER_PREFIX_V2 : RECORD_CIPHER_PREFIX;
+  return `${prefix}${bytesToBase64Url(iv)}.${bytesToBase64Url(new Uint8Array(encrypted))}`;
 }
 
 /** Lê os dois formatos. Lança RecordDecryptionError se a cifra não abrir. */
@@ -91,6 +156,9 @@ export async function decryptRecordText(
   context: string,
 ): Promise<string> {
   if (!isEncryptedRecordText(value)) return value;
+  const isV2 = value.startsWith(RECORD_CIPHER_PREFIX_V2);
+  // "enc:v2:" sem a chave própria configurada não abre (aviso honesto).
+  if (isV2 && recordsKeyState === null) throw new RecordDecryptionError();
   const parts = value.slice(RECORD_CIPHER_PREFIX.length).split(".");
   if (parts.length !== 2 || !parts[0] || !parts[1]) throw new RecordDecryptionError();
   try {
@@ -98,7 +166,7 @@ export async function decryptRecordText(
     if (iv.length !== 12) throw new RecordDecryptionError();
     const decrypted = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv, additionalData: encoder.encode(context) },
-      await recordKey(appSecret),
+      isV2 ? await recordsKeyState!.key : await recordKey(appSecret),
       base64UrlToBytes(parts[1]),
     );
     return decoder.decode(decrypted);
