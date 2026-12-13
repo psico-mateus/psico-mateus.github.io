@@ -105,6 +105,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
         guide_url: "https://psico-mateus.github.io/guia-emocoes/", care_url: "https://psico-mateus.github.io/cuidados/" });
       if (path === "/session" && method === "GET") return respond({
         user: { id: "synthetic-history-therapist", name: "Mateus", role: "therapist" }, csrf: "synthetic-history-csrf" });
+      if (path === "/professional/maintenance/record-reencryption" && method === "GET") return respond({ configured: false, remaining: 0 });
       if (path === "/account/mfa-recovery-codes" && method === "GET") return respond({
         remaining: 8, total: 8, generated_at: timestamp });
       if (path === "/professional/patients" && method === "GET") {

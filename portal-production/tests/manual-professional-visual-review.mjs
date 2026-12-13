@@ -275,6 +275,10 @@ async function routeProfessionalPortal(page) {
       );
       return;
     }
+    if (path === "/professional/maintenance/record-reencryption" && method === "GET") {
+      await route.fulfill(jsonResponse({ configured: false, remaining: 0 }));
+      return;
+    }
     if (path === "/account/mfa-recovery-codes" && method === "GET") {
       await route.fulfill(
         jsonResponse({

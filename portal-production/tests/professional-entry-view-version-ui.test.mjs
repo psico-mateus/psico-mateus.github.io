@@ -74,6 +74,7 @@ describe("professional version-bound read receipt — isolated UI", { skip: !bas
       if (path === "/config") return respond({ configured: true, pending: false, privacy_version: "test",
         public_site_url: "https://psico-mateus.github.io/", guide_url: "https://psico-mateus.github.io/guia-emocoes/", care_url: "https://psico-mateus.github.io/cuidados/" });
       if (path === "/session") return respond({ user: { id: "synthetic-version-therapist", name: "Mateus", role: "therapist" }, csrf: "synthetic-version-csrf" });
+      if (path === "/professional/maintenance/record-reencryption") return respond({ configured: false, remaining: 0 });
       if (path === "/account/mfa-recovery-codes") return respond({ remaining: 8, total: 8, generated_at: INITIAL });
       if (path === "/professional/patients") return respond({ patients, activity: { total_count: 2, shared_count: 2, private_count: 0 } });
       const records = path.match(/^\/professional\/patients\/([^/]+)\/entries$/u);

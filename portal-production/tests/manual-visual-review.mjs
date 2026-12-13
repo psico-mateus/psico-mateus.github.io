@@ -258,6 +258,10 @@ async function routePortal(page, sessionRole = "patient") {
       });
       return;
     }
+    if (path === "/professional/maintenance/record-reencryption" && route.request().method() === "GET") {
+      await route.fulfill({ contentType: "application/json", body: JSON.stringify({ configured: false, remaining: 0 }) });
+      return;
+    }
     if (path === "/account/mfa-recovery-codes" && route.request().method() === "GET") {
       await route.fulfill({
         contentType: "application/json",

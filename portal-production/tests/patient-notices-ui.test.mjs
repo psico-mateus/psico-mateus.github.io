@@ -127,6 +127,7 @@ describe("rendered notices — mocked API only (Browser plugin not available)", 
       if (path === "/entries" && method === "GET") return respond({ entries: [] });
       if (path === "/map-sharing" && method === "GET") return respond({ shares: [] });
       if (path === "/map-draft" && method === "GET") return respond({ content_version: "mapa-pessoal-refinado-ouro-v1", generation: 1, fields: [] });
+      if (path === "/professional/maintenance/record-reencryption" && method === "GET") return respond({ configured: false, remaining: 0 });
       if (path === "/account/mfa-recovery-codes" && method === "GET") return respond({ remaining: 8, total: 8, generated_at: timestamp });
       if (path === "/professional/patients" && method === "GET") return respond({ patients: [], activity: { total_count: 0, shared_count: 0, private_count: 0 } });
       if (path === "/professional/accesses" && method === "GET") return respond({ patients: controls.accesses ?? [
