@@ -1,4 +1,4 @@
-const CACHE_NAME = "guia-emocoes-scoped-v46";
+const CACHE_NAME = "guia-emocoes-scoped-v47";
 const CACHE_PREFIX = "guia-emocoes-scoped-";
 const GUIDE_PATH = "/guia-emocoes/";
 const GUIDE_ASSET_PATHS = new Set([
@@ -21,8 +21,8 @@ const CORE_ASSETS = [
   `${GUIDE_PATH}index.html`,
   `${GUIDE_PATH}manifest.webmanifest`,
   "/assets/index-BBQ5DOp1.css?v=20260716-final",
-  "/assets/css/guide-brand.css?v=20261211-familias",
-  "/assets/js/guide-navigation.js?v=20261211-familias",
+  "/assets/css/guide-brand.css?v=20261212-aviso-versao",
+  "/assets/js/guide-navigation.js?v=20261212-aviso-versao",
   ...GUIDE_ASSET_PATHS,
 ];
 

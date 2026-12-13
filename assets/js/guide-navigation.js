@@ -734,6 +734,61 @@
     window.requestAnimationFrame(() => waitForHydration(startedAt));
   };
 
+  // Aviso de versão nova (12/12/2026). Quem abre o Guia já recebe a versão
+  // nova, mas uma janela que ficou aberta no celular (ou o app instalado)
+  // continua na antiga. Quando o service worker de uma publicação nova assume
+  // esta página, aparece uma linha discreta para atualizar. Na primeira visita
+  // não aparece nada. O rascunho fica salvo no aparelho a cada mudança e
+  // continua lá depois de atualizar.
+  const setupUpdateNotice = () => {
+    const container = navigator.serviceWorker;
+    if (!container) return;
+    let hadController = Boolean(container.controller);
+
+    const showUpdateNotice = () => {
+      if (document.querySelector(".guide-update-notice")) return;
+      const notice = document.createElement("div");
+      notice.className = "guide-update-notice";
+      notice.setAttribute("role", "status");
+      document.body.append(notice);
+
+      const message = document.createElement("span");
+      message.className = "guide-update-message";
+      message.textContent = "Há uma versão nova do Guia.";
+      const update = document.createElement("button");
+      update.type = "button";
+      update.className = "guide-update-button";
+      update.textContent = "Atualizar";
+      update.addEventListener("click", () => window.location.reload());
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "guide-update-close";
+      close.setAttribute("aria-label", "Fechar aviso de versão nova");
+      close.textContent = "×";
+      close.addEventListener("click", () => notice.remove());
+      // O texto entra depois da região de aviso já existir, para o leitor de
+      // tela anunciar.
+      window.requestAnimationFrame(() => notice.append(message, update, close));
+    };
+
+    container.addEventListener("controllerchange", () => {
+      if (hadController) showUpdateNotice();
+      hadController = true;
+    });
+
+    // Ao voltar para o Guia (outra aba, outro app, tela desbloqueada), pede ao
+    // navegador para procurar uma publicação nova.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      container
+        .getRegistration("/guia-emocoes/")
+        .then((registration) => registration?.update())
+        .catch(() => undefined);
+    });
+  };
+
+  setupUpdateNotice();
+
   if (document.readyState === "loading") {
     document.addEventListener(
       "DOMContentLoaded",
