@@ -44,10 +44,11 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
   botão de conversão retirado, bibliotecas sem alerta, 16 fontes novas na
   Leitura complementar.
 - **Preparado e não publicado:** nada.
-- **Decisão mais importante para janeiro:** o Matt confirmar se tem cópia
-  guardada do `APP_SECRET` de produção. Desde a cifra (11/12), ele é a chave de
-  todos os textos dos pacientes: trocado, perdido ou com o Worker `registros`
-  apagado, os textos ficam ilegíveis para sempre. Ver "Pendências", item 1.
+- **Primeira tarefa de janeiro:** chave dos registros guardada pelo Matt. O
+  `APP_SECRET` de produção é, desde a cifra (11/12), a chave de todos os textos
+  dos pacientes: trocado, perdido ou com o Worker `registros` apagado, os textos
+  ficam ilegíveis para sempre. Em 13/12 o Matt disse que não sabe se tem cópia:
+  tratar como **sem cópia** e não perguntar de novo. Ver "Pendências", item 1.
 - **Acesso do Matt:** autenticador no Mac e no iPhone; códigos emergenciais
   guardados fora dos dois aparelhos (confirmado por ele em 12/12).
 - **Cópia privada:** pasta "Backup do Claude (sites)" no iCloud Drive do Matt,
@@ -115,11 +116,12 @@ Abertas em 13/12/2026. Nenhuma impede o uso dos sites.
 
 Dependem do Matt:
 
-1. **Cópia do `APP_SECRET` (prioridade de janeiro).** Perguntar se ele guardou
-   a senha interna da Área quando o portal foi criado. Se sim, está protegido.
-   Se não, a saída é uma chave própria dos registros, guardada por ele, e nova
-   cifragem dentro do Worker. Isso pede segredo novo no Cloudflare e um passo no
-   banco do ar, cada um com o "sim" dele. Detalhes na entrada "conferência da
+1. **Chave própria dos registros (prioridade de janeiro).** Em 13/12 o Matt
+   não sabia se tem cópia do `APP_SECRET` ("vc q ta fazendo tudo"): tratar como
+   sem cópia. O assistente prepara e testa tudo: uma chave própria dos
+   registros, gerada para o Matt guardar num lugar gratuito que ele já usa, e a
+   nova cifragem dentro do Worker. Ao Matt cabe só guardar a chave e dar o
+   "sim" para o segredo novo no Cloudflare e para o passo no banco do ar. Detalhes na entrada "conferência da
    criptografia depois da publicação" (13/12) e em
    `portal-production/docs/recuperacao-acesso-profissional.md`.
 2. **Aviso de privacidade:** ainda diz que os textos ficam em "formato legível"
