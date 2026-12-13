@@ -123,8 +123,24 @@ Faça esta preparação enquanto o autenticador atual ainda está disponível:
 
 O conjunto mínimo recomendado para o uso cotidiano é: autenticador principal,
 senha e lista de códigos emergenciais guardada separadamente. Um autenticador
-secundário testado e uma cópia offline do `APP_SECRET` adicionam contingência
-administrativa, mas não são pré-requisitos para o fluxo de recuperação do portal.
+secundário testado adiciona contingência administrativa, mas não é
+pré-requisito para o fluxo de recuperação do portal.
+
+**Desde dezembro de 2026, o `APP_SECRET` também é a chave dos textos dos
+pacientes.** Registros, revisões, Meu mapa, cópias do mapa e avisos ficam
+cifrados no banco com uma chave derivada dele (`lib/record-crypto.ts`). Por isso:
+
+- se o `APP_SECRET` for trocado ou perdido, esses textos ficam ilegíveis para
+  sempre, e as cópias do banco (Time Travel) não ajudam, porque também estão
+  cifradas;
+- nunca apague o Worker `registros` nem troque o segredo dele: ele é o único
+  lugar onde o valor existe, se não houver cópia offline;
+- a cópia offline e segura do `APP_SECRET` deixou de ser só contingência e é a
+  única forma de recuperar os textos se o Worker ou a conta da Cloudflare forem
+  perdidos. Se não existir cópia, o valor não pode ser lido de volta: a saída é
+  uma chave própria dos registros, guardada pelo Mateus, com nova cifragem
+  feita dentro do Worker. Esse trabalho exige um segredo novo e um passo no
+  banco do ar, cada um com aprovação explícita do Mateus.
 
 ## Se o celular for perdido ou roubado
 
@@ -176,8 +192,10 @@ enfraquecer o login profissional.
   recuperar o acesso profissional.
 - Não apagar a linha da conta profissional: pacientes, convites e vínculos dependem
   dessa identidade.
-- Não trocar `APP_SECRET`: ele participa da proteção de e-mails, códigos e do TOTP
-  armazenado, e sua troca improvisada pode inutilizar contas existentes.
+- Não trocar `APP_SECRET`: ele participa da proteção de e-mails, códigos, do TOTP
+  armazenado e, desde dezembro de 2026, dos textos cifrados dos pacientes. Sua
+  troca improvisada pode inutilizar contas existentes e torna esses textos
+  ilegíveis para sempre.
 - Não executar SQL manual copiado de mensagens ou documentos sem validações,
   bookmark, ensaio e conferência do alvo.
 - Não enviar senha, `APP_SECRET`, chave TOTP, QR code, código MFA, código

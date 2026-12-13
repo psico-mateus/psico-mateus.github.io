@@ -193,6 +193,32 @@ Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
 
+#### 13/12/2026 — Mac, Claude Code: conferência da criptografia depois da publicação
+
+- Pedido da sessão "Meu site", em nome do Matt: revisar o código da etapa 2
+  (`33cc908`) já no ar. Sem nenhum passo no banco do ar.
+- Código conferido: cifra e leitura em revisões (inclusive as colunas
+  `thought_review_*` das listas e da exportação), Meu mapa (repetição do mesmo
+  envio compara o texto já decifrado), cópias do mapa (contexto com o id do
+  paciente também na visão do profissional) e avisos; a migração 0009 cabe no
+  pior caso (texto de 3 bytes por caractere: revisão ~6.050, aviso ~8.050 de
+  8.192). Nenhum problema real encontrado.
+- Testes no código do ar (`0d31369`): `pnpm lint` ok; `pnpm test` **352/352**;
+  integração isolada ok (**345**, 10 migrações); `test:restore-local` ok.
+- Risco que ficou maior com a cifra: o `APP_SECRET` agora é a chave dos textos.
+  Trocado ou perdido, ou o Worker `registros` apagado, os textos ficam
+  ilegíveis para sempre, e o Time Travel não ajuda. A cópia offline do
+  `APP_SECRET` deixou de ser opcional. `docs/recuperacao-acesso-profissional.md`
+  atualizado. **Para o Matt confirmar:** se guardou essa cópia quando o portal
+  foi criado. Se não houver, a saída (janeiro) é uma chave própria dos
+  registros, guardada por ele, com nova cifragem dentro do Worker; pede
+  segredo novo e passo no banco do ar, cada um com o "sim" dele.
+- Pequenos, sem urgência: o aviso de privacidade ainda diz "formato legível"
+  (proposta de texto mais abaixo, só com pedido do Matt); o botão Editar ainda
+  aparece num registro que não abre (o servidor recusa); o contexto da cifra do
+  Meu mapa inclui a `contentVersion`, então uma versão nova do conteúdo terá de
+  recifrar as respostas ao copiá-las.
+
 #### 13/12/2026 — Mac, Claude Code: telefones da página Brasileiros no exterior (publicada em 13/12)
 
 - Pedido do Matt: aproveitar o último dia da assinatura ("continue logo expira
