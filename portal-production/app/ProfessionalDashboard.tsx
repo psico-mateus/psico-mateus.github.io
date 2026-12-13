@@ -2473,7 +2473,13 @@ export function ProfessionalDashboard({
     try {
       await portalRequest(
         `/professional/patients/${encodeURIComponent(change.patient_id)}/name-change/seen`,
-        { method: "POST", body: JSON.stringify({}) },
+        {
+          method: "POST",
+          body: JSON.stringify({
+            patient_name: change.patient_name,
+            name_changed_at: change.name_changed_at,
+          }),
+        },
         csrf,
       );
       setNameChanges((current) => current.filter((item) => item.patient_id !== change.patient_id));
@@ -2483,6 +2489,8 @@ export function ProfessionalDashboard({
           tone: "error",
           message: error instanceof Error ? error.message : "Não foi possível marcar a troca de nome como vista.",
         });
+        // O paciente trocou de novo: a lista volta do servidor com o nome novo.
+        if (error instanceof PortalRequestError && error.status === 409) void loadPatients(true);
       }
     } finally {
       setNameChangeBusyIds((current) => {

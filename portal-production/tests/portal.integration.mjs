@@ -3793,19 +3793,41 @@ await clearSyntheticAuthWindows();
   assert.equal((await nameChangesFor()).length, 1);
 
   const seenPath = `/professional/patients/${patientId}/name-change/seen`;
-  expectStatus(await api(seenPath, { method: "POST", body: {}, auth: namePatient }), 403, "paciente não marca o aviso");
+  const [shown] = await nameChangesFor();
+  const seenBody = (change) => ({ patient_name: change.patient_name, name_changed_at: change.name_changed_at });
+  expectStatus(await api(seenPath, { method: "POST", body: seenBody(shown), auth: namePatient }), 403, "paciente não marca o aviso");
   expectStatus(
-    await api(seenPath, { method: "POST", body: {}, auth: therapist, includeCsrf: false }),
+    await api(seenPath, { method: "POST", body: seenBody(shown), auth: therapist, includeCsrf: false }),
     403,
     "marcar aviso de nome sem CSRF",
   );
   expectStatus(
-    await api("/professional/patients/patient_inexistente_sintetico/name-change/seen", { method: "POST", body: {}, auth: therapist }),
+    await api("/professional/patients/patient_inexistente_sintetico/name-change/seen", {
+      method: "POST", body: seenBody(shown), auth: therapist,
+    }),
     404,
     "aviso de nome de paciente sem vínculo",
   );
-  expectStatus(await api(seenPath, { method: "POST", body: {}, auth: therapist }), 200, "Mateus marca que viu a troca");
+  expectStatus(await api(seenPath, { method: "POST", body: {}, auth: therapist }), 400, "aviso sem dizer qual troca foi vista");
+  // O paciente troca de novo depois que a lista de Mateus abriu: "Entendi" na
+  // troca antiga não pode apagar o aviso do nome novo, que ele ainda não viu.
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: "Quarto Nome Sintético" }, auth: namePatient }),
+    200,
+    "troca de nome depois que a lista abriu",
+  );
+  const stale = await api(seenPath, { method: "POST", body: seenBody(shown), auth: therapist });
+  expectStatus(stale, 409, "Entendi numa troca que já mudou");
+  const [fresh] = await nameChangesFor();
+  assert.equal(fresh?.patient_name, "Quarto Nome Sintético", "o aviso do nome novo continua");
+  assert.equal(fresh.previous_patient_name, originalName);
+  expectStatus(await api(seenPath, { method: "POST", body: seenBody(fresh), auth: therapist }), 200, "Mateus marca que viu a troca");
   assert.deepEqual(await nameChangesFor(), [], "aviso visto some da lista");
+  expectStatus(
+    await api(seenPath, { method: "POST", body: seenBody(fresh), auth: therapist }),
+    200,
+    "marcar de novo um aviso já visto (outra aba)",
+  );
 
   const namePath = `/professional/patients/${patientId}/name`;
   expectStatus(

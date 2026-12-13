@@ -1973,12 +1973,29 @@ async function handlePost(request: Request, path: string): Promise<Response> {
     requireCsrf(request, session);
     const patient = await linkedPatientForTherapist(session.userId, nameChangeSeen[1]);
     if (!patient) throw new PortalError(404, "Paciente não encontrado.");
-    await DB.prepare(
+    // Apaga só a troca que estava na tela de Mateus. Se o paciente trocou de
+    // novo depois que a lista abriu, o aviso fica, agora com o nome novo.
+    const seenName = typeof input.patient_name === "string" ? input.patient_name : "";
+    const seenChangedAt = typeof input.name_changed_at === "string" ? input.name_changed_at : "";
+    if (!seenName || !seenChangedAt) {
+      throw new PortalError(400, "Atualize a lista de pacientes e tente de novo.");
+    }
+    const result = await DB.prepare(
       `UPDATE users SET previous_display_name = NULL, display_name_changed_at = NULL
-       WHERE id = ? AND role = 'patient'`,
+       WHERE id = ? AND role = 'patient' AND display_name = ? AND display_name_changed_at = ?`,
     )
-      .bind(patient.id)
+      .bind(patient.id, seenName, seenChangedAt)
       .run();
+    if (!result.meta.changes) {
+      const current = await DB.prepare(
+        "SELECT display_name_changed_at FROM users WHERE id = ? AND role = 'patient'",
+      )
+        .bind(patient.id)
+        .first<{ display_name_changed_at: string | null }>();
+      // Aviso já apagado (outra aba, ou Mateus corrigiu o nome): nada a fazer.
+      if (!current?.display_name_changed_at) return json({ ok: true });
+      throw new PortalError(409, "Este paciente trocou o nome de novo. Confira o nome novo na lista.");
+    }
     await audit(session.userId, "acknowledge_patient_name_change", "patient_account", patient.id);
     return json({ ok: true });
   }
