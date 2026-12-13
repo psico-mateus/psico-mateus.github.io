@@ -28,6 +28,9 @@ export type PatientExportAccountRow = {
   adult_confirmed_at: string | null;
   created_at: string;
   last_login_at: string | null;
+  // Troca de nome que o profissional ainda não viu (migração 0010).
+  previous_display_name?: string | null;
+  display_name_changed_at?: string | null;
 };
 
 export type PatientExportCareAccessRow = {
@@ -240,6 +243,8 @@ export function createPatientDataExport({
       "Cópia dos dados da Área do paciente solicitada pelo titular.",
     account: {
       display_name: account.display_name,
+      previous_display_name: account.previous_display_name ?? null,
+      display_name_changed_at: account.display_name_changed_at ?? null,
       account_type: account.role,
       account_status: account.status,
       privacy_notice_version: account.privacy_version,
