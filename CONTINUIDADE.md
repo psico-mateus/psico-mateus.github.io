@@ -117,20 +117,26 @@ Abertas em 13/12/2026. Nenhuma impede o uso dos sites.
 
 Dependem do Matt:
 
-1. **Chave própria dos registros (prioridade de janeiro).** Em 13/12 o Matt
-   não sabia se tem cópia do `APP_SECRET` ("vc q ta fazendo tudo"): tratar como
-   sem cópia. **O código já está pronto e testado** na branch
-   `tarefa/mac-chave-registros-20261213` (`e8d4a36`), ainda fora da branch de
-   trabalho e fora do ar. Faltam só os dois "sim" do Matt: (1) publicar e pôr
-   a chave nova no Cloudflare, depois de ele guardar a cópia; (2) apertar
-   "Passar para a chave nova" em Minha conta. Passo a passo em
-   `portal-production/docs/troca-chave-registros.md`, nessa branch. Ver a
-   entrada de 13/12 "chave própria dos registros (preparo)".
-2. **Troca de nome pelo paciente:** pronta e testada na branch
-   `tarefa/mac-troca-nome-20261213` (`aa8cb71`), fora do ar e fora da branch de
-   trabalho. Em janeiro, ela entra **depois** da branch da chave. Faltam os
-   "sim" do Matt para aplicar a migração 0010 no banco do ar e, depois, para
-   publicar. Ver a entrada de 13/12 "troca de nome (preparo)".
+1. **Lote de janeiro: chave própria dos registros + troca de nome.** Os dois
+   trabalhos estão juntos e validados na branch
+   **`tarefa/mac-lote-janeiro-20261213`**, fora do ar e fora da branch de
+   trabalho. Ela junta `tarefa/mac-chave-registros-20261213` (`896ca20`) e
+   `tarefa/mac-troca-nome-20261213` (`aa8cb71`). Em 13/12 o Matt não sabia se
+   tem cópia do `APP_SECRET` ("vc q ta fazendo tudo"): tratar como sem cópia e
+   não perguntar de novo. Não há código a escrever, só os "sim" do Matt, nesta
+   ordem:
+   1. **Migração 0010 no banco do ar** (duas colunas opcionais em `users`,
+      nenhuma linha muda). Tem de vir **antes** do código.
+   2. **Publicar o lote e pôr a chave nova no Cloudflare**, com o Matt
+      presente para guardar a cópia (Sim 1 de
+      `portal-production/docs/troca-chave-registros.md`, nessa branch).
+   3. **Apertar "Passar para a chave nova"** em Minha conta (Sim 2 do mesmo
+      roteiro).
+   Antes do passo 1, juntar a branch à de trabalho e rodar `/validar`. Ver a
+   entrada de 13/12 "lote de janeiro".
+2. Trocar de nome: o que ficou de fora. A cópia de dados do paciente não leva o
+   nome anterior pendente, e o paciente não é avisado quando o Matt corrige o
+   nome dele.
 3. Cópia de segurança do banco fora do Cloudflare (item do plano de revisão):
    decisão dele.
 
@@ -232,6 +238,32 @@ Resolvidas (histórico; detalhes nos registros de cada data):
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 13/12/2026 — Mac, Claude Code: lote de janeiro (chave + troca de nome juntas, NÃO publicado)
+
+- O Matt ainda tinha 96% do limite ("tenho 96% ainda"). Para que janeiro tenha
+  só os "sim" dele, as duas branches prontas foram juntadas numa só.
+- **Branch `tarefa/mac-lote-janeiro-20261213`**, numa worktree própria
+  (`.claude/worktrees/lote-janeiro`). Ela parte da branch da chave (`896ca20`),
+  junta a da troca de nome (`aa8cb71`) e depois a branch de trabalho (`be4b545`).
+- Os dois conflitos previstos foram resolvidos mantendo os dois lados:
+  - na rota da API, a rota da troca de chave e a do "Entendi" do nome ficam
+    lado a lado;
+  - em `tests/portal.integration.mjs`, os blocos da troca de chave e da troca
+    de nome viraram dois blocos separados, cada um com o próprio login.
+  - `PortalApp.tsx`, `ProfessionalDashboard.tsx` e os mocks das telas se
+    juntaram sem conflito.
+- Testado no lote junto, só com dados inventados (`caffeinate -is`, dev em
+  `127.0.0.1:4441`):
+  - `pnpm lint` ok; `pnpm test` **368/368**.
+  - Integração isolada ok: **345** verificações, **11** migrações, contas
+    preservadas no reinício, 0 acessos à produção.
+  - `test:restore-local` ok (15 tabelas); `build:worker` ok, sem `.dev.vars`.
+  - Telas, **273/273 no Chromium e 273/273 no WebKit**: conta 30, entrada 3,
+    início 25, Meu mapa 38, avisos 42, registros 73, recursos 13, histórico
+    profissional 41, versão do registro 4 e recuperação do autenticador 4.
+- Nada publicado, nenhum segredo criado ou trocado, banco do ar intocado. A
+  ordem dos "sim" de janeiro está em "Pendências", item 1.
 
 #### 13/12/2026 — Mac, Claude Code: troca de nome (preparo, NÃO publicado)
 
