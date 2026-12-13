@@ -273,6 +273,13 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     await expect(panel).toHaveAttribute("open", "");
   }
 
+  // Todo envio de registro novo leva um identificador para repetir com segurança.
+  function withoutRequestId(mutation) {
+    const { client_request_id: requestId, ...payload } = mutation.payload;
+    assert.match(requestId, /^[A-Za-z0-9_-]{16,80}$/u, "Each new-record send carries a retry identifier.");
+    return { ...mutation, payload };
+  }
+
   async function openNewEditor(fixture) {
     await loaded(fixture);
     await fixture.page.getByRole("button", { name: "Novo registro", exact: true }).click();
@@ -1066,7 +1073,7 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     await form.getByLabel("O que aconteceu?").fill(draft.happened);
     await form.getByRole("button", { name: "Salvar agora como privado", exact: true }).click();
     await expect(form).toHaveCount(0);
-    assert.deepEqual(controls.mutations, [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
+    assert.deepEqual(controls.mutations.map(withoutRequestId), [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
     const saved = controls.entries.at(-1);
     assert.equal(saved.shared_at, null);
     const card = page.locator(`#record-${saved.id}`);
@@ -1211,7 +1218,7 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     await expect(form.locator("#entry-intensity")).toHaveValue(String(draft.intensity));
     await form.getByRole("button", { name: "Salvar agora como privado", exact: true }).click();
     await expect(form).toHaveCount(0);
-    assert.deepEqual(controls.mutations, [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
+    assert.deepEqual(controls.mutations.map(withoutRequestId), [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
     for (const [field, value] of Object.entries(draft)) assert.equal(controls.entries.at(-1)[field], value);
     assert.equal(controls.entries.at(-1).shared_at, null);
     await checkHealthy(fixture, "records-early-save-with-optionals");
@@ -1857,10 +1864,8 @@ describe("patient records — isolated mocked API only", { skip: !baseUrl }, () 
     ]) await expect(form.getByLabel(label)).toHaveValue(value);
     await expect(form.locator("#entry-intensity")).toHaveValue(String(draft.intensity));
     await expect(save).toBeEnabled();
-    const withoutRequestId = ({ payload: { client_request_id, ...payload }, ...mutation }) => ({ ...mutation, payload });
     assert.deepEqual(controls.mutations.map(withoutRequestId), [{ path: "/entries", method: "POST", payload: draft, csrf: "synthetic-records-csrf" }]);
     const firstRequestId = controls.mutations[0].payload.client_request_id;
-    assert.match(firstRequestId, /^[A-Za-z0-9_-]{16,80}$/u, "Each new-record send carries a retry identifier.");
     assert.equal(controls.entries.length, 3, "A failed save must not create an entry.");
     await checkHealthy(fixture, "records-final-save-error-preserved");
 
