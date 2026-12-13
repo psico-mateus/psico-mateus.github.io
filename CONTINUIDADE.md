@@ -127,7 +127,7 @@ Dependem do Matt:
    `portal-production/docs/troca-chave-registros.md`, nessa branch. Ver a
    entrada de 13/12 "chave própria dos registros (preparo)".
 2. **Troca de nome pelo paciente:** pronta e testada na branch
-   `tarefa/mac-troca-nome-20261213` (`38fbdb9`), fora do ar e fora da branch de
+   `tarefa/mac-troca-nome-20261213` (`aa8cb71`), fora do ar e fora da branch de
    trabalho. Em janeiro, ela entra **depois** da branch da chave. Faltam os
    "sim" do Matt para aplicar a migração 0010 no banco do ar e, depois, para
    publicar. Ver a entrada de 13/12 "troca de nome (preparo)".
@@ -294,6 +294,13 @@ a 13/11 estão no arquivo de histórico.
   - `app/PortalApp.tsx`, a rota da API e os mocks de
     `tests/professional-history-ui.test.mjs` e
     `tests/patient-notices-ui.test.mjs`.
+- Revisão independente (13/12, Mac): sem risco de privacidade nem de perda de
+  dados. Um caso raro corrigido em `aa8cb71`: se o paciente trocasse o nome de
+  novo depois que a lista do Matt abriu, o "Entendi" apagava também o aviso do
+  nome novo. Agora só apaga a troca que estava na tela (senão 409 e a lista
+  recarrega). Teste novo falhou antes e passa depois; `pnpm test` 355/355,
+  integração isolada ok (11 migrações), restauração e montagem ok, telas do
+  profissional 41/41 no Chromium e no WebKit. Nada publicado.
 
 #### 13/12/2026 — Mac, Claude Code: revisão independente da troca de chave
 
