@@ -54,6 +54,7 @@ import {
   userByEmail,
   validateEmail,
   validateEntry,
+  validateDisplayName,
   validatePassword,
   type UserRow,
 } from "@/lib/portal";
@@ -177,6 +178,7 @@ function technicalRoute(path: string): string {
     "/account/mfa-transfer/confirm",
     "/account/mfa-recovery-codes",
     "/account/sessions",
+    "/account/name",
     "/professional/patients",
     "/professional/accesses",
   ]);
@@ -220,6 +222,11 @@ function technicalRoute(path: string): string {
     [
       /^\/professional\/patients\/[A-Za-z0-9_-]+\/access$/u,
       "/professional/patients/:patientId/access",
+    ],
+    [/^\/professional\/patients\/[A-Za-z0-9_-]+\/name$/u, "/professional/patients/:patientId/name"],
+    [
+      /^\/professional\/patients\/[A-Za-z0-9_-]+\/name-change\/seen$/u,
+      "/professional/patients/:patientId/name-change/seen",
     ],
   ];
   return dynamicRoutes.find(([pattern]) => pattern.test(path))?.[1] ?? "/unknown";
@@ -1553,6 +1560,42 @@ async function professionalActivitySummary(
   ) ?? { total_count: 0, shared_count: 0, private_count: 0 };
 }
 
+/** Pacientes vinculados que trocaram o nome e Mateus ainda não marcou como visto. */
+async function listPatientNameChanges(
+  session: Awaited<ReturnType<typeof requireSession>>,
+) {
+  const { DB } = getPortalEnv();
+  const result = await DB.prepare(
+    `SELECT users.id AS patient_id,
+            users.display_name AS patient_name,
+            users.previous_display_name AS previous_patient_name,
+            users.display_name_changed_at AS name_changed_at
+     FROM patient_links
+     JOIN users ON users.id = patient_links.patient_id
+     WHERE patient_links.therapist_id = ? AND patient_links.status = 'active'
+       AND users.role = 'patient'
+       AND users.previous_display_name IS NOT NULL
+     ORDER BY users.display_name_changed_at DESC, users.id`,
+  )
+    .bind(session.userId)
+    .all();
+  return result.results;
+}
+
+/** Paciente com vínculo (ativo ou encerrado) com este profissional. */
+async function linkedPatientForTherapist(therapistId: string, patientId: string) {
+  const { DB } = getPortalEnv();
+  return DB.prepare(
+    `SELECT users.id, users.display_name
+     FROM patient_links
+     JOIN users ON users.id = patient_links.patient_id
+     WHERE patient_links.therapist_id = ? AND patient_links.patient_id = ?
+       AND users.role = 'patient'`,
+  )
+    .bind(therapistId, patientId)
+    .first<{ id: string; display_name: string }>();
+}
+
 async function listPatientAccesses(
   session: Awaited<ReturnType<typeof requireSession>>,
 ) {
@@ -1685,11 +1728,12 @@ async function handleGet(request: Request, path: string): Promise<Response> {
   }
   if (path === "/professional/patients") {
     const session = await requireSession(request, "therapist");
-    const [patients, activity] = await Promise.all([
+    const [patients, activity, nameChanges] = await Promise.all([
       listSharedPatients(session),
       professionalActivitySummary(session),
+      listPatientNameChanges(session),
     ]);
-    return json({ patients, activity });
+    return json({ patients, activity, name_changes: nameChanges });
   }
   if (path === "/professional/accesses") {
     const session = await requireSession(request, "therapist");
@@ -1913,6 +1957,23 @@ async function handlePost(request: Request, path: string): Promise<Response> {
       throw new PortalError(400, "O código do Mac não confere. Use o número que aparece agora.");
     }
     await audit(user.id, "confirm_professional_mfa_transfer", "account");
+    return json({ ok: true });
+  }
+  const nameChangeSeen = path.match(
+    /^\/professional\/patients\/([A-Za-z0-9_-]+)\/name-change\/seen$/u,
+  );
+  if (nameChangeSeen) {
+    const session = await requireSession(request, "therapist");
+    requireCsrf(request, session);
+    const patient = await linkedPatientForTherapist(session.userId, nameChangeSeen[1]);
+    if (!patient) throw new PortalError(404, "Paciente não encontrado.");
+    await DB.prepare(
+      `UPDATE users SET previous_display_name = NULL, display_name_changed_at = NULL
+       WHERE id = ? AND role = 'patient'`,
+    )
+      .bind(patient.id)
+      .run();
+    await audit(session.userId, "acknowledge_patient_name_change", "patient_account", patient.id);
     return json({ ok: true });
   }
   const viewedEntry = path.match(
@@ -2183,6 +2244,49 @@ async function handlePatch(request: Request, path: string): Promise<Response> {
       mapSharing[1],
     );
     return json({ ok: true });
+  }
+  if (path === "/account/name") {
+    // O paciente troca o próprio nome. O nome que Mateus conhecia fica guardado
+    // até ele marcar que viu; se o paciente voltar a esse nome, o aviso some.
+    const session = await requireSession(request, "patient");
+    requireCsrf(request, session);
+    const name = validateDisplayName(input.name);
+    const result = await DB.prepare(
+      `UPDATE users
+       SET previous_display_name = CASE
+             WHEN COALESCE(previous_display_name, display_name) = ? THEN NULL
+             ELSE COALESCE(previous_display_name, display_name)
+           END,
+           display_name_changed_at = CASE
+             WHEN COALESCE(previous_display_name, display_name) = ? THEN NULL
+             ELSE ?
+           END,
+           display_name = ?
+       WHERE id = ? AND role = 'patient' AND display_name <> ?`,
+    )
+      .bind(name, name, now(), name, session.userId, name)
+      .run();
+    if (result.meta.changes) await audit(session.userId, "change_display_name", "account");
+    return json({ user: { id: session.userId, name, role: "patient" } });
+  }
+  const patientName = path.match(/^\/professional\/patients\/([A-Za-z0-9_-]+)\/name$/u);
+  if (patientName) {
+    // Mateus corrige o nome de um paciente vinculado. Como foi ele quem
+    // trocou, não fica aviso pendente.
+    const session = await requireSession(request, "therapist");
+    requireCsrf(request, session);
+    const patient = await linkedPatientForTherapist(session.userId, patientName[1]);
+    if (!patient) throw new PortalError(404, "Paciente não encontrado.");
+    const name = validateDisplayName(input.name);
+    await DB.prepare(
+      `UPDATE users
+       SET display_name = ?, previous_display_name = NULL, display_name_changed_at = NULL
+       WHERE id = ? AND role = 'patient'`,
+    )
+      .bind(name, patient.id)
+      .run();
+    await audit(session.userId, "change_patient_name", "patient_account", patient.id);
+    return json({ ok: true, patient_id: patient.id, patient_name: name });
   }
   if (path === "/account/password") {
     const session = await requireSession(request);

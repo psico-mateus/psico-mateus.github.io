@@ -30,6 +30,8 @@ export const users = sqliteTable(
     adultConfirmedAt: text("adult_confirmed_at"),
     createdAt: text("created_at").notNull(),
     lastLoginAt: text("last_login_at"),
+    previousDisplayName: text("previous_display_name"),
+    displayNameChangedAt: text("display_name_changed_at"),
   },
   (table) => [
     uniqueIndex("users_email_hash_idx").on(table.emailHash),

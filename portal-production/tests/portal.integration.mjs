@@ -3721,6 +3721,139 @@ await clearSyntheticAuthWindows();
 }
 
 await clearSyntheticAuthWindows();
+{
+  // Troca de nome (preparada em 13/12/2026; depende da migração 0010).
+  const namePatient = session();
+  expectStatus(
+    await api("/login", {
+      method: "POST",
+      body: { email: synthetic.patientEmailA, password: "SenhaPacienteNova123" },
+      auth: namePatient,
+      clientIp: "203.0.113.97",
+    }),
+    200,
+    "sessão de paciente para a troca de nome",
+  );
+  const patientId = namePatient.user.id;
+  const originalName = namePatient.user.name;
+  const nameChangesFor = async () => {
+    const list = await api("/professional/patients", { auth: therapist });
+    expectStatus(list, 200, "lista de pacientes com trocas de nome");
+    return list.payload.name_changes.filter((change) => change.patient_id === patientId);
+  };
+  assert.deepEqual(await nameChangesFor(), [], "sem troca, sem aviso");
+
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: "Nome Novo Sintético" }, auth: namePatient, includeCsrf: false }),
+    403,
+    "troca de nome sem CSRF",
+  );
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: "Nome Novo Sintético" }, auth: therapist }),
+    403,
+    "a conta profissional não usa a troca de nome do paciente",
+  );
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: " a " }, auth: namePatient }),
+    400,
+    "nome curto demais",
+  );
+  const changed = await api("/account/name", {
+    method: "PATCH",
+    body: { name: "  Nome   Novo Sintético " },
+    auth: namePatient,
+  });
+  expectStatus(changed, 200, "paciente troca o próprio nome");
+  assert.equal(changed.payload.user.name, "Nome Novo Sintético");
+  assert.equal((await api("/session", { auth: namePatient })).payload.user.name, "Nome Novo Sintético");
+  const [notice] = await nameChangesFor();
+  assert.equal(notice.patient_name, "Nome Novo Sintético");
+  assert.equal(notice.previous_patient_name, originalName);
+  assert.ok(notice.name_changed_at);
+
+  // Trocou de novo antes de Mateus ver: o nome anterior continua o que ele conhecia.
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: "Outro Nome Sintético" }, auth: namePatient }),
+    200,
+    "segunda troca de nome",
+  );
+  assert.equal((await nameChangesFor())[0].previous_patient_name, originalName);
+  // Voltou ao nome que Mateus conhecia: o aviso some.
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: originalName }, auth: namePatient }),
+    200,
+    "volta ao nome original",
+  );
+  assert.deepEqual(await nameChangesFor(), [], "voltar ao nome conhecido apaga o aviso");
+  expectStatus(
+    await api("/account/name", { method: "PATCH", body: { name: "Nome Novo Sintético" }, auth: namePatient }),
+    200,
+    "terceira troca de nome",
+  );
+  assert.equal((await nameChangesFor()).length, 1);
+
+  const seenPath = `/professional/patients/${patientId}/name-change/seen`;
+  expectStatus(await api(seenPath, { method: "POST", body: {}, auth: namePatient }), 403, "paciente não marca o aviso");
+  expectStatus(
+    await api(seenPath, { method: "POST", body: {}, auth: therapist, includeCsrf: false }),
+    403,
+    "marcar aviso de nome sem CSRF",
+  );
+  expectStatus(
+    await api("/professional/patients/patient_inexistente_sintetico/name-change/seen", { method: "POST", body: {}, auth: therapist }),
+    404,
+    "aviso de nome de paciente sem vínculo",
+  );
+  expectStatus(await api(seenPath, { method: "POST", body: {}, auth: therapist }), 200, "Mateus marca que viu a troca");
+  assert.deepEqual(await nameChangesFor(), [], "aviso visto some da lista");
+
+  const namePath = `/professional/patients/${patientId}/name`;
+  expectStatus(
+    await api(namePath, { method: "PATCH", body: { name: "Nome Corrigido Sintético" }, auth: namePatient }),
+    403,
+    "paciente não usa a rota profissional de nome",
+  );
+  expectStatus(
+    await api(namePath, { method: "PATCH", body: { name: "Nome Corrigido Sintético" }, auth: therapist, includeCsrf: false }),
+    403,
+    "troca de nome pelo profissional sem CSRF",
+  );
+  expectStatus(
+    await api("/professional/patients/patient_inexistente_sintetico/name", {
+      method: "PATCH", body: { name: "Nome Corrigido Sintético" }, auth: therapist,
+    }),
+    404,
+    "troca de nome de paciente sem vínculo",
+  );
+  expectStatus(
+    await api(namePath, { method: "PATCH", body: { name: "x" }, auth: therapist }),
+    400,
+    "nome curto demais pelo profissional",
+  );
+  const corrected = await api(namePath, { method: "PATCH", body: { name: "Nome Corrigido Sintético" }, auth: therapist });
+  expectStatus(corrected, 200, "Mateus corrige o nome do paciente");
+  assert.equal(corrected.payload.patient_name, "Nome Corrigido Sintético");
+  assert.equal((await api("/session", { auth: namePatient })).payload.user.name, "Nome Corrigido Sintético");
+  assert.deepEqual(await nameChangesFor(), [], "troca feita por Mateus não gera aviso");
+  const accesses = await api("/professional/accesses", { auth: therapist });
+  assert.equal(accesses.payload.patients.find((patient) => patient.patient_id === patientId).patient_name, "Nome Corrigido Sintético");
+
+  const logs = await serializedAccessLogs();
+  for (const action of ["change_display_name", "acknowledge_patient_name_change", "change_patient_name"]) {
+    assert.match(logs, new RegExp(action, "u"));
+  }
+  for (const name of ["Nome Novo Sintético", "Outro Nome Sintético", "Nome Corrigido Sintético"]) {
+    assert.equal(logs.includes(name), false, "nenhum nome nos registros de acesso");
+  }
+  // Devolve o nome original para o resto da suíte.
+  expectStatus(
+    await api(namePath, { method: "PATCH", body: { name: originalName }, auth: therapist }),
+    200,
+    "nome original de volta",
+  );
+}
+
+await clearSyntheticAuthWindows();
 const anonymousMfaTransfer = await api("/account/mfa-transfer", {
   method: "POST",
   body: { current_password: synthetic.therapistPassword, totp: "000000" },
