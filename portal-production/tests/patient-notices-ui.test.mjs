@@ -152,6 +152,11 @@ describe("rendered notices — mocked API only (Browser plugin not available)", 
         notice.read_at = timestamp;
         return respond({ notice });
       }
+      const renameMatch = path.match(/^\/professional\/patients\/([^/]+)\/name$/u);
+      if (renameMatch && method === "PATCH") {
+        const payload = request.postDataJSON();
+        return respond({ ok: true, patient_id: decodeURIComponent(renameMatch[1]), patient_name: payload.name });
+      }
       const professionalMatch = path.match(/^\/professional\/patients\/([^/]+)\/notices(?:\/([^/]+))?$/u);
       if (professionalMatch) {
         const id = professionalMatch[1];
@@ -824,6 +829,33 @@ describe("rendered notices — mocked API only (Browser plugin not available)", 
         csrf: "synthetic-csrf",
       })));
       assert.deepEqual(controls.unexpected, []);
+    });
+  }
+
+  for (const [label, viewport] of [["390", { width: 390, height: 844 }], ["desktop", { width: 1440, height: 1000 }]]) {
+    test(`professional ${label}: Mateus corrects a patient's name from Acessos`, async () => {
+      const { page, controls } = await openPortal("therapist", viewport);
+      await page.getByRole("button", { name: /^Acessos de pacientes/u }).click();
+      const toggle = page.getByRole("button", { name: `Trocar nome de ${firstPatientName}`, exact: true });
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      const form = page.getByRole("form", { name: `Trocar nome de ${firstPatientName}`, exact: true });
+      const field = form.getByLabel("Como o paciente prefere ser chamado(a)", { exact: true });
+      await expect(field).toHaveValue(firstPatientName);
+      await field.fill("x");
+      await form.getByRole("button", { name: "Salvar nome", exact: true }).click();
+      await expect(form.getByRole("alert")).toHaveText("Informe como o paciente prefere ser chamado(a).");
+      assert.equal(controls.mutations.length, 0, "A name that is too short never reaches the server.");
+      await checkHealthy(page, controls, `professional-rename-${label}`);
+      await field.fill("  Nome   Corrigido Sintético ");
+      await form.getByRole("button", { name: "Salvar nome", exact: true }).click();
+      await expect(form).toHaveCount(0);
+      await expect(page.locator(".patient-access-card h3").first()).toHaveText("Nome Corrigido Sintético");
+      await expect(page.getByRole("status").filter({ hasText: "Nome trocado para Nome Corrigido Sintético." })).toBeVisible();
+      assert.deepEqual(controls.mutations.map(({ method, path, payload, csrf }) => ({ method, path, payload, csrf })), [{
+        method: "PATCH", path: `/professional/patients/${firstPatientId}/name`, payload: { name: "Nome Corrigido Sintético" }, csrf: "synthetic-csrf",
+      }]);
     });
   }
 

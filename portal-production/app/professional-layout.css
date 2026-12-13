@@ -256,6 +256,49 @@
   font: 600 1.6rem/1.2 var(--sans);
 }
 
+/* ---------- Name changes: patients who changed how they want to be called ---------- */
+
+.professional-dashboard .patient-name-changes {
+  margin: 0 0 1.25rem;
+  padding: .9rem 1.25rem;
+  border: 1px solid var(--pro-border);
+  border-radius: var(--pro-radius);
+  background: var(--card);
+}
+.professional-dashboard .patient-name-changes h3 {
+  margin: 0 0 .5rem;
+  font: 650 1.075rem/1.35 var(--sans);
+  color: var(--ink);
+}
+.professional-dashboard .patient-name-changes ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.professional-dashboard .patient-name-changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding: .6rem 0;
+}
+.professional-dashboard .patient-name-changes li + li {
+  border-top: 1px solid var(--pro-divider);
+}
+.professional-dashboard .patient-name-changes p {
+  margin: 0;
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.professional-dashboard .patient-name-changes li > button {
+  min-height: 44px;
+}
+
 /* ---------- Search and order ---------- */
 
 .professional-dashboard .professional-tools {
@@ -823,6 +866,17 @@
   border: 1px solid var(--pro-border);
   border-radius: var(--pro-radius);
   background: var(--card);
+}
+.professional-dashboard .patient-name-form {
+  margin: 0 1.25rem 1rem;
+}
+.professional-dashboard .patient-name-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+.professional-dashboard .patient-name-form-actions > button {
+  min-height: 44px;
 }
 .professional-dashboard .patient-access-notice-group + .patient-access-notice-group {
   border-top: 1px solid var(--pro-divider);

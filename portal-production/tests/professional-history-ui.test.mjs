@@ -61,7 +61,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
 
   async function openProfessional({ viewport = { width: 390, height: 844 }, pendingMark = false,
     markFailure = 0, patients = [referencePatient], entriesByPatient, mapsByPatient,
-    entries = syntheticEntries, maps = syntheticMaps, selectPatient = true } = {}) {
+    entries = syntheticEntries, maps = syntheticMaps, selectPatient = true, nameChanges = [] } = {}) {
     const context = await browser.newContext({ viewport, serviceWorkers: "block", reducedMotion: "reduce" });
     const page = await context.newPage();
     let releaseMark;
@@ -71,7 +71,7 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       entriesByPatient: structuredClone(entriesByPatient ?? { [referencePatient.patient_id]: entries }),
       mapsByPatient: structuredClone(mapsByPatient ?? { [referencePatient.patient_id]: maps }),
       markFailure, markGates: new Map(), patientsGate: null, entriesGate: null, mapsGate: null,
-      patientsFailure: 0, entriesFailure: 0, mapsFailure: 0,
+      patientsFailure: 0, entriesFailure: 0, mapsFailure: 0, nameChanges: structuredClone(nameChanges),
       mutations: [], requests: [], unexpected: [], foreignRequests: [], runtimeErrors: [] };
     const fixture = { context, page, controls, releaseMark };
     fixtures.add(fixture);
@@ -110,7 +110,13 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       if (path === "/professional/patients" && method === "GET") {
         if (controls.patientsGate) await controls.patientsGate;
         return controls.patientsFailure ? respond({ error: "Falha sintética na lista de pacientes." }, controls.patientsFailure)
-          : respond({ patients: controls.patients, activity: { total_count: 6, shared_count: 4, private_count: 2 } });
+          : respond({ patients: controls.patients, activity: { total_count: 6, shared_count: 4, private_count: 2 },
+            name_changes: controls.nameChanges });
+      }
+      const nameChangeSeen = path.match(/^\/professional\/patients\/([^/]+)\/name-change\/seen$/u);
+      if (nameChangeSeen && method === "POST") {
+        controls.nameChanges = controls.nameChanges.filter((change) => change.patient_id !== decodeURIComponent(nameChangeSeen[1]));
+        return respond({ ok: true });
       }
       const records = path.match(/^\/professional\/patients\/([^/]+)\/entries$/u);
       if (records && method === "GET") {
@@ -579,6 +585,27 @@ describe("professional history — isolated mocked API only", { skip: !baseUrl }
       await expect(item.getByRole("button", { name: "Concluir visualização", exact: true })).toBeEnabled();
       assert.equal(fixture.controls.mutations.length, 1, "No automatic retry or false seen state.");
       await checkHealthy(fixture, `professional-failed-${kind}`);
+    });
+  }
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 900 }]) {
+    test(`a patient's name change is shown with the previous name until Mateus marks it seen (${viewport.width}px)`, async () => {
+      const fixture = await openProfessional({ viewport, selectPatient: false, nameChanges: [{
+        patient_id: referencePatient.patient_id, patient_name: referencePatient.patient_name,
+        previous_patient_name: "Nome Anterior Sintético", name_changed_at: "2026-12-13T12:00:00.000Z",
+      }] });
+      const { page, controls } = fixture;
+      const section = page.locator(".patient-name-changes");
+      await expect(section.getByRole("heading", { level: 3, name: "Um paciente trocou o nome", exact: true })).toBeVisible();
+      await expect(section.locator("li")).toHaveCount(1);
+      await expect(section.locator("li")).toContainText(`${referencePatient.patient_name} antes: Nome Anterior Sintético · trocou em`);
+      assert.deepEqual(controls.mutations, [], "Seeing the name change never marks it as seen.");
+      await checkHealthy(fixture, `name-change-${viewport.width}`);
+      await section.getByRole("button", { name: `Entendi a troca de nome de ${referencePatient.patient_name}`, exact: true }).click();
+      await expect(page.locator(".patient-name-changes")).toHaveCount(0);
+      assert.deepEqual(controls.mutations.map(({ method, path, csrf }) => ({ method, path, csrf })), [{
+        method: "POST", path: `/professional/patients/${referencePatient.patient_id}/name-change/seen`, csrf: "synthetic-history-csrf",
+      }]);
     });
   }
 

@@ -1578,7 +1578,13 @@ async function listPatientNameChanges(
      ORDER BY users.display_name_changed_at DESC, users.id`,
   )
     .bind(session.userId)
-    .all();
+    .all()
+    .catch((error: unknown) => {
+      // Código publicado antes da migração 0010: a lista de pacientes continua
+      // abrindo, só sem o aviso de troca de nome.
+      if (error instanceof Error && /no such column/iu.test(error.message)) return { results: [] };
+      throw error;
+    });
   return result.results;
 }
 
