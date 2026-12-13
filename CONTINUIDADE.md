@@ -30,11 +30,13 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - Commit e push na branch de trabalho servem à continuidade. **Publicar é outra
   ação** e exige aprovação explícita do Matt (seção 9).
 
-### Estado em 13/12/2026: pausa até janeiro
+### Estado em 13/12/2026
 
-- A assinatura do Claude do Matt terminou em 13/12/2026 e ele volta em janeiro
-  de 2027. Tudo o que estava pronto foi publicado e conferido no ar, exceto o
-  que estiver em "Preparado, mas NÃO publicado". Não há trabalho pela metade.
+- **Sem pausa:** a assinatura do Claude ia terminar em 13/12/2026, com volta em
+  janeiro, e o fechamento deste dia foi feito para isso. No mesmo dia, o Matt
+  decidiu renová-la "por enquanto". O trabalho segue normalmente.
+- Tudo o que estava pronto foi publicado e conferido no ar, exceto o que estiver
+  em "Preparado e não publicado". Não há trabalho pela metade.
 - **Site profissional e Guia:** `main` em `e10de50` (telefones conferidos em
   Brasileiros no exterior, 13/12; antes, `f2839ce`, aviso de versão nova do
   Guia, 12/12). Fontes conferidas nas 25 emoções e na página Cuidados (12/12).
@@ -44,7 +46,7 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
   botão de conversão retirado, bibliotecas sem alerta, 16 fontes novas na
   Leitura complementar.
 - **Preparado e não publicado:** nada.
-- **Decisão mais importante para janeiro:** o Matt confirmar se tem cópia
+- **Decisão mais importante em aberto:** o Matt confirmar se tem cópia
   guardada do `APP_SECRET` de produção. Desde a cifra (11/12), ele é a chave de
   todos os textos dos pacientes: trocado, perdido ou com o Worker `registros`
   apagado, os textos ficam ilegíveis para sempre. Ver "Pendências", item 1.
@@ -55,7 +57,7 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
   As preferências de trabalho, sem nada pessoal, estão em
   [`docs/preferencias-do-mateus.md`](docs/preferencias-do-mateus.md).
 
-**Ao voltar em janeiro, nesta ordem:**
+**Ao retomar depois de semanas parado, nesta ordem:**
 
 1. Na pasta principal do Mac, `/retomar` (ou a seção 4): `git fetch` e
    `git pull --ff-only` com a árvore limpa.
@@ -115,7 +117,7 @@ Abertas em 13/12/2026. Nenhuma impede o uso dos sites.
 
 Dependem do Matt:
 
-1. **Cópia do `APP_SECRET` (prioridade de janeiro).** Perguntar se ele guardou
+1. **Cópia do `APP_SECRET` (prioridade).** Perguntar se ele guardou
    a senha interna da Área quando o portal foi criado. Se sim, está protegido.
    Se não, a saída é uma chave própria dos registros, guardada por ele, e nova
    cifragem dentro do Worker. Isso pede segredo novo no Cloudflare e um passo no
