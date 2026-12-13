@@ -915,7 +915,7 @@ test("patient view state is server-derived and the complete export uses explicit
   );
   assert.match(privacy, /Essa informação também aparece[\s\S]*?para você/u);
   assert.match(exportHandler, /createPatientDataExport/);
-  assert.match(exportHandler, /SELECT display_name, role, status, privacy_version/);
+  assert.match(exportHandler, /SELECT display_name, previous_display_name, display_name_changed_at,\s+role, status, privacy_version/);
   assert.match(exportHandler, /readPatientMapDraft\(DB, session\.userId, APP_SECRET\)/);
   assert.match(exportHandler, /listPatientMapShareCopies\(DB, session\.userId, APP_SECRET\)/);
   assert.match(exportHandler, /viewing_link\.status = 'active'/);
