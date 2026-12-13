@@ -242,6 +242,16 @@ a 13/11 estão no arquivo de histórico.
   (ver "Resolvidas" em Pendências). A branch de arquivo continua preservada.
 - Memória do Claude atualizada (estado de 13/12 e o aviso de versão nova do
   Guia) e copiada para o iCloud.
+- **Guia no ar com perfil de iPhone** (WebKit com `devices["iPhone 15"]` e
+  `devices["iPhone SE"]`, só leitura, a pedido da sessão "Meu site"): versão
+  `20261212-aviso-versao` servida; axe 0 e sem rolagem lateral nos dois; barra
+  de atalhos (Explorar, Exploração guiada, Comparar, Cuidados) com 57 px de
+  altura, botões de 44 px e nenhuma palavra quebrada; o botão "Explorar
+  emoções" fica na mesma posição antes e depois de a barra aparecer (538 px no
+  SE, 466 px no 15), sem pulo. Aviso de versão nova com o service worker no
+  controle: `role="status"`, cabe na tela, botões 104×44 e 44×44, axe 0 com o
+  aviso aberto; "Atualizar" recarrega, o aviso some e o dado salvo no aparelho
+  continua. Nenhum erro de página.
 
 #### 13/12/2026 — Mac, Claude Code: telefones da página Brasileiros no exterior (publicada em 13/12)
 
