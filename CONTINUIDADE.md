@@ -30,7 +30,40 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 - Commit e push na branch de trabalho servem à continuidade. **Publicar é outra
   ação** e exige aprovação explícita do Matt (seção 9).
 
-### Estado em 14/11/2026: tudo o que estava pronto foi publicado
+### Estado em 13/12/2026: pausa até janeiro
+
+- A assinatura do Claude do Matt terminou em 13/12/2026 e ele volta em janeiro
+  de 2027. Tudo o que estava pronto foi publicado e conferido no ar, exceto o
+  que estiver em "Preparado, mas NÃO publicado". Não há trabalho pela metade.
+- **Site profissional e Guia:** `main` em `f2839ce` (aviso de versão nova do
+  Guia, 12/12). Fontes conferidas nas 25 emoções e na página Cuidados (12/12).
+- **Área do paciente:** `registros` `2ac7414a-646b-4a03-83c4-38b47dcfe796` e
+  `area-do-paciente` `f292d2cd-d508-4b54-8249-cefe4e1a3769` (12/12). Textos dos
+  pacientes cifrados no banco (etapas 1 e 2, 11/12), painel profissional novo,
+  botão de conversão retirado, bibliotecas sem alerta, 16 fontes novas na
+  Leitura complementar.
+- **Acesso do Matt:** autenticador no Mac e no iPhone; códigos emergenciais
+  guardados fora dos dois aparelhos (confirmado por ele em 12/12).
+- **Cópia privada:** pasta "Backup do Claude (sites)" no iCloud Drive do Matt,
+  com a memória do Claude, as notas das sessões e um `LEIA-ME.md` para retomar.
+  As preferências de trabalho, sem nada pessoal, estão em
+  [`docs/preferencias-do-mateus.md`](docs/preferencias-do-mateus.md).
+
+**Ao voltar em janeiro, nesta ordem:**
+
+1. Na pasta principal do Mac, `/retomar` (ou a seção 4): `git fetch` e
+   `git pull --ff-only` com a árvore limpa.
+2. `pnpm install --frozen-lockfile` na raiz e no portal, e `/validar` antes de
+   mudar qualquer coisa. Depois de um mês, testes podem falhar por mudança
+   externa (navegadores, bibliotecas), não por erro do projeto.
+3. `pnpm audit` na raiz e no portal. Se houver alerta, corrigir em lote próprio,
+   como em 12/12, sem `audit fix --force` e sem troca de versão principal.
+4. Se o Mac estiver na bateria e parado, rodar a suíte com `caffeinate -is` e
+   `--workers=2`, e repetir com `--last-failed` qualquer falha por tempo
+   esgotado antes de tratá-la como erro (ver o registro de 12/12 do Guia).
+5. Escolher com o Matt o próximo item em "Pendências".
+
+### Estado em 14/11/2026 (histórico): tudo o que estava pronto foi publicado
 
 - **Área do paciente:** no ar com o lote acumulado (dependências de 28/10,
   refinos de foco de 04/11, `c1a1243`/`cbe3c43`, React 19.2.9) e com o aviso de
@@ -72,87 +105,118 @@ Três sites do psicólogo Mateus Ribeiro Marcos (Matt), CRP 08/38930:
 
 ### Pendências
 
-Dependem do Matt:
+Abertas em 13/12/2026, sem urgência (nenhuma impede o uso dos sites):
 
-1. **iPhone testado pelo Matt em 14/11**, depois da publicação do aviso de
-   privacidade, da nota de crise e da exclusão de conta. Ele não tem Android:
-   essa plataforma fica sem teste físico.
-2. **Plano de revisão do mês:** [`docs/plano-revisao-2026-11.md`](docs/plano-revisao-2026-11.md).
-   Itens 1, 2, 3 e 4 feitos e publicados. O próximo grande é a criptografia dos
-   registros no banco (prioridade 2); cada item espera o "sim" do Matt.
-
-3. **Feito e publicado em 07/12/2026: política de privacidade da Área.** O Matt achou
-   essa a página "mais feinha" dos três sites, comparada às outras. Melhorar o
-   visual depois, com a Área como referência, sem mudar o texto jurídico.
-   - Arquivos: `portal-production/app/privacidade/page.tsx` (185 linhas) e
-     `app/globals.css`.
-   - Problema: um painel único com todos os títulos e parágrafos em sequência,
-     título enorme com estilo inline e "← Voltar" como link solto.
-   - Plano, começado em 07/12:
-     - coluna de leitura de cerca de 44rem;
-     - brilho atrás do título, como na entrada, e "suas escolhas" em itálico
-       dourado;
-     - "Voltar" como botão;
-     - sumário com links para cada seção, usando os mesmos títulos;
-     - cada seção separada por linha fina, sem estilos inline.
-   - Feito em 07/12 (commit seguinte a `f6a3f28`):
-     - `page.tsx` ganhou cabeçalho, sumário "Neste aviso" (recolhível, 16
-       links com `id` em cada `h2`) e "Voltar" como botão;
-     - `globals.css` ganhou o bloco "Aviso de privacidade (07/12/2026)".
-     - `pnpm lint` ok e `pnpm test` 336/336.
-   - O Matt mostrou a política do site (`/privacidade/`) como referência e
-     deixou a decisão comigo. Para as duas conversarem, o texto saiu do cartão
-     branco e ficou direto no papel, com linha fina entre as partes, como no
-     site. O sumário e o brilho da Área ficaram.
-   - Tela conferida no WebKit, em 390 e 1366 px, com o sumário aberto e
-     fechado: axe sem nenhuma violação, sem rolagem lateral e sem erro;
-     `pnpm test` 336/336.
-   - Revisão antes de publicar (07/12, a pedido do Matt), fonte `cd18d32`
-     contra a última publicada, `607c0c8`:
-     - só 3 arquivos mudaram (`PortalApp.tsx`, `globals.css`,
-       `privacidade/page.tsx`), e nenhuma palavra do texto jurídico mudou;
-     - Chromium e WebKit, 390 e 1366 px: axe 0; o sumário abre com Enter e os
-       links levam à seção certa só pelo teclado;
-     - `pnpm lint` ok, `pnpm test` 336/336, integração isolada ok (318
-       checagens), `test:restore-local` ok e `build:worker` ok.
-   - **Publicado em 07/12/2026 com o aceite do Matt** ("Aceito, publica"), fonte
-     `90d54ff` (código igual ao de `cd18d32`), seção 9:
-     - snapshot só com `dist/` e as duas configurações, sem `.env`, banco ou
-       symlink; ensaio dos dois; legado primeiro; `--keep-vars`.
-     - `registros`: nova `eea35e92-2ea5-40e1-a8c0-bf8d3be4733d`; anterior
-       `94121bb3-a7c1-483f-8ba0-51620028eb67`.
-     - `area-do-paciente`: nova `598d97a1-319d-4564-b55d-6af399775fb6`; anterior
-       `7ab46592-c81d-485d-a309-44876d59a8de`.
-     - Conferido: `/`, `/privacidade` e `/sw.js` com 200 nos dois; a página nova é
-       servida pelos dois; `/api/portal/session` anônimo dá `{"user":null}` com
-       `no-store`; `pnpm test:smoke-public` ok.
-     - Sem migração, segredo ou mudança de banco.
-
-Técnicas, sem urgência:
-
-4. Cadeia de lint: 1 alerta moderado só de desenvolvimento (minimatch 10.2.5 via
-   ESLint/typescript-estree). A correção 11.0.1 é major; fazer em lote próprio,
-   sem `audit fix --force` nem override major.
-5. Windows: o PC foi formatado; refazer clone e ambiente pela seção 5. A suíte
-   completa lá depende de WSL2, bloqueado pela virtualização desligada no
+1. **Windows:** o PC foi formatado; refazer clone e ambiente pela seção 5. A
+   suíte completa lá depende de WSL2, bloqueado pela virtualização desligada no
    firmware (seção 10).
-6. Diff editorial arquivado `6cb6ac0` (branch `arquivo/site-local-mac-20261027`):
+2. **GitHub Actions:** o workflow usa `actions/checkout@v4`, `setup-node@v4` e
+   `pnpm/action-setup@v4`, que o GitHub já roda com Node 24 (testes verdes em
+   13/12). Em 13/12 as versões estáveis eram `checkout` v7.0.1, `setup-node`
+   v7.2.0 e `pnpm/action-setup` v6.1.1. Atualizar em lote próprio, lendo as
+   notas de cada versão principal, e conferir os testes no GitHub depois.
+3. Diff editorial arquivado `6cb6ac0` (branch `arquivo/site-local-mac-20261027`):
    revisar e integrar só se útil, comparando com a redação atual.
-7. Idempotência do POST de novo registro após perda de resposta: projeto próprio
+4. Idempotência do POST de novo registro após perda de resposta: projeto próprio
    (servidor, esquema e concorrência), não ajuste visual.
-8. Sugestões da avaliação de 13/11, sem decisão: enxugar a repetição Guia/Área
-   na página inicial; dividir `PortalApp.tsx` (4.180 linhas),
-   `ProfessionalDashboard.tsx` (2.716) e `app/api/portal/[...segments]/route.ts`
-   (2.436) quando houver motivo para mexer neles.
-9. As actions do workflow (`actions/checkout@v4`, `setup-node@v4`,
-   `pnpm/action-setup@v4`) usam Node 20, que o GitHub já força para Node 24 com
-   aviso. Atualizar as versões quando houver releases estáveis com Node 24.
+5. Dividir `PortalApp.tsx`, `ProfessionalDashboard.tsx` e
+   `app/api/portal/[...segments]/route.ts` quando houver motivo para mexer neles
+   (sugestão de 13/11; ver `docs/plano-revisao-2026-11.md`, item 8).
+6. Do mesmo plano, sem decisão: item 7 (`'unsafe-inline'` em `script-src`),
+   item 10 (roteiro curto de teste no iPhone) e a cópia de segurança fora do
+   Cloudflare, que é decisão do Matt.
+
+Resolvidas (histórico; detalhes nos registros de cada data):
+
+- **iPhone:** testado pelo Matt em 14/11, depois da publicação do aviso de
+  privacidade, da nota de crise e da exclusão de conta. Ele não tem Android:
+  essa plataforma fica sem teste físico. Em 12/12 ele abriu de novo o site, o
+  Guia e o link do LinkedIn no iPhone, sem problema.
+- **Plano de revisão do mês** ([`docs/plano-revisao-2026-11.md`](docs/plano-revisao-2026-11.md)):
+  itens 1 a 4 feitos e publicados em novembro; a criptografia dos registros
+  (prioridade 2) foi feita e publicada em 11/12 (etapas 1 e 2); a repetição
+  Guia/Área na página inicial foi resolvida em 11/12.
+- **Cadeia de lint (minimatch):** resolvida na revisão de 12/12; portal e raiz
+  sem alerta no `pnpm audit`.
+- **Feito e publicado em 07/12/2026: política de privacidade da Área.** O Matt achou
+  essa a página "mais feinha" dos três sites, comparada às outras. Melhorar o
+  visual depois, com a Área como referência, sem mudar o texto jurídico.
+  - Arquivos: `portal-production/app/privacidade/page.tsx` (185 linhas) e
+    `app/globals.css`.
+  - Problema: um painel único com todos os títulos e parágrafos em sequência,
+    título enorme com estilo inline e "← Voltar" como link solto.
+  - Plano, começado em 07/12:
+    - coluna de leitura de cerca de 44rem;
+    - brilho atrás do título, como na entrada, e "suas escolhas" em itálico
+      dourado;
+    - "Voltar" como botão;
+    - sumário com links para cada seção, usando os mesmos títulos;
+    - cada seção separada por linha fina, sem estilos inline.
+  - Feito em 07/12 (commit seguinte a `f6a3f28`):
+    - `page.tsx` ganhou cabeçalho, sumário "Neste aviso" (recolhível, 16
+      links com `id` em cada `h2`) e "Voltar" como botão;
+    - `globals.css` ganhou o bloco "Aviso de privacidade (07/12/2026)".
+    - `pnpm lint` ok e `pnpm test` 336/336.
+  - O Matt mostrou a política do site (`/privacidade/`) como referência e
+    deixou a decisão comigo. Para as duas conversarem, o texto saiu do cartão
+    branco e ficou direto no papel, com linha fina entre as partes, como no
+    site. O sumário e o brilho da Área ficaram.
+  - Tela conferida no WebKit, em 390 e 1366 px, com o sumário aberto e
+    fechado: axe sem nenhuma violação, sem rolagem lateral e sem erro;
+    `pnpm test` 336/336.
+  - Revisão antes de publicar (07/12, a pedido do Matt), fonte `cd18d32`
+    contra a última publicada, `607c0c8`:
+    - só 3 arquivos mudaram (`PortalApp.tsx`, `globals.css`,
+      `privacidade/page.tsx`), e nenhuma palavra do texto jurídico mudou;
+    - Chromium e WebKit, 390 e 1366 px: axe 0; o sumário abre com Enter e os
+      links levam à seção certa só pelo teclado;
+    - `pnpm lint` ok, `pnpm test` 336/336, integração isolada ok (318
+      checagens), `test:restore-local` ok e `build:worker` ok.
+  - **Publicado em 07/12/2026 com o aceite do Matt** ("Aceito, publica"), fonte
+    `90d54ff` (código igual ao de `cd18d32`), seção 9:
+    - snapshot só com `dist/` e as duas configurações, sem `.env`, banco ou
+      symlink; ensaio dos dois; legado primeiro; `--keep-vars`.
+    - `registros`: nova `eea35e92-2ea5-40e1-a8c0-bf8d3be4733d`; anterior
+      `94121bb3-a7c1-483f-8ba0-51620028eb67`.
+    - `area-do-paciente`: nova `598d97a1-319d-4564-b55d-6af399775fb6`; anterior
+      `7ab46592-c81d-485d-a309-44876d59a8de`.
+    - Conferido: `/`, `/privacidade` e `/sw.js` com 200 nos dois; a página nova é
+      servida pelos dois; `/api/portal/session` anônimo dá `{"user":null}` com
+      `no-store`; `pnpm test:smoke-public` ok.
+    - Sem migração, segredo ou mudança de banco.
 
 ### Registro das sessões
 
 Novas entradas datadas entram aqui, a mais recente primeiro. Se o estado, as
 decisões ou as pendências acima mudarem, atualize-os também. Sessões anteriores
 a 13/11 estão no arquivo de histórico.
+
+#### 13/12/2026 — Mac, Claude Code: telefones da página Brasileiros no exterior (não publicada)
+
+- Pedido do Matt: aproveitar o último dia da assinatura ("continue logo expira
+  minhas coisas"). Texto clínico dele, com a autorização permanente para
+  corrigir com base; a publicação espera o "sim".
+- Conferido cada telefone em página oficial, em 13/12/2026: 988lifeline.org,
+  988.ca, sns24.gov.pt (808 24 24 24), portugal.gov.pt (linha 1411, em
+  funcionamento desde 10/09/2025), sanidad.gob.es (024), samaritans.org
+  (116 123) e since2011.net/yorisoi (0120-279-338, "aperte 2"). Fusos e
+  exemplos de horário também conferem.
+- Única correção: a linha para estrangeiros da Yorisoi atende das 10h às 22h
+  todos os dias, mas cada idioma tem dias próprios num calendário mensal
+  (`/yorisoi/n2/`); a página dizia que havia português das 10h às 22h. A frase
+  também perdeu o "(gratuito. Depois...)" quebrado pela revisão de pontuação.
+- Seção nova "Fontes dos contatos", no modelo da "Base técnica" de Cuidados,
+  com a data da conferência.
+- Testes: `pnpm exec playwright test` 231 passaram, 0 falharam, 66 pulados
+  (32 s). Chromium e WebKit, 390 e 1366 px: axe 0, sem rolagem, sem erro,
+  letra de 16 px na lista nova.
+- Página de conferência para o Matt: https://claude.ai/artifact/GoDPYzxtZmB2iP3x5WniHE
+- Também conferido: o aviso de versão nova do Guia no WebKit contra o site no
+  ar (320, 390 e 1366 px: axe 0, sem rolagem, cabe a 200%), o que faltava do
+  registro de 12/12.
+- Começo deste arquivo atualizado: "Estado em 13/12/2026" com o roteiro de
+  janeiro, e "Pendências" separadas em abertas e resolvidas, sem apagar o
+  histórico.
 
 #### 12/12/2026 — Mac, Claude Code: Guia avisa quando há versão nova (publicada em 12/12)
 
@@ -1498,6 +1562,10 @@ a 13/11 estão no arquivo de histórico.
 
 ### Preparado, mas NÃO publicado
 
+- **Brasileiros no exterior, telefones conferidos** (13/12/2026): correção do
+  horário do português na Yorisoi (Japão) e seção nova "Fontes dos contatos".
+  Commit `2d9f09f`. Espera o "sim" do Matt; publicar só
+  `brasileiros-no-exterior/index.html` na `main`, como nas páginas de 12/12.
 - **Criptografia dos registros, etapa 1** (11/12/2026): publicada no mesmo dia
   com o aceite do Matt ("Aceito, publica"). Ver o registro de 11/12.
 - **Criptografia, etapa 2** (11/12/2026): migração 0009, publicação e conversão
