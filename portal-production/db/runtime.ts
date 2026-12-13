@@ -7,6 +7,8 @@ export interface PortalEnv {
   SETUP_SECRET: string;
   /** Chave própria dos registros; opcional até a troca (ver lib/record-crypto.ts). */
   RECORDS_ENCRYPTION_KEY?: string;
+  /** Impressão digital esperada da chave própria (não é segredo); ver docs/troca-chave-registros.md. */
+  RECORDS_KEY_FINGERPRINT?: string;
   PUBLIC_SITE_URL?: string;
   GUIDE_URL?: string;
 }
@@ -134,7 +136,7 @@ export function getPortalEnv(): PortalEnv {
   if (!portalEnv.SETUP_SECRET || portalEnv.SETUP_SECRET.length < 20) {
     throw new Error("SETUP_SECRET must contain at least 20 characters.");
   }
-  configureRecordsKey(portalEnv.RECORDS_ENCRYPTION_KEY);
+  configureRecordsKey(portalEnv.RECORDS_ENCRYPTION_KEY, portalEnv.RECORDS_KEY_FINGERPRINT);
   return portalEnv;
 }
 

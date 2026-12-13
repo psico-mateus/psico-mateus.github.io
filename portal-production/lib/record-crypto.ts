@@ -71,7 +71,7 @@ function recordKey(appSecret: string): Promise<CryptoKey> {
   return cachedKey.key;
 }
 
-let recordsKeyState: { material: string; key: Promise<CryptoKey> } | null = null;
+let recordsKeyState: { material: string; pin: string; key: Promise<CryptoKey> } | null = null;
 
 async function importRecordsKeyV2(material: string): Promise<CryptoKey> {
   const digest = await crypto.subtle.digest(
@@ -82,16 +82,46 @@ async function importRecordsKeyV2(material: string): Promise<CryptoKey> {
 }
 
 /**
+ * Impressão digital da chave própria: 8 caracteres que não revelam a chave e
+ * permitem conferir que a chave no servidor é a mesma da cópia do Mateus.
+ * Usada no pino `RECORDS_KEY_FINGERPRINT` e em scripts/records-key-fingerprint.mjs.
+ */
+export async function recordsKeyFingerprint(material: string): Promise<string> {
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", encoder.encode(`portal-records:fingerprint:v1:${material.trim()}`)),
+  );
+  const hex = Array.from(digest.slice(0, 4), (byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+  return `${hex.slice(0, 4)}-${hex.slice(4)}`;
+}
+
+function normalizeFingerprint(value: string): string {
+  return value.replace(/[^0-9A-Fa-f]/gu, "").toUpperCase();
+}
+
+/**
  * Configura a chave própria dos registros a partir do ambiente. Vazia ou
  * ausente: gravações continuam em "enc:v1:". Presente mas inválida: erro
  * imediato, para nunca gravar com uma chave errada. A mensagem não inclui a chave.
+ *
+ * Com o pino `expectedFingerprint` (RECORDS_KEY_FINGERPRINT), uma chave que não
+ * confere nunca é usada: gravar falha e "enc:v2:" aparece como "não pôde ser
+ * aberto". Assim, uma chave trocada por engano não mistura textos com duas
+ * chaves, e nada é sobrescrito.
  */
-export function configureRecordsKey(material: string | undefined | null): void {
+export function configureRecordsKey(
+  rawMaterial: string | undefined | null,
+  expectedFingerprint?: string | null,
+): void {
+  // `wrangler secret put` por pipe pode trazer quebra de linha no fim.
+  const material = rawMaterial?.trim();
   if (!material) {
     recordsKeyState = null;
     return;
   }
-  if (recordsKeyState?.material === material) return;
+  const pin = expectedFingerprint ? normalizeFingerprint(expectedFingerprint) : "";
+  if (recordsKeyState?.material === material && recordsKeyState.pin === pin) return;
   let bytes: Uint8Array;
   try {
     bytes = base64UrlToBytes(material);
@@ -101,7 +131,15 @@ export function configureRecordsKey(material: string | undefined | null): void {
   if (!/^[A-Za-z0-9_-]+$/u.test(material) || bytes.length < RECORDS_KEY_MIN_BYTES) {
     throw new Error("RECORDS_ENCRYPTION_KEY inválida: use a chave gerada por scripts/generate-records-key.mjs.");
   }
-  recordsKeyState = { material, key: importRecordsKeyV2(material) };
+  const key = (async () => {
+    if (pin && normalizeFingerprint(await recordsKeyFingerprint(material)) !== pin) {
+      throw new Error("RECORDS_ENCRYPTION_KEY não confere com RECORDS_KEY_FINGERPRINT. Nada foi gravado.");
+    }
+    return importRecordsKeyV2(material);
+  })();
+  // Evita aviso de promessa sem tratamento; quem usa a chave recebe o erro.
+  key.catch(() => {});
+  recordsKeyState = { material, pin, key };
 }
 
 export function recordsKeyConfigured(): boolean {

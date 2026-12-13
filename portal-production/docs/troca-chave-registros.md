@@ -49,15 +49,31 @@ Testes:
    pela seção 9 de `CONTINUIDADE.md`. Sem a chave, o comportamento no ar não
    muda.
 2. Com o Mateus presente, rodar `node scripts/generate-records-key.mjs` no
-   terminal dele. A chave aparece uma vez. Ele guarda uma cópia fora do sistema
-   (app Senhas do iPhone, por exemplo) **antes** do passo seguinte. Não colar a
-   chave no chat, em arquivo, commit ou log.
-3. Pôr a chave só no Worker legado, colando quando o comando pedir:
+   terminal dele. A chave aparece uma vez, com a impressão digital embaixo
+   (8 caracteres, não é segredo). Ele guarda a chave fora do sistema (app Senhas
+   do iPhone, por exemplo) **antes** do passo seguinte. Não colar a chave no
+   chat, em arquivo, commit ou log.
+   - **Conferir a cópia guardada:** rodar `node scripts/records-key-fingerprint.mjs`
+     e colar a chave **a partir da cópia guardada**, não da tela. A impressão
+     digital tem de ser igual à do passo 2. Se não for, a cópia está errada:
+     guardar de novo antes de seguir.
+   - **Fixar a impressão digital:** pôr `"RECORDS_KEY_FINGERPRINT": "XXXX-XXXX"`
+     em `vars` de `wrangler.legacy.jsonc`, commitar e publicar o `registros`
+     (seção 9). Sem a chave, o pino não muda nada. Com ele, o servidor só usa a
+     chave que confere: uma chave trocada por engano faz a gravação falhar e os
+     textos `enc:v2:` aparecerem como "não pôde ser aberto", em vez de misturar
+     textos com duas chaves.
+3. Pôr a chave só no Worker legado, colando **a partir da cópia guardada**
+   quando o comando pedir:
    `wrangler secret put RECORDS_ENCRYPTION_KEY --config wrangler.legacy.jsonc`.
    Isso cria uma versão nova do `registros`. Anotar o ID dela e o da anterior.
    O `area-do-paciente` não precisa da chave, porque só repassa a API.
 4. Conferir no ar: health, sessão anônima e smoke público. Com uma conta de
-   teste, criar um registro sintético e confirmar que ele abre.
+   teste, criar um registro sintético e confirmar que ele abre. Se o registro
+   não salvar, a chave não confere com o pino: apagar o segredo
+   (`wrangler secret delete RECORDS_ENCRYPTION_KEY --config wrangler.legacy.jsonc`,
+   seguro só antes do passo 5, quando ainda não há nada em `enc:v2:` além do
+   registro de teste) e refazer o passo 3 a partir da cópia.
 
 ### Sim 2: passar os textos antigos
 
