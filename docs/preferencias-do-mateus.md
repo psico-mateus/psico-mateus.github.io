@@ -18,6 +18,10 @@ senhas ou caminhos privados.
 
 - Fazer o que as ferramentas e permissões permitem, em vez de devolver tarefas
   a ele. Perguntar só o indispensável: login, consentimento, decisão relevante.
+- Não perguntar detalhe técnico que ele não tem como saber (segredos,
+  configuração, qual opção técnica usar). Escolher o caminho seguro, explicar
+  em uma frase e pedir só o "sim" que as regras exigem (13/12/2026: "nao sei pq
+  vc pergunta... vc q ta fazendo tudo").
 - Publicação, migração remota e segredos continuam pedindo o "sim" dele no
   chat, para cada lote.
 - Custo zero, sem exceção: nada de serviço, domínio ou plano pago. Sem valor da
